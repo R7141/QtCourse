@@ -2,8 +2,11 @@
 #include "ui_loginpage.h"
 
 #include "appinfo.h"
+#include "db/databasemanager.h"
+#include "view/registerdialog.h"
 
-#include <QMessageBox>
+#include <QSqlError>
+#include <QSqlQuery>
 
 LoginPage::LoginPage(QWidget *parent)
     : QWidget(parent)
@@ -21,8 +24,12 @@ LoginPage::LoginPage(QWidget *parent)
     connect(ui->usernameEdit, &QLineEdit::textChanged, this, &LoginPage::clearError);
     connect(ui->passwordEdit, &QLineEdit::textChanged, this, &LoginPage::clearError);
     connect(ui->registerButton, &QPushButton::clicked, this, [this]() {
-        QMessageBox::information(this, QStringLiteral("提示"),
-                                 QStringLiteral("注册功能将在后续实现。"));
+        RegisterDialog dialog(this);
+        if (dialog.exec() == QDialog::Accepted) {
+            ui->usernameEdit->setText(dialog.username());
+            ui->passwordEdit->clear();
+            ui->passwordEdit->setFocus();
+        }
     });
 
     ui->usernameEdit->setFocus();
@@ -44,8 +51,34 @@ void LoginPage::attemptLogin()
         return;
     }
 
+    QSqlQuery query(DatabaseManager::instance().database());
+    query.prepare(QStringLiteral(
+        "SELECT ID, FULLNAME, PASSWORD FROM User WHERE USERNAME = ?"));
+    query.addBindValue(username);
+
+    if (!query.exec()) {
+        showError(QStringLiteral("数据库查询失败：%1").arg(query.lastError().text()));
+        return;
+    }
+
+    if (!query.next()) {
+        showError(QStringLiteral("用户名不存在，请检查后重试"));
+        ui->usernameEdit->setFocus();
+        ui->usernameEdit->selectAll();
+        return;
+    }
+
+    const QString storedPassword = query.value(2).toString();
+    if (storedPassword != DatabaseManager::sha256(password)) {
+        showError(QStringLiteral("密码错误，请重新输入"));
+        ui->passwordEdit->clear();
+        ui->passwordEdit->setFocus();
+        return;
+    }
+
     clearError();
-    emit loginSucceeded(username);
+    const QString fullName = query.value(1).toString();
+    emit loginSucceeded(fullName);
 }
 
 void LoginPage::reset()

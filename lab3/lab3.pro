@@ -13,7 +13,8 @@ SOURCES += \
     view/loginpage.cpp \
     view/welcomepage.cpp \
     view/patientpage.cpp \
-    view/patienteditpage.cpp
+    view/patienteditpage.cpp \
+    view/registerdialog.cpp
 
 HEADERS += \
     appinfo.h \
@@ -22,13 +23,15 @@ HEADERS += \
     view/loginpage.h \
     view/welcomepage.h \
     view/patientpage.h \
-    view/patienteditpage.h
+    view/patienteditpage.h \
+    view/registerdialog.h
 
 FORMS += \
     view/loginpage.ui \
     view/welcomepage.ui \
     view/patientpage.ui \
-    view/patienteditpage.ui
+    view/patienteditpage.ui \
+    view/registerdialog.ui
 
 RESOURCES += \
     resources.qrc
