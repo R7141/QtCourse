@@ -46,7 +46,7 @@ MasterView::MasterView(QWidget *parent)
     m_loginPage = new LoginPage(this);
     m_welcomePage = new WelcomePage(this);
     m_patientPage = new PatientPage(this);
-    m_patientEditPage = new PatientEditPage(this);
+    m_patientEditPage = new PatientEditPage(m_patientPage->model(), this);
 
     m_stack->addWidget(m_loginPage);
     m_stack->addWidget(m_welcomePage);
@@ -149,10 +149,17 @@ void MasterView::showWelcome()
 
 void MasterView::showPatient()
 {
+    showPatientWithSelection(-1);
+}
+
+void MasterView::showPatientWithSelection(int id)
+{
     m_headerTitle->setText(QStringLiteral("患者管理"));
     m_backButton->setVisible(true);
-    m_backButton->setEnabled(true);
     m_patientPage->refresh();
+    if (id >= 0) {
+        m_patientPage->selectPatientById(id);
+    }
     m_stack->setCurrentWidget(m_patientPage);
 }
 
@@ -160,25 +167,26 @@ void MasterView::showAddPatient()
 {
     m_headerTitle->setText(QStringLiteral("新增患者信息"));
     m_backButton->setVisible(true);
-    m_backButton->setEnabled(true);
     m_patientEditPage->beginAdd();
     m_stack->setCurrentWidget(m_patientEditPage);
 }
 
 void MasterView::showEditPatient(int id)
 {
-    Q_UNUSED(id)
+    const QSqlRecord record = m_patientPage->patientRecord(id);
+    if (record.isEmpty()) {
+        showPatient();
+        return;
+    }
     m_headerTitle->setText(QStringLiteral("编辑患者信息"));
     m_backButton->setVisible(true);
-    m_backButton->setEnabled(true);
-    m_patientEditPage->beginEdit();
+    m_patientEditPage->beginEdit(record);
     m_stack->setCurrentWidget(m_patientEditPage);
 }
 
 void MasterView::handlePatientSaved(int id)
 {
-    Q_UNUSED(id)
-    showPatient();
+    showPatientWithSelection(id);
 }
 
 void MasterView::handleBack()

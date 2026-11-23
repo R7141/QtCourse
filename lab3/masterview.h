@@ -34,6 +34,7 @@ private slots:
 private:
     void buildHeader(QWidget *header);
     void showLogin();
+    void showPatientWithSelection(int id);
     void updateMenu();
 
     QStackedWidget *m_stack = nullptr;

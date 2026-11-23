@@ -2,11 +2,12 @@
 #define PATIENTPAGE_H
 
 #include <QModelIndex>
+#include <QSqlRecord>
 #include <QWidget>
 
 class QLabel;
-class QSortFilterProxyModel;
-class QStandardItemModel;
+class PatientFilterProxy;
+class PatientModel;
 
 namespace Ui {
 class PatientPage;
@@ -21,6 +22,9 @@ public:
     ~PatientPage() override;
 
     void refresh();
+    void selectPatientById(int id);
+    QSqlRecord patientRecord(int id) const;
+    PatientModel *model() const;
 
 signals:
     void addRequested();
@@ -39,10 +43,11 @@ private:
     void updateEmptyState();
     void positionEmptyLabel();
     int currentPatientId() const;
+    QSqlRecord currentRecord() const;
 
     Ui::PatientPage *ui;
-    QStandardItemModel *m_model = nullptr;
-    QSortFilterProxyModel *m_proxy = nullptr;
+    PatientModel *m_model = nullptr;
+    PatientFilterProxy *m_proxy = nullptr;
     QLabel *m_emptyLabel = nullptr;
 };
 

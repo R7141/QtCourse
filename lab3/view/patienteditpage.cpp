@@ -2,11 +2,13 @@
 #include "ui_patienteditpage.h"
 
 #include <QDate>
+#include <QMessageBox>
 
-PatientEditPage::PatientEditPage(QWidget *parent)
+PatientEditPage::PatientEditPage(PatientModel *model, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::PatientEditPage)
 {
+    Q_UNUSED(model)
     ui->setupUi(this);
     setAttribute(Qt::WA_StyledBackground, true);
 
@@ -37,23 +39,32 @@ void PatientEditPage::beginAdd()
     ui->nameEdit->setFocus();
 }
 
-void PatientEditPage::beginEdit()
+void PatientEditPage::beginEdit(const QSqlRecord &record)
 {
-    m_patientId = 1;
+    m_patientId = record.value(QStringLiteral("ID")).toInt();
     ui->idEdit->setPlaceholderText(QString());
-    ui->idEdit->setText(QStringLiteral("1"));
-    ui->nameEdit->setText(QStringLiteral("张伟"));
-    ui->idCardEdit->setText(QStringLiteral("441900198503120011"));
-    ui->sexCombo->setCurrentIndex(0);
-    ui->dobEdit->setDate(QDate(1985, 3, 12));
-    ui->heightSpin->setValue(175.0);
-    ui->weightSpin->setValue(70.5);
-    ui->mobileEdit->setText(QStringLiteral("13800138001"));
+    ui->idEdit->setText(QString::number(m_patientId));
+    ui->nameEdit->setText(record.value(QStringLiteral("NAME")).toString());
+    ui->idCardEdit->setText(record.value(QStringLiteral("ID_CARD")).toString());
+
+    const int sex = record.value(QStringLiteral("SEX")).toInt();
+    ui->sexCombo->setCurrentIndex(sex == 0 ? 0 : 1);
+
+    const QDate dob = QDate::fromString(
+        record.value(QStringLiteral("DOB")).toString(), QStringLiteral("yyyy-MM-dd"));
+    if (dob.isValid()) {
+        ui->dobEdit->setDate(dob);
+    }
+    ui->heightSpin->setValue(record.value(QStringLiteral("HEIGHT")).toDouble());
+    ui->weightSpin->setValue(record.value(QStringLiteral("WEIGHT")).toDouble());
+    ui->mobileEdit->setText(record.value(QStringLiteral("MOBILEPHONE")).toString());
+
     ui->nameEdit->setFocus();
     ui->nameEdit->selectAll();
 }
 
 void PatientEditPage::save()
 {
-    emit saved(m_patientId);
+    QMessageBox::information(this, QStringLiteral("提示"),
+                             QStringLiteral("保存功能将在下一阶段实现。"));
 }

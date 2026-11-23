@@ -10,6 +10,9 @@ SOURCES += \
     main.cpp \
     masterview.cpp \
     db/databasemanager.cpp \
+    model/patientmodel.cpp \
+    model/patientfilterproxy.cpp \
+    delegate/sexdelegate.cpp \
     view/loginpage.cpp \
     view/welcomepage.cpp \
     view/patientpage.cpp \
@@ -20,6 +23,9 @@ HEADERS += \
     appinfo.h \
     masterview.h \
     db/databasemanager.h \
+    model/patientmodel.h \
+    model/patientfilterproxy.h \
+    delegate/sexdelegate.h \
     view/loginpage.h \
     view/welcomepage.h \
     view/patientpage.h \
