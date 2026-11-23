@@ -1,0 +1,346 @@
+/* ============================================================
+   医院诊疗系统 - 样式
+   配色：蓝白；布局按参考原型简化
+   ============================================================ */
+
+QWidget {
+    font-family: "Microsoft YaHei", "SimHei", "PingFang SC";
+    font-size: 14px;
+    color: #28415f;
+}
+
+QWidget#masterView {
+    background: #eef3fb;
+}
+
+/* ---------------------------- 顶部栏 ---------------------------- */
+QWidget#headerBar {
+    background: #ffffff;
+    border-bottom: 1px solid #dce6f2;
+}
+
+QLabel#headerTitle {
+    font-size: 18px;
+    font-weight: bold;
+    color: #17375e;
+}
+
+QToolButton#backButton,
+QToolButton#menuButton {
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    color: #28415f;
+}
+
+QToolButton#backButton {
+    font-size: 22px;
+}
+
+QToolButton#menuButton {
+    font-size: 18px;
+}
+
+QToolButton#menuButton::menu-indicator {
+    image: none;
+    width: 0;
+}
+
+QToolButton#backButton:disabled {
+    color: #b9c6d6;
+}
+
+QToolButton#backButton:hover,
+QToolButton#menuButton:hover {
+    background: #eaf2ff;
+}
+
+QMenu {
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 7px 28px 7px 20px;
+    color: #28415f;
+}
+
+QMenu::item:selected {
+    background: #e3efff;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: #e6edf6;
+    margin: 4px 8px;
+}
+
+/* ---------------------------- 登录页 ---------------------------- */
+QWidget#loginPage {
+    background: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 1,
+                                stop: 0 #e8f1ff, stop: 0.55 #f2f7ff, stop: 1 #fbfdff);
+}
+
+QLabel#loginTitle {
+    font-size: 24px;
+    font-weight: bold;
+    color: #17375e;
+}
+
+QLabel#usernameLabel,
+QLabel#passwordLabel,
+QLabel#regNameLabel,
+QLabel#regUsernameLabel,
+QLabel#regPasswordLabel,
+QLabel#regConfirmLabel,
+QLabel#editIdLabel,
+QLabel#editNameLabel,
+QLabel#editIdCardLabel,
+QLabel#editSexLabel,
+QLabel#editDobLabel,
+QLabel#editHeightLabel,
+QLabel#editWeightLabel,
+QLabel#editMobileLabel {
+    color: #45617f;
+    font-size: 14px;
+}
+
+QLabel#errorLabel {
+    color: #e74c3c;
+    font-size: 13px;
+}
+
+QLabel#studentLabel {
+    color: #8a9bb0;
+    font-size: 12px;
+}
+
+/* ---------------------------- 输入控件 ---------------------------- */
+QLineEdit,
+QComboBox,
+QDateEdit,
+QSpinBox,
+QDoubleSpinBox {
+    background: #ffffff;
+    border: 1px solid #cfdcec;
+    border-radius: 4px;
+    padding: 6px 9px;
+    selection-background-color: #2f80ed;
+    selection-color: #ffffff;
+}
+
+QLineEdit:focus,
+QComboBox:focus,
+QDateEdit:focus,
+QSpinBox:focus,
+QDoubleSpinBox:focus {
+    border: 2px solid #2f80ed;
+    padding: 5px 8px;
+}
+
+QLineEdit:read-only {
+    background: #f3f6fb;
+    color: #6b7f96;
+}
+
+QComboBox QAbstractItemView {
+    background: #ffffff;
+    border: 1px solid #d7e4f4;
+    selection-background-color: #e3efff;
+    selection-color: #17375e;
+    outline: 0;
+}
+
+/* ---------------------------- 按钮 ---------------------------- */
+QPushButton {
+    background: #ffffff;
+    border: 1px solid #cfdcec;
+    border-radius: 4px;
+    padding: 6px 16px;
+    color: #28415f;
+}
+
+QPushButton:hover {
+    border-color: #2f80ed;
+    color: #2f80ed;
+}
+
+QPushButton:pressed {
+    background: #eaf2ff;
+}
+
+QPushButton:disabled {
+    color: #a9b7c8;
+    border-color: #e3eaf3;
+    background: #f7f9fc;
+}
+
+QPushButton#loginButton,
+QPushButton#registerSubmitButton,
+QPushButton#addButton,
+QPushButton#saveButton {
+    background: #2f80ed;
+    border: none;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+QPushButton#loginButton:hover,
+QPushButton#registerSubmitButton:hover,
+QPushButton#addButton:hover,
+QPushButton#saveButton:hover {
+    background: #1f6fd6;
+}
+
+QPushButton#loginButton:pressed,
+QPushButton#registerSubmitButton:pressed,
+QPushButton#addButton:pressed,
+QPushButton#saveButton:pressed {
+    background: #185fbb;
+}
+
+QPushButton#deleteButton {
+    background: #ffffff;
+    border: 1px solid #f0c9c9;
+    color: #e05252;
+}
+
+QPushButton#deleteButton:hover {
+    background: #fdeeee;
+    border-color: #e05252;
+}
+
+/* ---------------------------- 欢迎页三按钮 ---------------------------- */
+QWidget#welcomePage {
+    background: #eef3fb;
+}
+
+QPushButton#departmentButton,
+QPushButton#doctorButton,
+QPushButton#patientButton {
+    background: #ffffff;
+    border: 1px solid #cfdcec;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #17375e;
+}
+
+QPushButton#departmentButton:hover,
+QPushButton#doctorButton:hover,
+QPushButton#patientButton:hover {
+    border: 2px solid #2f80ed;
+    background: #f6fbff;
+}
+
+/* ---------------------------- 患者页与编辑页 ---------------------------- */
+QWidget#patientPage,
+QWidget#patientEditPage {
+    background: #eef3fb;
+}
+
+QTableView {
+    background: #ffffff;
+    alternate-background-color: #f8fafd;
+    border: 1px solid #dde7f3;
+    border-radius: 4px;
+    gridline-color: #eef3f9;
+    selection-background-color: #dcebff;
+    selection-color: #17375e;
+    outline: 0;
+}
+
+QTableView::item {
+    padding: 6px 4px;
+    border: none;
+}
+
+QTableView::item:selected {
+    background: #dcebff;
+    color: #17375e;
+}
+
+QHeaderView::section {
+    background: #f3f8fe;
+    color: #45617f;
+    padding: 8px 6px;
+    border: none;
+    border-bottom: 1px solid #dde7f3;
+    font-weight: bold;
+}
+
+QTableView QTableCornerButton::section {
+    background: #f3f8fe;
+    border: none;
+}
+
+QLabel#emptyLabel {
+    color: #8a9bb0;
+    font-size: 14px;
+    background: transparent;
+}
+
+/* ---------------------------- 注册对话框 ---------------------------- */
+QDialog {
+    background: #f7f9fc;
+}
+
+QDialog#registerDialog {
+    background: #ffffff;
+}
+
+QDialog QLabel#dialogTitle {
+    font-size: 20px;
+    font-weight: bold;
+    color: #17375e;
+}
+
+QMessageBox {
+    background: #ffffff;
+}
+
+/* ---------------------------- 滚动条 ---------------------------- */
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background: #c8d8ea;
+    border-radius: 4px;
+    min-height: 30px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #a9c1dc;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
+    height: 0;
+}
+
+QScrollBar:horizontal {
+    background: transparent;
+    height: 10px;
+    margin: 2px;
+}
+
+QScrollBar::handle:horizontal {
+    background: #c8d8ea;
+    border-radius: 4px;
+    min-width: 30px;
+}
+
+QScrollBar::add-line:horizontal,
+QScrollBar::sub-line:horizontal,
+QScrollBar::add-page:horizontal,
+QScrollBar::sub-page:horizontal {
+    background: transparent;
+    width: 0;
+}

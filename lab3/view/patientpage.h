@@ -1,0 +1,49 @@
+#ifndef PATIENTPAGE_H
+#define PATIENTPAGE_H
+
+#include <QModelIndex>
+#include <QWidget>
+
+class QLabel;
+class QSortFilterProxyModel;
+class QStandardItemModel;
+
+namespace Ui {
+class PatientPage;
+}
+
+class PatientPage : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit PatientPage(QWidget *parent = nullptr);
+    ~PatientPage() override;
+
+    void refresh();
+
+signals:
+    void addRequested();
+    void editRequested(int id);
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private slots:
+    void handleDelete();
+    void handleEdit();
+    void handleDoubleClick(const QModelIndex &index);
+
+private:
+    void buildUi();
+    void updateEmptyState();
+    void positionEmptyLabel();
+    int currentPatientId() const;
+
+    Ui::PatientPage *ui;
+    QStandardItemModel *m_model = nullptr;
+    QSortFilterProxyModel *m_proxy = nullptr;
+    QLabel *m_emptyLabel = nullptr;
+};
+
+#endif // PATIENTPAGE_H
