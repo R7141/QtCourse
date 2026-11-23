@@ -1,0 +1,270 @@
+#include "databasemanager.h"
+
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDate>
+#include <QDebug>
+#include <QDir>
+#include <QFileInfo>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QVariant>
+#include <QVector>
+
+namespace {
+const char *kConnectionName = "hospital_connection";
+}
+
+DatabaseManager &DatabaseManager::instance()
+{
+    static DatabaseManager manager;
+    return manager;
+}
+
+DatabaseManager::~DatabaseManager()
+{
+    if (m_db.isValid()) {
+        m_db.close();
+    }
+    m_db = QSqlDatabase();
+    if (QSqlDatabase::contains(QString::fromLatin1(kConnectionName))) {
+        QSqlDatabase::removeDatabase(QString::fromLatin1(kConnectionName));
+    }
+}
+
+QString DatabaseManager::resolveDatabasePath()
+{
+    const QByteArray envPath = qgetenv("HOSPITAL_DB");
+    if (!envPath.isEmpty()) {
+        return QString::fromLocal8Bit(envPath);
+    }
+
+    const QDir appDir(QCoreApplication::applicationDirPath());
+
+    // 开发阶段 exe 位于 <项目>/build/<kit>/ 下，向上查找 lab3.pro，
+    // 保证程序与 Navicat 打开的是同一个数据库文件。
+    for (int level = 1; level <= 3; ++level) {
+        QDir probe(appDir);
+        bool moved = true;
+        for (int i = 0; i < level && moved; ++i) {
+            moved = probe.cdUp();
+        }
+        if (moved && QFileInfo::exists(probe.filePath(QStringLiteral("lab3.pro")))) {
+            return probe.filePath(QStringLiteral("data/hospital.db"));
+        }
+    }
+
+    // 发布运行时：数据库放在可执行文件同级的 data 目录。
+    return appDir.filePath(QStringLiteral("data/hospital.db"));
+}
+
+bool DatabaseManager::open(QString *errorMessage)
+{
+    if (m_db.isOpen()) {
+        return true;
+    }
+
+    const QString path = resolveDatabasePath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+
+    if (QSqlDatabase::contains(QString::fromLatin1(kConnectionName))) {
+        m_db = QSqlDatabase::database(QString::fromLatin1(kConnectionName));
+    } else {
+        m_db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"),
+                                         QString::fromLatin1(kConnectionName));
+    }
+    m_db.setDatabaseName(path);
+
+    if (!m_db.open()) {
+        m_lastError = QStringLiteral("无法打开数据库：%1\n%2")
+                          .arg(path, m_db.lastError().text());
+        if (errorMessage) {
+            *errorMessage = m_lastError;
+        }
+        return false;
+    }
+
+    QSqlQuery pragma(m_db);
+    pragma.exec(QStringLiteral("PRAGMA foreign_keys = ON"));
+
+    if (!createTables(errorMessage) || !seedData(errorMessage)) {
+        m_db.close();
+        return false;
+    }
+
+    qInfo() << "SQLite database ready at" << path;
+    return true;
+}
+
+QSqlDatabase DatabaseManager::database() const
+{
+    return m_db;
+}
+
+QString DatabaseManager::databasePath() const
+{
+    return m_db.isValid() ? m_db.databaseName() : resolveDatabasePath();
+}
+
+QString DatabaseManager::lastError() const
+{
+    return m_lastError;
+}
+
+QString DatabaseManager::sha256(const QString &text)
+{
+    return QString::fromLatin1(
+        QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex());
+}
+
+bool DatabaseManager::execute(const QString &sql, QString *errorMessage)
+{
+    QSqlQuery query(m_db);
+    if (query.exec(sql)) {
+        return true;
+    }
+
+    m_lastError = QStringLiteral("执行 SQL 失败：%1\n%2")
+                      .arg(sql, query.lastError().text());
+    if (errorMessage) {
+        *errorMessage = m_lastError;
+    }
+    return false;
+}
+
+bool DatabaseManager::createTables(QString *errorMessage)
+{
+    const QVector<QString> statements = {
+        QStringLiteral(
+            "CREATE TABLE IF NOT EXISTS User ("
+            "  ID INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "  FULLNAME VARCHAR(20) NOT NULL,"
+            "  USERNAME VARCHAR(20) NOT NULL UNIQUE,"
+            "  PASSWORD VARCHAR(64) NOT NULL"
+            ")"),
+        QStringLiteral(
+            "CREATE TABLE IF NOT EXISTS Patient ("
+            "  ID INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "  ID_CARD VARCHAR(18) NOT NULL UNIQUE,"
+            "  NAME VARCHAR(20) NOT NULL,"
+            "  SEX INTEGER NOT NULL DEFAULT 0,"
+            "  DOB DATE,"
+            "  HEIGHT REAL DEFAULT 0,"
+            "  WEIGHT REAL DEFAULT 0,"
+            "  MOBILEPHONE VARCHAR(11),"
+            "  AGE INTEGER DEFAULT 0,"
+            "  CREATEDTIMESTAMP DATETIME DEFAULT (datetime('now','localtime'))"
+            ")"),
+        QStringLiteral(
+            "CREATE INDEX IF NOT EXISTS idx_patient_name ON Patient(NAME)"),
+        QStringLiteral(
+            "CREATE INDEX IF NOT EXISTS idx_patient_mobile ON Patient(MOBILEPHONE)")
+    };
+
+    for (const QString &sql : statements) {
+        if (!execute(sql, errorMessage)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool DatabaseManager::seedData(QString *errorMessage)
+{
+    QSqlQuery countQuery(m_db);
+
+    if (countQuery.exec(QStringLiteral("SELECT COUNT(*) FROM User")) && countQuery.next()) {
+        if (countQuery.value(0).toInt() == 0) {
+            QSqlQuery insert(m_db);
+            insert.prepare(QStringLiteral(
+                "INSERT INTO User (FULLNAME, USERNAME, PASSWORD) VALUES (?, ?, ?)"));
+            insert.addBindValue(QStringLiteral("系统管理员"));
+            insert.addBindValue(QStringLiteral("admin"));
+            insert.addBindValue(sha256(QStringLiteral("123456")));
+            if (!insert.exec()) {
+                m_lastError = QStringLiteral("初始化管理员账号失败：%1")
+                                  .arg(insert.lastError().text());
+                if (errorMessage) {
+                    *errorMessage = m_lastError;
+                }
+                return false;
+            }
+        }
+    }
+
+    if (!countQuery.exec(QStringLiteral("SELECT COUNT(*) FROM Patient")) || !countQuery.next()) {
+        m_lastError = QStringLiteral("检查患者数据失败：%1").arg(countQuery.lastError().text());
+        if (errorMessage) {
+            *errorMessage = m_lastError;
+        }
+        return false;
+    }
+    if (countQuery.value(0).toInt() > 0) {
+        return true;
+    }
+
+    struct SeedRow {
+        const char *idCard;
+        const char *name;
+        int sex;
+        const char *dob;
+        double height;
+        double weight;
+        const char *mobile;
+        int age;
+    };
+
+    const QVector<SeedRow> rows = {
+        {"441900198503120011", "张伟", 0, "1985-03-12", 175.0, 70.5, "13800138001", 41},
+        {"441900199207080022", "李娜", 1, "1992-07-08", 162.0, 52.0, "13900139002", 34},
+        {"441900197811300033", "王强", 0, "1978-11-30", 170.0, 78.0, "13700137003", 47},
+        {"441900200105190044", "陈静", 1, "2001-05-19", 165.0, 55.5, "13600136004", 25},
+        {"441900196909020055", "刘洋", 0, "1969-09-02", 168.0, 65.0, "13500135005", 57},
+        {"441900199812250066", "赵敏", 1, "1998-12-25", 158.0, 48.0, "13400134006", 27},
+        {"441900199002140077", "孙磊", 0, "1990-02-14", 180.0, 82.0, "13300133007", 36},
+        {"441900200506060088", "周婷", 1, "2005-06-06", 160.0, 50.0, "13200132008", 21}
+    };
+
+    if (!m_db.transaction()) {
+        m_lastError = QStringLiteral("启动数据库事务失败：%1").arg(m_db.lastError().text());
+        if (errorMessage) {
+            *errorMessage = m_lastError;
+        }
+        return false;
+    }
+
+    QSqlQuery insert(m_db);
+    insert.prepare(QStringLiteral(
+        "INSERT INTO Patient (ID_CARD, NAME, SEX, DOB, HEIGHT, WEIGHT, MOBILEPHONE, AGE) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"));
+
+    for (const SeedRow &row : rows) {
+        insert.addBindValue(QString::fromLatin1(row.idCard));
+        insert.addBindValue(QString::fromUtf8(row.name));
+        insert.addBindValue(row.sex);
+        insert.addBindValue(QString::fromLatin1(row.dob));
+        insert.addBindValue(row.height);
+        insert.addBindValue(row.weight);
+        insert.addBindValue(QString::fromLatin1(row.mobile));
+        insert.addBindValue(row.age);
+        if (!insert.exec()) {
+            m_db.rollback();
+            m_lastError = QStringLiteral("初始化患者数据失败：%1")
+                              .arg(insert.lastError().text());
+            if (errorMessage) {
+                *errorMessage = m_lastError;
+            }
+            return false;
+        }
+    }
+
+    if (!m_db.commit()) {
+        m_db.rollback();
+        m_lastError = QStringLiteral("提交初始数据失败：%1").arg(m_db.lastError().text());
+        if (errorMessage) {
+            *errorMessage = m_lastError;
+        }
+        return false;
+    }
+    return true;
+}

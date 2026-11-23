@@ -1,4 +1,4 @@
-QT += widgets
+QT += widgets sql
 
 CONFIG += c++17
 
@@ -9,6 +9,7 @@ CONFIG += c++17
 SOURCES += \
     main.cpp \
     masterview.cpp \
+    db/databasemanager.cpp \
     view/loginpage.cpp \
     view/welcomepage.cpp \
     view/patientpage.cpp \
@@ -17,6 +18,7 @@ SOURCES += \
 HEADERS += \
     appinfo.h \
     masterview.h \
+    db/databasemanager.h \
     view/loginpage.h \
     view/welcomepage.h \
     view/patientpage.h \

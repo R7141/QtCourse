@@ -1,8 +1,10 @@
 #include "appinfo.h"
+#include "db/databasemanager.h"
 #include "masterview.h"
 
 #include <QApplication>
 #include <QFile>
+#include <QMessageBox>
 #include <QTextStream>
 
 int main(int argc, char *argv[])
@@ -26,6 +28,15 @@ int main(int argc, char *argv[])
         stream.setCodec("UTF-8");
 #endif
         a.setStyleSheet(stream.readAll());
+    }
+
+    QString error;
+    if (!DatabaseManager::instance().open(&error)) {
+        QMessageBox::critical(nullptr,
+                              QStringLiteral("数据库连接失败"),
+                              error + QStringLiteral("\n\n数据库路径：\n%1")
+                                          .arg(DatabaseManager::instance().databasePath()));
+        return 1;
     }
 
     MasterView w;
