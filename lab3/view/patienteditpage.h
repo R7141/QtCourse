@@ -1,14 +1,14 @@
 #ifndef PATIENTEDITPAGE_H
 #define PATIENTEDITPAGE_H
 
+#include "model/patientmodel.h"
+
 #include <QSqlRecord>
 #include <QWidget>
 
 namespace Ui {
 class PatientEditPage;
 }
-
-class PatientModel;
 
 class PatientEditPage : public QWidget
 {
@@ -29,7 +29,11 @@ private slots:
     void save();
 
 private:
+    bool validate(QString *errorMessage, QWidget **focusWidget);
+    PatientInput input() const;
+
     Ui::PatientEditPage *ui;
+    PatientModel *m_model = nullptr;
     int m_patientId = -1;
 };
 
