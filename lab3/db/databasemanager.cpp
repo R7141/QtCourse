@@ -87,7 +87,8 @@ bool DatabaseManager::open(QString *errorMessage)
     QSqlQuery pragma(m_db);
     pragma.exec(QStringLiteral("PRAGMA foreign_keys = ON"));
 
-    if (!createTables(errorMessage) || !seedData(errorMessage)) {
+    if (!createTables(errorMessage) || !migrateSchema(errorMessage)
+        || !seedData(errorMessage)) {
         m_db.close();
         return false;
     }
@@ -166,6 +167,8 @@ bool DatabaseManager::createTables(QString *errorMessage)
             "  EMPLOYEENO VARCHAR(20) NOT NULL UNIQUE,"
             "  NAME VARCHAR(20) NOT NULL,"
             "  DEPARTMENT_ID INTEGER,"
+            "  SEX INTEGER NOT NULL DEFAULT 0,"
+            "  AGE INTEGER DEFAULT 0,"
             "  FOREIGN KEY (DEPARTMENT_ID) REFERENCES Department(ID) ON DELETE RESTRICT"
             ")"),
         QStringLiteral(
@@ -189,6 +192,84 @@ bool DatabaseManager::createTables(QString *errorMessage)
             return false;
         }
     }
+    return true;
+}
+
+bool DatabaseManager::migrateSchema(QString *errorMessage)
+{
+    const auto hasColumn = [this](const QString &table, const QString &column,
+                                  bool *exists) -> bool {
+        QSqlQuery query(m_db);
+        if (!query.exec(QStringLiteral("PRAGMA table_info(%1)").arg(table))) {
+            m_lastError = QStringLiteral("读取表结构失败：%1")
+                              .arg(query.lastError().text());
+            return false;
+        }
+        *exists = false;
+        while (query.next()) {
+            if (query.value(1).toString() == column) {
+                *exists = true;
+                break;
+            }
+        }
+        return true;
+    };
+
+    bool sexExists = false;
+    bool ageExists = false;
+    if (!hasColumn(QStringLiteral("Doctor"), QStringLiteral("SEX"), &sexExists)
+        || !hasColumn(QStringLiteral("Doctor"), QStringLiteral("AGE"), &ageExists)) {
+        if (errorMessage) {
+            *errorMessage = m_lastError;
+        }
+        return false;
+    }
+
+    if (!sexExists
+        && !execute(QStringLiteral(
+                        "ALTER TABLE Doctor ADD COLUMN SEX INTEGER NOT NULL DEFAULT 0"),
+                    errorMessage)) {
+        return false;
+    }
+    if (!ageExists
+        && !execute(QStringLiteral("ALTER TABLE Doctor ADD COLUMN AGE INTEGER DEFAULT 0"),
+                    errorMessage)) {
+        return false;
+    }
+
+    if (!sexExists || !ageExists) {
+        struct SampleDoctor {
+            const char *employeeNo;
+            int sex;
+            int age;
+        };
+        const QVector<SampleDoctor> samples = {
+            {"EMP001", 0, 45},
+            {"EMP002", 1, 38},
+            {"EMP003", 1, 34},
+            {"EMP004", 0, 50},
+            {"EMP005", 1, 29},
+            {"EMP006", 0, 42}
+        };
+        for (const SampleDoctor &sample : samples) {
+            QSqlQuery update(m_db);
+            update.prepare(QStringLiteral(
+                "UPDATE Doctor SET SEX = ?, AGE = ? "
+                "WHERE EMPLOYEENO = ? AND AGE = 0"));
+            update.addBindValue(sample.sex);
+            update.addBindValue(sample.age);
+            update.addBindValue(QString::fromLatin1(sample.employeeNo));
+            if (!update.exec()) {
+                m_lastError = QStringLiteral("迁移医生性别年龄失败：%1")
+                                  .arg(update.lastError().text());
+                if (errorMessage) {
+                    *errorMessage = m_lastError;
+                }
+                return false;
+            }
+        }
+    }
+
     return true;
 }
 
@@ -323,24 +404,28 @@ bool DatabaseManager::seedData(QString *errorMessage)
             const char *employeeNo;
             const char *name;
             int departmentId;
+            int sex;
+            int age;
         };
         const QVector<DoctorSeed> doctors = {
-            {1, "EMP001", "张明", 1},
-            {2, "EMP002", "李华", 2},
-            {3, "EMP003", "王芳", 3},
-            {4, "EMP004", "赵强", 4},
-            {5, "EMP005", "陈静", 1},
-            {6, "EMP006", "刘伟", 2}
+            {1, "EMP001", "张明", 1, 0, 45},
+            {2, "EMP002", "李华", 2, 1, 38},
+            {3, "EMP003", "王芳", 3, 1, 34},
+            {4, "EMP004", "赵强", 4, 0, 50},
+            {5, "EMP005", "陈静", 1, 1, 29},
+            {6, "EMP006", "刘伟", 2, 0, 42}
         };
         QSqlQuery insert(m_db);
         insert.prepare(QStringLiteral(
-            "INSERT INTO Doctor (ID, EMPLOYEENO, NAME, DEPARTMENT_ID) "
-            "VALUES (?, ?, ?, ?)"));
+            "INSERT INTO Doctor (ID, EMPLOYEENO, NAME, DEPARTMENT_ID, SEX, AGE) "
+            "VALUES (?, ?, ?, ?, ?, ?)"));
         for (const DoctorSeed &doctor : doctors) {
             insert.addBindValue(doctor.id);
             insert.addBindValue(QString::fromLatin1(doctor.employeeNo));
             insert.addBindValue(QString::fromUtf8(doctor.name));
             insert.addBindValue(doctor.departmentId);
+            insert.addBindValue(doctor.sex);
+            insert.addBindValue(doctor.age);
             if (!insert.exec()) {
                 return fail(QStringLiteral("初始化医生数据失败：%1")
                                 .arg(insert.lastError().text()));

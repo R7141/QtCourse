@@ -7,19 +7,37 @@
 #include <QVariant>
 
 DepartmentModel::DepartmentModel(QObject *parent)
-    : QSqlTableModel(parent, DatabaseManager::instance().database())
+    : QSqlQueryModel(parent)
 {
-    setTable(QStringLiteral("Department"));
-    setEditStrategy(QSqlTableModel::OnManualSubmit);
-    select();
+    refresh();
+}
+
+void DepartmentModel::refresh()
+{
+    setQuery(QStringLiteral(
+                 "SELECT d.ID AS ID, d.NAME AS NAME, "
+                 "COALESCE(GROUP_CONCAT(doc.NAME, '、'), '暂无') AS DOCTORS "
+                 "FROM Department d "
+                 "LEFT JOIN Doctor doc ON doc.DEPARTMENT_ID = d.ID "
+                 "GROUP BY d.ID, d.NAME "
+                 "ORDER BY d.ID"),
+             DatabaseManager::instance().database());
     setHeaderTitles();
 }
 
 void DepartmentModel::setHeaderTitles()
 {
-    setHeaderData(fieldIndex(QStringLiteral("ID")), Qt::Horizontal, QStringLiteral("编号"));
-    setHeaderData(fieldIndex(QStringLiteral("NAME")), Qt::Horizontal,
-                  QStringLiteral("科室名称"));
+    setHeaderData(0, Qt::Horizontal, QStringLiteral("编号"));
+    setHeaderData(1, Qt::Horizontal, QStringLiteral("科室名称"));
+    setHeaderData(2, Qt::Horizontal, QStringLiteral("医生"));
+}
+
+QVariant DepartmentModel::data(const QModelIndex &index, int role) const
+{
+    if (role == Qt::TextAlignmentRole) {
+        return static_cast<int>(Qt::AlignCenter);
+    }
+    return QSqlQueryModel::data(index, role);
 }
 
 bool DepartmentModel::addDepartment(const QString &name, int *newId, QString *errorMessage)
@@ -36,7 +54,7 @@ bool DepartmentModel::addDepartment(const QString &name, int *newId, QString *er
     if (newId) {
         *newId = query.lastInsertId().toInt();
     }
-    select();
+    refresh();
     return true;
 }
 
@@ -58,7 +76,7 @@ bool DepartmentModel::updateDepartment(int id, const QString &name, QString *err
         }
         return false;
     }
-    select();
+    refresh();
     return true;
 }
 
@@ -95,7 +113,7 @@ bool DepartmentModel::deleteDepartment(int id, QString *errorMessage)
         }
         return false;
     }
-    select();
+    refresh();
     return true;
 }
 

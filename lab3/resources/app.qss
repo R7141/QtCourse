@@ -105,6 +105,8 @@ QLabel#editMobileLabel,
 QLabel#deptNameLabel,
 QLabel#doctorEmployeeLabel,
 QLabel#doctorNameLabel,
+QLabel#doctorSexLabel,
+QLabel#doctorAgeLabel,
 QLabel#doctorDepartmentLabel {
     color: #45617f;
     font-size: 14px;

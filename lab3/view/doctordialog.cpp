@@ -12,7 +12,7 @@
 
 DoctorDialog::DoctorDialog(DoctorModel *model, int doctorId,
                            const QString &employeeNo, const QString &name,
-                           int departmentId, QWidget *parent)
+                           int sex, int age, int departmentId, QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::DoctorDialog)
     , m_model(model)
@@ -27,6 +27,8 @@ DoctorDialog::DoctorDialog(DoctorModel *model, int doctorId,
     }
     ui->employeeEdit->setText(employeeNo);
     ui->nameEdit->setText(name);
+    ui->sexCombo->setCurrentIndex(sex == 0 ? 0 : 1);
+    ui->ageSpin->setValue(age);
 
     loadDepartments();
     if (departmentId > 0) {
@@ -66,6 +68,8 @@ DoctorInput DoctorDialog::input() const
     DoctorInput data;
     data.employeeNo = ui->employeeEdit->text().trimmed();
     data.name = ui->nameEdit->text().trimmed();
+    data.sex = ui->sexCombo->currentIndex();
+    data.age = ui->ageSpin->value();
     data.departmentId = ui->departmentCombo->currentData().toInt();
     return data;
 }
@@ -88,6 +92,16 @@ void DoctorDialog::accept()
     if (data.name.isEmpty()) {
         showError(QStringLiteral("请输入医生姓名"));
         ui->nameEdit->setFocus();
+        return;
+    }
+    if (data.sex < 0 || data.sex > 1) {
+        showError(QStringLiteral("请选择性别"));
+        ui->sexCombo->setFocus();
+        return;
+    }
+    if (data.age < 0 || data.age > 120) {
+        showError(QStringLiteral("年龄应在 0-120 之间"));
+        ui->ageSpin->setFocus();
         return;
     }
     if (data.departmentId <= 0) {

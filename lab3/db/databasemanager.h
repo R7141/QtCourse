@@ -23,6 +23,7 @@ private:
     DatabaseManager &operator=(const DatabaseManager &) = delete;
 
     bool createTables(QString *errorMessage);
+    bool migrateSchema(QString *errorMessage);
     bool seedData(QString *errorMessage);
     bool execute(const QString &sql, QString *errorMessage);
     static QString resolveDatabasePath();

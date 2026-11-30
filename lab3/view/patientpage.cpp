@@ -46,7 +46,7 @@ void PatientPage::buildUi()
 
     table->verticalHeader()->setDefaultSectionSize(36);
     table->horizontalHeader()->setHighlightSections(false);
-    table->horizontalHeader()->setStretchLastSection(true);
+    table->horizontalHeader()->setStretchLastSection(false);
     table->horizontalHeader()->setMinimumSectionSize(50);
 
     struct ColumnWidth {
@@ -64,6 +64,14 @@ void PatientPage::buildUi()
         if (index >= 0) {
             table->setColumnWidth(index, column.width);
         }
+    }
+    const int createdColumn = m_model->fieldIndex(QStringLiteral("CREATEDTIMESTAMP"));
+    if (createdColumn >= 0) {
+        table->setColumnHidden(createdColumn, true);
+    }
+    const int nameColumn = m_model->fieldIndex(QStringLiteral("NAME"));
+    if (nameColumn >= 0) {
+        table->horizontalHeader()->setSectionResizeMode(nameColumn, QHeaderView::Stretch);
     }
 
     m_emptyLabel = new QLabel(QStringLiteral("未找到匹配记录"), table->viewport());

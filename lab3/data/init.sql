@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS Doctor (
     EMPLOYEENO    VARCHAR(20) NOT NULL UNIQUE,
     NAME          VARCHAR(20) NOT NULL,
     DEPARTMENT_ID INTEGER,
+    SEX           INTEGER NOT NULL DEFAULT 0,
+    AGE           INTEGER DEFAULT 0,
     FOREIGN KEY (DEPARTMENT_ID) REFERENCES Department(ID) ON DELETE RESTRICT
 );
 
@@ -80,10 +82,11 @@ INSERT OR IGNORE INTO Department (ID, NAME) VALUES
 (4, '骨科');
 
 -- 示例医生
-INSERT OR IGNORE INTO Doctor (ID, EMPLOYEENO, NAME, DEPARTMENT_ID) VALUES
-(1, 'EMP001', '张明', 1),
-(2, 'EMP002', '李华', 2),
-(3, 'EMP003', '王芳', 3),
-(4, 'EMP004', '赵强', 4),
-(5, 'EMP005', '陈静', 1),
-(6, 'EMP006', '刘伟', 2);
+INSERT OR IGNORE INTO Doctor
+(ID, EMPLOYEENO, NAME, DEPARTMENT_ID, SEX, AGE) VALUES
+(1, 'EMP001', '张明', 1, 0, 45),
+(2, 'EMP002', '李华', 2, 1, 38),
+(3, 'EMP003', '王芳', 3, 1, 34),
+(4, 'EMP004', '赵强', 4, 0, 50),
+(5, 'EMP005', '陈静', 1, 1, 29),
+(6, 'EMP006', '刘伟', 2, 0, 42);

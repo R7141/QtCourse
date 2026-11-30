@@ -7,6 +7,8 @@ struct DoctorInput
 {
     QString employeeNo;
     QString name;
+    int sex = 0;
+    int age = 0;
     int departmentId = -1;
 };
 
@@ -25,11 +27,14 @@ public:
     bool departmentExists(int departmentId, QString *errorMessage) const;
     int departmentIdForDoctor(int doctorId, QString *errorMessage) const;
     int departmentColumn() const;
+    int sexColumn() const;
 
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
 
 private:
     void setHeaderTitles();
+
+    int m_departmentColumn = -1;
 };
 
 #endif // DOCTORMODEL_H

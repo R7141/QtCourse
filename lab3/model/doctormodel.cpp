@@ -15,6 +15,7 @@ DoctorModel::DoctorModel(QObject *parent)
     select();
 
     const int departmentIndex = fieldIndex(QStringLiteral("DEPARTMENT_ID"));
+    m_departmentColumn = departmentIndex;
     if (departmentIndex >= 0) {
         setRelation(departmentIndex,
                     QSqlRelation(QStringLiteral("Department"), QStringLiteral("ID"),
@@ -30,18 +31,30 @@ void DoctorModel::setHeaderTitles()
     setHeaderData(fieldIndex(QStringLiteral("EMPLOYEENO")), Qt::Horizontal,
                   QStringLiteral("工号"));
     setHeaderData(fieldIndex(QStringLiteral("NAME")), Qt::Horizontal, QStringLiteral("姓名"));
-    if (columnCount() > 0) {
-        setHeaderData(columnCount() - 1, Qt::Horizontal, QStringLiteral("科室"));
+    if (m_departmentColumn >= 0) {
+        setHeaderData(m_departmentColumn, Qt::Horizontal, QStringLiteral("科室"));
     }
+    setHeaderData(fieldIndex(QStringLiteral("SEX")), Qt::Horizontal, QStringLiteral("性别"));
+    setHeaderData(fieldIndex(QStringLiteral("AGE")), Qt::Horizontal, QStringLiteral("年龄"));
 }
 
 int DoctorModel::departmentColumn() const
 {
-    return fieldIndex(QStringLiteral("DEPARTMENT_ID"));
+    return m_departmentColumn;
+}
+
+int DoctorModel::sexColumn() const
+{
+    return fieldIndex(QStringLiteral("SEX"));
 }
 
 QVariant DoctorModel::data(const QModelIndex &index, int role) const
 {
+    if (index.column() == sexColumn()
+        && (role == Qt::DisplayRole || role == Qt::ToolTipRole)) {
+        const int sex = QSqlRelationalTableModel::data(index, Qt::EditRole).toInt();
+        return sex == 0 ? QStringLiteral("男") : QStringLiteral("女");
+    }
     if (role == Qt::TextAlignmentRole) {
         return static_cast<int>(Qt::AlignCenter);
     }
@@ -52,10 +65,13 @@ bool DoctorModel::addDoctor(const DoctorInput &input, int *newId, QString *error
 {
     QSqlQuery query(DatabaseManager::instance().database());
     query.prepare(QStringLiteral(
-        "INSERT INTO Doctor (EMPLOYEENO, NAME, DEPARTMENT_ID) VALUES (?, ?, ?)"));
+        "INSERT INTO Doctor (EMPLOYEENO, NAME, DEPARTMENT_ID, SEX, AGE) "
+        "VALUES (?, ?, ?, ?, ?)"));
     query.addBindValue(input.employeeNo);
     query.addBindValue(input.name);
     query.addBindValue(input.departmentId);
+    query.addBindValue(input.sex);
+    query.addBindValue(input.age);
     if (!query.exec()) {
         if (errorMessage) {
             *errorMessage = QStringLiteral("新增医生失败：%1").arg(query.lastError().text());
@@ -73,10 +89,13 @@ bool DoctorModel::updateDoctor(int id, const DoctorInput &input, QString *errorM
 {
     QSqlQuery query(DatabaseManager::instance().database());
     query.prepare(QStringLiteral(
-        "UPDATE Doctor SET EMPLOYEENO = ?, NAME = ?, DEPARTMENT_ID = ? WHERE ID = ?"));
+        "UPDATE Doctor SET EMPLOYEENO = ?, NAME = ?, DEPARTMENT_ID = ?, "
+        "SEX = ?, AGE = ? WHERE ID = ?"));
     query.addBindValue(input.employeeNo);
     query.addBindValue(input.name);
     query.addBindValue(input.departmentId);
+    query.addBindValue(input.sex);
+    query.addBindValue(input.age);
     query.addBindValue(id);
     if (!query.exec()) {
         if (errorMessage) {

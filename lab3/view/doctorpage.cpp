@@ -43,12 +43,15 @@ void DoctorPage::buildUi()
     table->horizontalHeader()->setSortIndicatorShown(false);
     table->verticalHeader()->setDefaultSectionSize(36);
     table->horizontalHeader()->setHighlightSections(false);
-    table->horizontalHeader()->setStretchLastSection(true);
+    table->horizontalHeader()->setStretchLastSection(false);
     table->horizontalHeader()->setMinimumSectionSize(60);
     table->setColumnWidth(0, 80);
     table->setColumnWidth(1, 140);
     table->setColumnWidth(2, 140);
     table->setColumnWidth(3, 200);
+    table->setColumnWidth(4, 80);
+    table->setColumnWidth(5, 80);
+    table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
 
     m_emptyLabel = new QLabel(QStringLiteral("未找到匹配记录"), table->viewport());
     m_emptyLabel->setObjectName(QStringLiteral("emptyLabel"));
@@ -142,7 +145,7 @@ void DoctorPage::selectById(int id)
 
 void DoctorPage::handleAdd()
 {
-    DoctorDialog dialog(m_model, -1, QString(), QString(), -1, this);
+    DoctorDialog dialog(m_model, -1, QString(), QString(), 0, 0, -1, this);
     if (dialog.exec() != QDialog::Accepted) {
         return;
     }
@@ -167,11 +170,12 @@ void DoctorPage::handleEdit()
     }
 
     const QSqlRecord record = currentRecord();
-    const int departmentId =
-        m_model->departmentIdForDoctor(id, nullptr);
+    const int departmentId = m_model->departmentIdForDoctor(id, nullptr);
     DoctorDialog dialog(m_model, id,
                         record.value(QStringLiteral("EMPLOYEENO")).toString(),
                         record.value(QStringLiteral("NAME")).toString(),
+                        record.value(QStringLiteral("SEX")).toInt(),
+                        record.value(QStringLiteral("AGE")).toInt(),
                         departmentId,
                         this);
     if (dialog.exec() != QDialog::Accepted) {

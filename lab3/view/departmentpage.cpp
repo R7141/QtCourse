@@ -74,7 +74,7 @@ void DepartmentPage::buildUi()
 
 void DepartmentPage::refresh()
 {
-    m_model->select();
+    m_model->refresh();
     updateEmptyState();
 }
 

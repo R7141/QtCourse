@@ -16,7 +16,8 @@ class DoctorDialog : public QDialog
 public:
     explicit DoctorDialog(DoctorModel *model, int doctorId,
                           const QString &employeeNo, const QString &name,
-                          int departmentId, QWidget *parent = nullptr);
+                          int sex, int age, int departmentId,
+                          QWidget *parent = nullptr);
     ~DoctorDialog() override;
 
     DoctorInput input() const;
