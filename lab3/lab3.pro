@@ -12,11 +12,17 @@ SOURCES += \
     db/databasemanager.cpp \
     model/patientmodel.cpp \
     model/patientfilterproxy.cpp \
+    model/departmentmodel.cpp \
+    model/doctormodel.cpp \
     delegate/sexdelegate.cpp \
     view/loginpage.cpp \
     view/welcomepage.cpp \
     view/patientpage.cpp \
     view/patienteditpage.cpp \
+    view/departmentpage.cpp \
+    view/doctorpage.cpp \
+    view/departmentdialog.cpp \
+    view/doctordialog.cpp \
     view/registerdialog.cpp
 
 HEADERS += \
@@ -25,11 +31,17 @@ HEADERS += \
     db/databasemanager.h \
     model/patientmodel.h \
     model/patientfilterproxy.h \
+    model/departmentmodel.h \
+    model/doctormodel.h \
     delegate/sexdelegate.h \
     view/loginpage.h \
     view/welcomepage.h \
     view/patientpage.h \
     view/patienteditpage.h \
+    view/departmentpage.h \
+    view/doctorpage.h \
+    view/departmentdialog.h \
+    view/doctordialog.h \
     view/registerdialog.h
 
 FORMS += \
@@ -37,6 +49,10 @@ FORMS += \
     view/welcomepage.ui \
     view/patientpage.ui \
     view/patienteditpage.ui \
+    view/departmentpage.ui \
+    view/doctorpage.ui \
+    view/departmentdialog.ui \
+    view/doctordialog.ui \
     view/registerdialog.ui
 
 RESOURCES += \

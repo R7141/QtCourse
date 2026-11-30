@@ -101,7 +101,11 @@ QLabel#editSexLabel,
 QLabel#editDobLabel,
 QLabel#editHeightLabel,
 QLabel#editWeightLabel,
-QLabel#editMobileLabel {
+QLabel#editMobileLabel,
+QLabel#deptNameLabel,
+QLabel#doctorEmployeeLabel,
+QLabel#doctorNameLabel,
+QLabel#doctorDepartmentLabel {
     color: #45617f;
     font-size: 14px;
 }
@@ -236,7 +240,9 @@ QPushButton#patientButton:hover {
 
 /* ---------------------------- 患者页与编辑页 ---------------------------- */
 QWidget#patientPage,
-QWidget#patientEditPage {
+QWidget#patientEditPage,
+QWidget#departmentPage,
+QWidget#doctorPage {
     background: #eef3fb;
 }
 
@@ -286,7 +292,9 @@ QDialog {
     background: #f7f9fc;
 }
 
-QDialog#registerDialog {
+QDialog#registerDialog,
+QDialog#departmentDialog,
+QDialog#doctorDialog {
     background: #ffffff;
 }
 

@@ -2,6 +2,8 @@
 
 #include "appinfo.h"
 #include "view/loginpage.h"
+#include "view/departmentpage.h"
+#include "view/doctorpage.h"
 #include "view/patienteditpage.h"
 #include "view/patientpage.h"
 #include "view/welcomepage.h"
@@ -47,14 +49,22 @@ MasterView::MasterView(QWidget *parent)
     m_welcomePage = new WelcomePage(this);
     m_patientPage = new PatientPage(this);
     m_patientEditPage = new PatientEditPage(m_patientPage->model(), this);
+    m_departmentPage = new DepartmentPage(this);
+    m_doctorPage = new DoctorPage(this);
 
     m_stack->addWidget(m_loginPage);
     m_stack->addWidget(m_welcomePage);
     m_stack->addWidget(m_patientPage);
     m_stack->addWidget(m_patientEditPage);
+    m_stack->addWidget(m_departmentPage);
+    m_stack->addWidget(m_doctorPage);
 
     connect(m_loginPage, &LoginPage::loginSucceeded,
             this, &MasterView::handleLoginSucceeded);
+    connect(m_welcomePage, &WelcomePage::departmentRequested,
+            this, &MasterView::showDepartment);
+    connect(m_welcomePage, &WelcomePage::doctorRequested,
+            this, &MasterView::showDoctor);
     connect(m_welcomePage, &WelcomePage::patientRequested,
             this, &MasterView::showPatient);
     connect(m_patientPage, &PatientPage::addRequested,
@@ -152,6 +162,24 @@ void MasterView::showPatient()
     showPatientWithSelection(-1);
 }
 
+void MasterView::showDepartment()
+{
+    m_headerTitle->setText(QStringLiteral("科室管理"));
+    m_backButton->setVisible(true);
+    m_backButton->setEnabled(true);
+    m_departmentPage->refresh();
+    m_stack->setCurrentWidget(m_departmentPage);
+}
+
+void MasterView::showDoctor()
+{
+    m_headerTitle->setText(QStringLiteral("医生管理"));
+    m_backButton->setVisible(true);
+    m_backButton->setEnabled(true);
+    m_doctorPage->refresh();
+    m_stack->setCurrentWidget(m_doctorPage);
+}
+
 void MasterView::showPatientWithSelection(int id)
 {
     m_headerTitle->setText(QStringLiteral("患者管理"));
@@ -195,7 +223,9 @@ void MasterView::handleBack()
         handleLogout();
     } else if (m_stack->currentWidget() == m_patientEditPage) {
         showPatient();
-    } else if (m_stack->currentWidget() == m_patientPage) {
+    } else if (m_stack->currentWidget() == m_patientPage
+               || m_stack->currentWidget() == m_departmentPage
+               || m_stack->currentWidget() == m_doctorPage) {
         showWelcome();
     }
 }

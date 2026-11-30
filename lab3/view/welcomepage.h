@@ -16,6 +16,8 @@ public:
     ~WelcomePage() override;
 
 signals:
+    void departmentRequested();
+    void doctorRequested();
     void patientRequested();
 
 private:

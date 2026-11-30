@@ -6,6 +6,8 @@
 class LoginPage;
 class PatientEditPage;
 class PatientPage;
+class DepartmentPage;
+class DoctorPage;
 class WelcomePage;
 class QLabel;
 class QMenu;
@@ -27,6 +29,8 @@ private slots:
     void handleBack();
     void showWelcome();
     void showPatient();
+    void showDepartment();
+    void showDoctor();
     void showAddPatient();
     void showEditPatient(int id);
     void handlePatientSaved(int id);
@@ -49,6 +53,8 @@ private:
     WelcomePage *m_welcomePage = nullptr;
     PatientPage *m_patientPage = nullptr;
     PatientEditPage *m_patientEditPage = nullptr;
+    DepartmentPage *m_departmentPage = nullptr;
+    DoctorPage *m_doctorPage = nullptr;
     QString m_userName;
 };
 
