@@ -8,8 +8,10 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPair>
 #include <QSortFilterProxyModel>
 #include <QTableView>
+#include <QVector>
 
 DoctorPage::DoctorPage(QWidget *parent)
     : QWidget(parent)
@@ -51,7 +53,6 @@ void DoctorPage::buildUi()
     table->setColumnWidth(3, 200);
     table->setColumnWidth(4, 80);
     table->setColumnWidth(5, 80);
-    table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
 
     m_emptyLabel = new QLabel(QStringLiteral("未找到匹配记录"), table->viewport());
     m_emptyLabel->setObjectName(QStringLiteral("emptyLabel"));
@@ -74,12 +75,14 @@ void DoctorPage::buildUi()
     connect(table, &QTableView::doubleClicked, this, &DoctorPage::handleDoubleClick);
 
     updateEmptyState();
+    fitColumns();
 }
 
 void DoctorPage::refresh()
 {
     m_model->select();
     updateEmptyState();
+    fitColumns();
 }
 
 void DoctorPage::updateEmptyState()
@@ -105,8 +108,53 @@ bool DoctorPage::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == ui->doctorTable->viewport() && event->type() == QEvent::Resize) {
         positionEmptyLabel();
+        fitColumns();
     }
     return QWidget::eventFilter(watched, event);
+}
+
+void DoctorPage::fitColumns()
+{
+    const int available = ui->doctorTable->viewport()->width();
+    if (available <= 0) {
+        return;
+    }
+
+    struct ColumnWeight {
+        const char *field;
+        int weight;
+    };
+    const ColumnWeight weights[] = {
+        {"ID", 5},          {"EMPLOYEENO", 12}, {"NAME", 12},
+        {"DEPARTMENT_ID", 16}, {"SEX", 7},     {"AGE", 7}
+    };
+
+    int totalWeight = 0;
+    QVector<QPair<int, int>> columns;
+    for (const ColumnWeight &column : weights) {
+        const int index =
+            QString::fromLatin1(column.field) == QStringLiteral("DEPARTMENT_ID")
+                ? m_model->departmentColumn()
+                : m_model->fieldIndex(QString::fromLatin1(column.field));
+        if (index >= 0 && !ui->doctorTable->isColumnHidden(index)) {
+            columns.append(qMakePair(index, column.weight));
+            totalWeight += column.weight;
+        }
+    }
+    if (totalWeight == 0) {
+        return;
+    }
+
+    int used = 0;
+    for (int i = 0; i < columns.size(); ++i) {
+        const int index = columns.at(i).first;
+        const int weight = columns.at(i).second;
+        const int width = (i == columns.size() - 1)
+                              ? qMax(50, available - used)
+                              : qMax(50, available * weight / totalWeight);
+        ui->doctorTable->setColumnWidth(index, width);
+        used += width;
+    }
 }
 
 int DoctorPage::currentId() const

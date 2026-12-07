@@ -42,6 +42,7 @@ private:
     void buildUi();
     void updateEmptyState();
     void positionEmptyLabel();
+    void fitColumns();
     int currentPatientId() const;
     QSqlRecord currentRecord() const;
 

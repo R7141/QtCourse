@@ -36,6 +36,7 @@ private:
     void buildUi();
     void updateEmptyState();
     void positionEmptyLabel();
+    void fitColumns();
     void selectById(int id);
     int currentId() const;
     QSqlRecord currentRecord() const;
