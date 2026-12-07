@@ -14,12 +14,7 @@ ChatClient::ChatClient(QObject *parent)
     connect(m_socket, &QTcpSocket::connected, this, &ChatClient::onConnected);
     connect(m_socket, &QTcpSocket::readyRead, this, &ChatClient::onReadyRead);
     connect(m_socket, &QTcpSocket::disconnected, this, &ChatClient::onDisconnected);
-#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
     connect(m_socket, &QTcpSocket::errorOccurred, this, &ChatClient::onSocketError);
-#else
-    connect(m_socket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error),
-            this, &ChatClient::onSocketError);
-#endif
 }
 
 void ChatClient::connectToServer(const QString &host, quint16 port, const QString &nickname)

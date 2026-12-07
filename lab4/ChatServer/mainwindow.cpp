@@ -53,7 +53,7 @@ void MainWindow::buildUi()
         "font-size: 22px; font-weight: bold; }"
         "QTextEdit#logEdit { background: #ffffff; border: 1px solid #c9d6d0; "
         "margin: 12px; padding: 8px; font-family: Consolas, 'Microsoft YaHei'; "
-        "font-size: 12px; }"
+        "font-size: 15px; }"
         "QPushButton#primary { background: #00a884; border: none; border-radius: 4px; "
         "color: white; font-size: 14px; }"
         "QPushButton#primary:hover { background: #008f70; }"

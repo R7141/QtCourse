@@ -20,6 +20,7 @@ public:
 public slots:
     void sendJson(const QJsonObject &object);
     void closeClient();
+    void start();
 
 signals:
     void loginRequested(ClientWorker *worker, const QString &username);

@@ -101,6 +101,8 @@ void ChatServer::registerWorker(ClientWorker *worker)
 
     m_workers.append(QPointer<ClientWorker>(worker));
     log(QStringLiteral("客户端线程已就绪"));
+
+    QMetaObject::invokeMethod(worker, "start", Qt::QueuedConnection);
 }
 
 void ChatServer::unregisterWorker(ClientWorker *worker)

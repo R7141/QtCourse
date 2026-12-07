@@ -17,8 +17,6 @@ ClientWorker::ClientWorker(qintptr socketDescriptor, QObject *parent)
         return;
     }
 
-    connect(m_socket, &QTcpSocket::readyRead, this, &ClientWorker::onReadyRead);
-    connect(m_socket, &QTcpSocket::disconnected, this, &ClientWorker::onDisconnected);
 }
 
 ClientWorker::~ClientWorker() = default;
@@ -26,6 +24,24 @@ ClientWorker::~ClientWorker() = default;
 bool ClientWorker::isValid() const
 {
     return m_valid;
+}
+
+void ClientWorker::start()
+{
+    if (!m_socket) {
+        return;
+    }
+
+    // 先建立信号连接再读取，避免首包在注册完成前被读取后丢失。
+    connect(m_socket, &QTcpSocket::readyRead, this, &ClientWorker::onReadyRead);
+    connect(m_socket, &QTcpSocket::disconnected, this, &ClientWorker::onDisconnected);
+
+    if (m_socket->state() == QAbstractSocket::UnconnectedState) {
+        onDisconnected();
+        return;
+    }
+
+    onReadyRead();
 }
 
 void ClientWorker::sendJson(const QJsonObject &object)
