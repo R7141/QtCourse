@@ -1,0 +1,5 @@
+A:/QT/Tools/mingw810_64/bin/mingw32-make -f Makefile.Release
+mingw32-make[1]: Entering directory 'A:/QtCourse/PlantCare/desktop/tests/build/test_publisher'
+g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++11 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_MQTT_LIB -DQT_NETWORK_LIB -DQT_CORE_LIB -I../../test_publisher -I. -IA:/QT/5.15.2/mingw81_64/include -IA:/QT/5.15.2/mingw81_64/include/QtMqtt -IA:/QT/5.15.2/mingw81_64/include/QtNetwork -IA:/QT/5.15.2/mingw81_64/include/QtCore -Irelease -IA:/QT/5.15.2/mingw81_64/mkspecs/win32-g++  -o release/main.o ../../test_publisher/main.cpp
+g++ -Wl,-s -Wl,-subsystem,console -mthreads -o release/plantcare-test-publisher.exe release/main.o  A:/QT/5.15.2/mingw81_64/lib/libQt5Mqtt.a A:/QT/5.15.2/mingw81_64/lib/libQt5Network.a A:/QT/5.15.2/mingw81_64/lib/libQt5Core.a   
+mingw32-make[1]: Leaving directory 'A:/QtCourse/PlantCare/desktop/tests/build/test_publisher'

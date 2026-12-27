@@ -1,0 +1,31 @@
+PASS | app_connects_local_broker | log: [状态] 已连接 — 已连接 · 127.0.0.1:18883
+PASS | app_subscribes_5_topics | subscribed lines=5
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/telemetry
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/status
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/heartbeat
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/ack
+PASS | subscription_filter_confirmed | plantcare/v1/system/alarm
+PASS | external_telemetry_received_and_fields_logged | PLANT_SIM_001 simulation telemetry
+PASS | hardware_telemetry_received | NANO2_001 hardware telemetry
+PASS | hardware_and_simulation_sources_recognized | log source=... and device table source
+PASS | invalid_json_rejected | reason=JSON 格式非法
+PASS | missing_required_field_rejected | reason=缺少必需字段: seq
+PASS | unknown_msg_type_ignored | reason=不支持的消息类型: bogus
+PASS | topic_device_mismatch_rejected | topic=PLANT_SIM_001 payload=OTHER_DEV_001
+PASS | topic_type_mismatch_rejected | topic=telemetry msg_type=status
+PASS | invalid_source_rejected | source=cloud
+PASS | exactly_six_messages_rejected | reject lines=6
+PASS | stale_seq_ignored | seq=2 <= lastSeq=3
+PASS | device_state_table_source_and_online_updated | PLANT_SIM_001 online seq=5; NANO2_001 online seq=2
+PASS | stale_message_did_not_overwrite_source | PLANT_SIM_001 stays simulation; final accepted seq=5 (alarm); stale seq=2 not applied
+PASS | ui_process_exited_normally | exit_code=0
+PASS | ui_screenshot_saved | path=p1-ui-mainwindow.png size=84532
+PASS | ui_stdout_captured | bytes=0
+PASS | reconnect_initial_connect | connected + 5 subscriptions
+PASS | reconnect_pre_outage_message_received | PLANT_RECONNECT_001 heartbeat seq=1
+PASS | broker_outage_detected_by_ui | log: [状态] 连接异常，等待重连 — <reason>；<ms> ms 后重连
+PASS | reconnect_attempt_while_broker_down_logged | log contains 正在重新连接 / 连接失败
+PASS | broker_recovery_reconnected | log: [状态] 已连接 — 重新连接成功 · 127.0.0.1:18883
+PASS | subscriptions_reestablished_after_reconnect | subscribe lines after reconnect=5
+PASS | post_reconnect_telemetry_received | PLANT_AFTER_RECONNECT_001 telemetry received after reconnect
+TOTAL=30 PASS=30 FAIL=0

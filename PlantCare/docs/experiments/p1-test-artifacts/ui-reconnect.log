@@ -1,0 +1,23 @@
+[15:16:03.167] [操作] 请求连接 Broker 127.0.0.1:18883（Client ID=plantcare-p1-ui-reconnect）
+[15:16:03.168] [状态] 连接中 — 正在连接 127.0.0.1:18883 ...
+[15:16:03.319] [状态] 已连接 — 已连接 · 127.0.0.1:18883
+[15:16:03.323] [订阅] 成功 filter=plantcare/v1/device/+/ack grantedQos=1
+[15:16:03.366] [订阅] 成功 filter=plantcare/v1/device/+/heartbeat grantedQos=1
+[15:16:03.367] [订阅] 成功 filter=plantcare/v1/device/+/status grantedQos=1
+[15:16:03.367] [订阅] 成功 filter=plantcare/v1/device/+/telemetry grantedQos=1
+[15:16:03.367] [订阅] 成功 filter=plantcare/v1/system/alarm grantedQos=1
+[15:16:03.509] [接收] heartbeat device=PLANT_RECONNECT_001 source=simulation seq=1 timestamp=1798300000 payload={"uptime_s":5}
+[15:16:03.511] [设备] PLANT_RECONNECT_001 来源=simulation 状态=在线 序号=1 最近消息=2026-12-26 15:46:40 UTC 最近心跳=2026-12-26 15:46:40 UTC 原因=heartbeat
+[15:16:03.512] [发布] id=1 状态=已发布
+[15:16:03.740] [状态] 连接异常，等待重连 — 连接已断开；1000 ms 后重连
+[15:16:03.741] [错误] MQTT 错误: 传输层错误（Broker 不可达或连接中断）
+[15:16:04.743] [状态] 连接中 — 正在重新连接 127.0.0.1:18883（第 1 次）
+[15:16:05.262] [状态] 已连接 — 重新连接成功 · 127.0.0.1:18883
+[15:16:05.267] [订阅] 成功 filter=plantcare/v1/device/+/ack grantedQos=1
+[15:16:05.306] [订阅] 成功 filter=plantcare/v1/device/+/heartbeat grantedQos=1
+[15:16:05.307] [订阅] 成功 filter=plantcare/v1/device/+/status grantedQos=1
+[15:16:05.307] [订阅] 成功 filter=plantcare/v1/device/+/telemetry grantedQos=1
+[15:16:05.307] [订阅] 成功 filter=plantcare/v1/system/alarm grantedQos=1
+[15:16:05.411] [接收] telemetry device=PLANT_AFTER_RECONNECT_001 source=simulation seq=1 timestamp=1798300100 payload={"humidity":58,"light":420,"soil_moisture":30,"temperature":26.1}
+[15:16:05.411] [设备] PLANT_AFTER_RECONNECT_001 来源=simulation 状态=未知 序号=1 最近消息=2026-12-26 15:48:20 UTC 最近心跳=— 原因=telemetry
+[15:16:05.412] [发布] id=1 状态=已发布

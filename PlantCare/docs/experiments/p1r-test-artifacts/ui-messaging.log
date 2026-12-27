@@ -1,0 +1,52 @@
+[15:27:07.781] [操作] 请求连接 Broker 127.0.0.1:18883（Client ID=plantcare-p1-ui-messaging）
+[15:27:07.782] [状态] 连接中 — 正在连接 127.0.0.1:18883 ...
+[15:27:07.970] [状态] 已连接 — 已连接 · 127.0.0.1:18883
+[15:27:07.977] [订阅] 成功 filter=plantcare/v1/device/+/ack grantedQos=1
+[15:27:08.014] [订阅] 成功 filter=plantcare/v1/device/+/heartbeat grantedQos=1
+[15:27:08.015] [订阅] 成功 filter=plantcare/v1/device/+/status grantedQos=1
+[15:27:08.015] [订阅] 成功 filter=plantcare/v1/device/+/telemetry grantedQos=1
+[15:27:08.015] [订阅] 成功 filter=plantcare/v1/system/alarm grantedQos=1
+[15:27:08.118] [接收] telemetry device=PLANT_HW_001 source=hardware seq=101 timestamp=1798272000 payload={"air_humidity":65.2,"light":720,"temperature":26.5}
+[15:27:08.121] [设备] PLANT_HW_001 来源=hardware 状态=未知 序号=101 最近消息=2026-12-26 08:00:00 UTC 最近心跳=— 原因=telemetry 传感器[温度=26.5 ℃ 空气湿度=65.2 %RH 光照=720 lx 土壤湿度=暂无数据]
+[15:27:08.124] [发布] id=1 状态=已发布
+[15:27:08.292] [接收] telemetry device=PLANT_SIM_001 source=simulation seq=102 timestamp=1798272000 payload={"air_humidity":60,"light":500,"soil_moisture":32.5,"temperature":25}
+[15:27:08.293] [设备] PLANT_SIM_001 来源=simulation 状态=未知 序号=102 最近消息=2026-12-26 08:00:00 UTC 最近心跳=— 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=32.5 %]
+[15:27:08.294] [发布] id=2 状态=已发布
+[15:27:08.460] [接收] status device=PLANT_SIM_001 source=simulation seq=103 timestamp=1798272065 payload={"online":true}
+[15:27:08.461] [设备] PLANT_SIM_001 来源=simulation 状态=在线 序号=103 最近消息=2026-12-26 08:01:05 UTC 最近心跳=— 原因=status: online
+[15:27:08.462] [发布] id=3 状态=已发布
+[15:27:08.629] [接收] heartbeat device=PLANT_SIM_001 source=simulation seq=104 timestamp=1798272070 payload={"uptime_s":120}
+[15:27:08.630] [设备] PLANT_SIM_001 来源=simulation 状态=在线 序号=104 最近消息=2026-12-26 08:01:10 UTC 最近心跳=2026-12-26 08:01:10 UTC 原因=heartbeat
+[15:27:08.631] [发布] id=4 状态=已发布
+[15:27:08.798] [接收] heartbeat device=PLANT_HW_001 source=hardware seq=102 timestamp=1798272071 payload={"uptime_s":60}
+[15:27:08.799] [设备] PLANT_HW_001 来源=hardware 状态=在线 序号=102 最近消息=2026-12-26 08:01:11 UTC 最近心跳=2026-12-26 08:01:11 UTC 原因=heartbeat
+[15:27:08.800] [发布] id=5 状态=已发布
+[15:27:08.966] [接收] telemetry device=PLANT_SIM_001 source=simulation seq=102 timestamp=1798272066 payload={"air_humidity":99.9,"temperature":99.9}
+[15:27:08.966] [忽略] 旧序号消息 device=PLANT_SIM_001 seq=102 ≤ lastSeq=104，未更新设备状态
+[15:27:08.967] [发布] id=6 状态=已发布
+[15:27:09.133] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=JSON 格式非法: unterminated object payload={"device_id":"PLANT_SIM_001",
+[15:27:09.134] [发布] id=7 状态=已发布
+[15:27:09.299] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=缺少必需字段: seq payload={"device_id":"PLANT_SIM_001","msg_type":"telemetry","timestamp":1798272080,"source":"simulation","payload":{"temperature":25.0,"air_humidity":60.0}}
+[15:27:09.301] [发布] id=8 状态=已发布
+[15:27:09.469] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=不支持的消息类型: "bogus" payload={"device_id":"PLANT_SIM_001","msg_type":"bogus","timestamp":1798272081,"seq":111,"source":"simulation","payload":{"temperature":25.0,"air_humidity":60.0}}
+[15:27:09.469] [发布] id=9 状态=已发布
+[15:27:09.633] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=Topic 设备 ID 与消息体 device_id 不一致（Topic: PLANT_SIM_001，消息体: OTHER_DEV_001） payload={"device_id":"OTHER_DEV_001","msg_type":"telemetry","timestamp":1798272082,"seq":112,"source":"simulation","payload":{"temperature":25.0,"air_humidity":60.0}}
+[15:27:09.635] [发布] id=10 状态=已发布
+[15:27:09.802] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=Topic 消息类型与 msg_type 不一致（Topic: telemetry，msg_type: status） payload={"device_id":"PLANT_SIM_001","msg_type":"status","timestamp":1798272083,"seq":113,"source":"simulation","payload":{"online":true}}
+[15:27:09.803] [发布] id=11 状态=已发布
+[15:27:09.969] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=source 必须为 hardware 或 simulation，当前为 "cloud" payload={"device_id":"PLANT_SIM_001","msg_type":"telemetry","timestamp":1798272084,"seq":114,"source":"cloud","payload":{"temperature":25.0}}
+[15:27:09.970] [发布] id=12 状态=已发布
+[15:27:10.137] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=payload.air_humidity 必须为数值 payload={"device_id":"PLANT_SIM_001","msg_type":"telemetry","timestamp":1798272085,"seq":115,"source":"simulation","payload":{"temperature":25.0,"air_humidity":"60.0","light":500,"soil_moisture":32.5}}
+[15:27:10.138] [发布] id=13 状态=已发布
+[15:27:10.305] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=payload.soil_moisture 必须为数值 payload={"device_id":"PLANT_SIM_001","msg_type":"telemetry","timestamp":1798272086,"seq":116,"source":"simulation","payload":{"temperature":25.0,"air_humidity":60.0,"light":500,"soil_moisture":"32.5"}}
+[15:27:10.306] [发布] id=14 状态=已发布
+[15:27:10.475] [拒绝] topic=plantcare/v1/device/PLANT_SIM_001/telemetry 原因=字段 humidity 已弃用，请使用 air_humidity（空气湿度）；soil_moisture 仅表示土壤湿度 payload={"device_id":"PLANT_SIM_001","msg_type":"telemetry","timestamp":1798272087,"seq":117,"source":"simulation","payload":{"temperature":25.0,"humidity":60.0,"light":500,"soil_moisture":32.5}}
+[15:27:10.476] [发布] id=15 状态=已发布
+[15:27:10.640] [拒绝] topic=plantcare/v1/device/PLANT_HW_001/telemetry 原因=source=hardware 的遥测不允许包含 soil_moisture（当前硬件无土壤湿度传感器） payload={"device_id":"PLANT_HW_001","msg_type":"telemetry","timestamp":1798272088,"seq":118,"source":"hardware","payload":{"temperature":26.5,"air_humidity":65.2,"light":720,"soil_moisture":32.5}}
+[15:27:10.641] [发布] id=16 状态=已发布
+[15:27:10.809] [接收] ack device=PLANT_SIM_001 source=simulation seq=105 timestamp=1798272089 payload={"command_id":"cmd-0001","result":"accepted"}
+[15:27:10.809] [设备] PLANT_SIM_001 来源=simulation 状态=在线 序号=105 最近消息=2026-12-26 08:01:29 UTC 最近心跳=2026-12-26 08:01:10 UTC 原因=ack
+[15:27:10.810] [发布] id=17 状态=已发布
+[15:27:10.977] [接收] alarm device=PLANT_SIM_001 source=simulation seq=106 timestamp=1798272090 payload={"level":"warning","message":"soil moisture low"}
+[15:27:10.978] [设备] PLANT_SIM_001 来源=simulation 状态=在线 序号=106 最近消息=2026-12-26 08:01:30 UTC 最近心跳=2026-12-26 08:01:10 UTC 原因=alarm
+[15:27:10.979] [发布] id=18 状态=已发布
