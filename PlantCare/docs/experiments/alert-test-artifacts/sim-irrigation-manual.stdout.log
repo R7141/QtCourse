@@ -1,0 +1,42 @@
+[SIM] [15:38:26.703] [INFO] 启动独立模拟灌溉设备 device=PLANT_SIM_IRR_001 source=simulation clientId=plantcare-irrigation-sim-103172 broker=127.0.0.1:18883（仅模拟泵，不代表真实硬件/水泵）
+[SIM] [15:38:26.703] [INFO] 模拟遥测已启用：soil_moisture=35.0%（每 500 ms 发布一次）
+[SIM] [15:38:26.704] [INFO] 正在连接 Broker 127.0.0.1:18883
+[SIM] [15:38:26.730] [INFO] 已连接 Broker 127.0.0.1:18883，clientId=plantcare-irrigation-sim-103172
+[SIM] [15:38:26.730] [INFO] 已订阅 command Topic：plantcare/v1/device/PLANT_SIM_IRR_001/command（QoS 1）
+[SIM] [15:38:26.730] [INFO] 发布 status online=true id=3（source=simulation，仅模拟设备）
+[SIM] [15:38:26.730] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:27.224] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:27.719] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:28.225] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:28.726] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:29.229] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:29.718] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:30.221] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:30.739] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:31.240] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:31.758] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:32.277] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:32.785] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:33.305] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:33.606] [INFO] 收到合法命令 command_id=irr-1798443513582-1 action=start duration=2s mode=manual seq=1 expires_at=1798443523 source=simulation
+[SIM] [15:38:33.606] [INFO] 收到有效 start 命令 command_id=irr-1798443513582-1 mode=manual duration=2s，模拟水泵启动（source=simulation，仅模拟，不代表真实硬件执行）
+[SIM] [15:38:33.606] [INFO] 发送 ACK command_id=irr-1798443513582-1 action=start result=success seq=31 message=模拟水泵已启动，计划持续 2 秒（仅模拟，不代表真实硬件执行）（source=simulation，仅模拟）
+[SIM] [15:38:33.606] [INFO] 已发布 ACK topic=plantcare/v1/device/PLANT_SIM_IRR_001/ack command_id=irr-1798443513582-1 result=success seq=31 id=33
+[SIM] [15:38:33.809] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:34.296] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:34.818] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:35.049] [INFO] 模拟灌溉按持续时间自动结束 command_id=irr-1798443513582-1 duration=2s，模拟水泵停止（仅模拟）
+[SIM] [15:38:35.341] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:35.831] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:36.351] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:36.853] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:37.357] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:37.864] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:38.368] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:38.869] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:39.371] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:39.863] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:40.379] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:40.883] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:41.389] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）
+[SIM] [15:38:41.893] [INFO] 发布模拟遥测 soil_moisture=35.0%（source=simulation）

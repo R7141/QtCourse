@@ -1,0 +1,40 @@
+[15:38:57.113] [INFO] 启动独立模拟灌溉设备 device=PLANT_SIM_IRR_001 source=simulation clientId=plantcare-irrigation-sim-11404 broker=127.0.0.1:18883（仅模拟泵，不代表真实硬件/水泵）
+[15:38:57.114] [INFO] 模拟遥测已启用：soil_moisture=20.0%（每 500 ms 发布一次）
+[15:38:57.115] [INFO] 正在连接 Broker 127.0.0.1:18883
+[15:38:57.144] [INFO] 已连接 Broker 127.0.0.1:18883，clientId=plantcare-irrigation-sim-11404
+[15:38:57.144] [INFO] 已订阅 command Topic：plantcare/v1/device/PLANT_SIM_IRR_001/command（QoS 1）
+[15:38:57.144] [INFO] 发布 status online=true id=3（source=simulation，仅模拟设备）
+[15:38:57.146] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:38:57.641] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:38:58.142] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:38:58.650] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:38:58.752] [INFO] 收到合法命令 command_id=irr-1798443538663-1 action=start duration=2s mode=automatic seq=1 expires_at=1798443548 source=simulation
+[15:38:58.753] [INFO] 收到有效 start 命令 command_id=irr-1798443538663-1 mode=automatic duration=2s，模拟水泵启动（source=simulation，仅模拟，不代表真实硬件执行）
+[15:38:58.753] [INFO] 发送 ACK command_id=irr-1798443538663-1 action=start result=success seq=11 message=模拟水泵已启动，计划持续 2 秒（仅模拟，不代表真实硬件执行）（source=simulation，仅模拟）
+[15:38:58.753] [INFO] 已发布 ACK topic=plantcare/v1/device/PLANT_SIM_IRR_001/ack command_id=irr-1798443538663-1 result=success seq=11 id=13
+[15:38:59.152] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:38:59.641] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:00.142] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:00.158] [INFO] 模拟灌溉按持续时间自动结束 command_id=irr-1798443538663-1 duration=2s，模拟水泵停止（仅模拟）
+[15:39:00.644] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:01.145] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:01.646] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:02.167] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:02.684] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:03.172] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:03.690] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:04.209] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:04.711] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:05.226] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:05.744] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:06.247] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:06.747] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:07.236] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:07.739] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:08.258] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:08.761] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:09.267] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:09.767] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:10.284] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:10.802] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）
+[15:39:11.306] [INFO] 发布模拟遥测 soil_moisture=20.0%（source=simulation）

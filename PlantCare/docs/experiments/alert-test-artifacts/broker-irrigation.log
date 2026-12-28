@@ -1,0 +1,1159 @@
+1798443489: mosquitto version 2.1.4 starting
+1798443489: Config loaded from /mosquitto/config/mosquitto.conf.
+1798443489: Bridge support available.
+1798443489: Persistence support available.
+1798443489: TLS support available.
+1798443489: TLS-PSK support available.
+1798443489: Websockets support available.
+1798443489: Opening ipv4 listen socket on port 1883.
+1798443489: mosquitto version 2.1.4 running
+1798443489: New connection from 172.17.0.1:57544 on port 1883.
+1798443489: Client 172.17.0.1 [172.17.0.1:57544] disconnected: connection closed by client.
+1798443490: New connection from 172.17.0.1:57558 on port 1883.
+1798443490: New client connected from 172.17.0.1:57558 as plantcare-p1-ui-messaging (p4, c1, k30).
+1798443490: No will message specified.
+1798443490: Sending CONNACK to plantcare-p1-ui-messaging (0, 0)
+1798443490: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798443490: 	plantcare/v1/device/+/ack (QoS 1)
+1798443490: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/ack
+1798443490: Sending SUBACK to plantcare-p1-ui-messaging
+1798443490: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798443490: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798443490: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/heartbeat
+1798443490: Sending SUBACK to plantcare-p1-ui-messaging
+1798443490: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798443490: 	plantcare/v1/device/+/status (QoS 1)
+1798443490: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/status
+1798443490: Sending SUBACK to plantcare-p1-ui-messaging
+1798443490: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798443490: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798443490: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/telemetry
+1798443490: Sending SUBACK to plantcare-p1-ui-messaging
+1798443490: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798443490: 	plantcare/v1/system/alarm (QoS 1)
+1798443490: plantcare-p1-ui-messaging 1 plantcare/v1/system/alarm
+1798443490: Sending SUBACK to plantcare-p1-ui-messaging
+1798443490: New connection from 172.17.0.1:57568 on port 1883.
+1798443490: New client connected from 172.17.0.1:57568 as plantcare-test-pub-18104 (p4, c1, k15).
+1798443490: No will message specified.
+1798443490: Sending CONNACK to plantcare-test-pub-18104 (0, 0)
+1798443491: Received PUBLISH from plantcare-test-pub-18104 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (167 bytes))
+1798443491: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (167 bytes))
+1798443491: Sending PUBACK to plantcare-test-pub-18104 (m2, rc0)
+1798443491: Received PUBACK from plantcare-p1-ui-messaging (Mid: 1, RC:0)
+1798443491: Received DISCONNECT from plantcare-test-pub-18104
+1798443491: Client plantcare-test-pub-18104 [172.17.0.1:57568] disconnected.
+1798443491: New connection from 172.17.0.1:45438 on port 1883.
+1798443491: New client connected from 172.17.0.1:45438 as plantcare-test-pub-25276 (p4, c1, k15).
+1798443491: No will message specified.
+1798443491: Sending CONNACK to plantcare-test-pub-25276 (0, 0)
+1798443491: Received PUBLISH from plantcare-test-pub-25276 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (191 bytes))
+1798443491: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (191 bytes))
+1798443491: Sending PUBACK to plantcare-test-pub-25276 (m2, rc0)
+1798443491: Received PUBACK from plantcare-p1-ui-messaging (Mid: 2, RC:0)
+1798443491: Received DISCONNECT from plantcare-test-pub-25276
+1798443491: Client plantcare-test-pub-25276 [172.17.0.1:45438] disconnected.
+1798443491: New connection from 172.17.0.1:45446 on port 1883.
+1798443491: New client connected from 172.17.0.1:45446 as plantcare-test-pub-29272 (p4, c1, k15).
+1798443491: No will message specified.
+1798443491: Sending CONNACK to plantcare-test-pub-29272 (0, 0)
+1798443491: Received PUBLISH from plantcare-test-pub-29272 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/status', ... (130 bytes))
+1798443491: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_001/status', ... (130 bytes))
+1798443491: Sending PUBACK to plantcare-test-pub-29272 (m2, rc0)
+1798443491: Received PUBACK from plantcare-p1-ui-messaging (Mid: 3, RC:0)
+1798443491: Received DISCONNECT from plantcare-test-pub-29272
+1798443491: Client plantcare-test-pub-29272 [172.17.0.1:45446] disconnected.
+1798443491: New connection from 172.17.0.1:45450 on port 1883.
+1798443491: New client connected from 172.17.0.1:45450 as plantcare-test-pub-22764 (p4, c1, k15).
+1798443491: No will message specified.
+1798443491: Sending CONNACK to plantcare-test-pub-22764 (0, 0)
+1798443491: Received PUBLISH from plantcare-test-pub-22764 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/heartbeat', ... (134 bytes))
+1798443491: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_001/heartbeat', ... (134 bytes))
+1798443491: Sending PUBACK to plantcare-test-pub-22764 (m2, rc0)
+1798443491: Received PUBACK from plantcare-p1-ui-messaging (Mid: 4, RC:0)
+1798443491: Received DISCONNECT from plantcare-test-pub-22764
+1798443491: Client plantcare-test-pub-22764 [172.17.0.1:45450] disconnected.
+1798443491: New connection from 172.17.0.1:45466 on port 1883.
+1798443491: New client connected from 172.17.0.1:45466 as plantcare-test-pub-31272 (p4, c1, k15).
+1798443491: No will message specified.
+1798443491: Sending CONNACK to plantcare-test-pub-31272 (0, 0)
+1798443491: Received PUBLISH from plantcare-test-pub-31272 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_HW_001/heartbeat', ... (130 bytes))
+1798443491: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_HW_001/heartbeat', ... (130 bytes))
+1798443491: Sending PUBACK to plantcare-test-pub-31272 (m2, rc0)
+1798443491: Received PUBACK from plantcare-p1-ui-messaging (Mid: 5, RC:0)
+1798443491: Received DISCONNECT from plantcare-test-pub-31272
+1798443491: Client plantcare-test-pub-31272 [172.17.0.1:45466] disconnected.
+1798443491: New connection from 172.17.0.1:45480 on port 1883.
+1798443491: New client connected from 172.17.0.1:45480 as plantcare-test-pub-104720 (p4, c1, k15).
+1798443491: No will message specified.
+1798443491: Sending CONNACK to plantcare-test-pub-104720 (0, 0)
+1798443491: Received PUBLISH from plantcare-test-pub-104720 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798443491: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798443491: Sending PUBACK to plantcare-test-pub-104720 (m2, rc0)
+1798443491: Received PUBACK from plantcare-p1-ui-messaging (Mid: 6, RC:0)
+1798443491: Received DISCONNECT from plantcare-test-pub-104720
+1798443491: Client plantcare-test-pub-104720 [172.17.0.1:45480] disconnected.
+1798443491: New connection from 172.17.0.1:45482 on port 1883.
+1798443492: New client connected from 172.17.0.1:45482 as plantcare-test-pub-18668 (p4, c1, k15).
+1798443492: No will message specified.
+1798443492: Sending CONNACK to plantcare-test-pub-18668 (0, 0)
+1798443492: Received PUBLISH from plantcare-test-pub-18668 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (29 bytes))
+1798443492: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (29 bytes))
+1798443492: Sending PUBACK to plantcare-test-pub-18668 (m2, rc0)
+1798443492: Received PUBACK from plantcare-p1-ui-messaging (Mid: 7, RC:0)
+1798443492: Received DISCONNECT from plantcare-test-pub-18668
+1798443492: Client plantcare-test-pub-18668 [172.17.0.1:45482] disconnected.
+1798443492: New connection from 172.17.0.1:45498 on port 1883.
+1798443492: New client connected from 172.17.0.1:45498 as plantcare-test-pub-15296 (p4, c1, k15).
+1798443492: No will message specified.
+1798443492: Sending CONNACK to plantcare-test-pub-15296 (0, 0)
+1798443492: Received PUBLISH from plantcare-test-pub-15296 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (148 bytes))
+1798443492: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (148 bytes))
+1798443492: Sending PUBACK to plantcare-test-pub-15296 (m2, rc0)
+1798443492: Received PUBACK from plantcare-p1-ui-messaging (Mid: 8, RC:0)
+1798443492: Received DISCONNECT from plantcare-test-pub-15296
+1798443492: Client plantcare-test-pub-15296 [172.17.0.1:45498] disconnected.
+1798443492: New connection from 172.17.0.1:45506 on port 1883.
+1798443492: New client connected from 172.17.0.1:45506 as plantcare-test-pub-15028 (p4, c1, k15).
+1798443492: No will message specified.
+1798443492: Sending CONNACK to plantcare-test-pub-15028 (0, 0)
+1798443492: Received PUBLISH from plantcare-test-pub-15028 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (154 bytes))
+1798443492: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (154 bytes))
+1798443492: Sending PUBACK to plantcare-test-pub-15028 (m2, rc0)
+1798443492: Received PUBACK from plantcare-p1-ui-messaging (Mid: 9, RC:0)
+1798443492: Received DISCONNECT from plantcare-test-pub-15028
+1798443492: Client plantcare-test-pub-15028 [172.17.0.1:45506] disconnected.
+1798443492: New connection from 172.17.0.1:45508 on port 1883.
+1798443492: New client connected from 172.17.0.1:45508 as plantcare-test-pub-19848 (p4, c1, k15).
+1798443492: No will message specified.
+1798443492: Sending CONNACK to plantcare-test-pub-19848 (0, 0)
+1798443492: Received PUBLISH from plantcare-test-pub-19848 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798443492: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798443492: Sending PUBACK to plantcare-test-pub-19848 (m2, rc0)
+1798443492: Received PUBACK from plantcare-p1-ui-messaging (Mid: 10, RC:0)
+1798443492: Received DISCONNECT from plantcare-test-pub-19848
+1798443492: Client plantcare-test-pub-19848 [172.17.0.1:45508] disconnected.
+1798443492: New connection from 172.17.0.1:45516 on port 1883.
+1798443492: New client connected from 172.17.0.1:45516 as plantcare-test-pub-8452 (p4, c1, k15).
+1798443492: No will message specified.
+1798443492: Sending CONNACK to plantcare-test-pub-8452 (0, 0)
+1798443492: Received PUBLISH from plantcare-test-pub-8452 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (130 bytes))
+1798443492: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (130 bytes))
+1798443492: Sending PUBACK to plantcare-test-pub-8452 (m2, rc0)
+1798443492: Received PUBACK from plantcare-p1-ui-messaging (Mid: 11, RC:0)
+1798443492: Received DISCONNECT from plantcare-test-pub-8452
+1798443492: Client plantcare-test-pub-8452 [172.17.0.1:45516] disconnected.
+1798443492: New connection from 172.17.0.1:45518 on port 1883.
+1798443492: New client connected from 172.17.0.1:45518 as plantcare-test-pub-81936 (p4, c1, k15).
+1798443492: No will message specified.
+1798443492: Sending CONNACK to plantcare-test-pub-81936 (0, 0)
+1798443492: Received PUBLISH from plantcare-test-pub-81936 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (133 bytes))
+1798443492: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (133 bytes))
+1798443492: Sending PUBACK to plantcare-test-pub-81936 (m2, rc0)
+1798443492: Received PUBACK from plantcare-p1-ui-messaging (Mid: 12, RC:0)
+1798443492: Received DISCONNECT from plantcare-test-pub-81936
+1798443492: Client plantcare-test-pub-81936 [172.17.0.1:45518] disconnected.
+1798443493: New connection from 172.17.0.1:45524 on port 1883.
+1798443493: New client connected from 172.17.0.1:45524 as plantcare-test-pub-104184 (p4, c1, k15).
+1798443493: No will message specified.
+1798443493: Sending CONNACK to plantcare-test-pub-104184 (0, 0)
+1798443493: Received PUBLISH from plantcare-test-pub-104184 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798443493: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798443493: Sending PUBACK to plantcare-test-pub-104184 (m2, rc0)
+1798443493: Received PUBACK from plantcare-p1-ui-messaging (Mid: 13, RC:0)
+1798443493: Received DISCONNECT from plantcare-test-pub-104184
+1798443493: Client plantcare-test-pub-104184 [172.17.0.1:45524] disconnected.
+1798443493: New connection from 172.17.0.1:45536 on port 1883.
+1798443493: New client connected from 172.17.0.1:45536 as plantcare-test-pub-22312 (p4, c1, k15).
+1798443493: No will message specified.
+1798443493: Sending CONNACK to plantcare-test-pub-22312 (0, 0)
+1798443493: Received PUBLISH from plantcare-test-pub-22312 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798443493: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798443493: Sending PUBACK to plantcare-test-pub-22312 (m2, rc0)
+1798443493: Received PUBACK from plantcare-p1-ui-messaging (Mid: 14, RC:0)
+1798443493: Received DISCONNECT from plantcare-test-pub-22312
+1798443493: Client plantcare-test-pub-22312 [172.17.0.1:45536] disconnected.
+1798443493: New connection from 172.17.0.1:45548 on port 1883.
+1798443493: New client connected from 172.17.0.1:45548 as plantcare-test-pub-104328 (p4, c1, k15).
+1798443493: No will message specified.
+1798443493: Sending CONNACK to plantcare-test-pub-104328 (0, 0)
+1798443493: Received PUBLISH from plantcare-test-pub-104328 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (187 bytes))
+1798443493: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (187 bytes))
+1798443493: Sending PUBACK to plantcare-test-pub-104328 (m2, rc0)
+1798443493: Received PUBACK from plantcare-p1-ui-messaging (Mid: 15, RC:0)
+1798443493: Received DISCONNECT from plantcare-test-pub-104328
+1798443493: Client plantcare-test-pub-104328 [172.17.0.1:45548] disconnected.
+1798443493: New connection from 172.17.0.1:45554 on port 1883.
+1798443493: New client connected from 172.17.0.1:45554 as plantcare-test-pub-103020 (p4, c1, k15).
+1798443493: No will message specified.
+1798443493: Sending CONNACK to plantcare-test-pub-103020 (0, 0)
+1798443493: Received PUBLISH from plantcare-test-pub-103020 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (188 bytes))
+1798443493: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (188 bytes))
+1798443493: Sending PUBACK to plantcare-test-pub-103020 (m2, rc0)
+1798443493: Received PUBACK from plantcare-p1-ui-messaging (Mid: 16, RC:0)
+1798443493: Received DISCONNECT from plantcare-test-pub-103020
+1798443493: Client plantcare-test-pub-103020 [172.17.0.1:45554] disconnected.
+1798443493: New connection from 172.17.0.1:45562 on port 1883.
+1798443493: New client connected from 172.17.0.1:45562 as plantcare-test-pub-107432 (p4, c1, k15).
+1798443493: No will message specified.
+1798443493: Sending CONNACK to plantcare-test-pub-107432 (0, 0)
+1798443493: Received PUBLISH from plantcare-test-pub-107432 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/ack', ... (157 bytes))
+1798443493: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_001/ack', ... (157 bytes))
+1798443493: Sending PUBACK to plantcare-test-pub-107432 (m2, rc0)
+1798443493: Received PUBACK from plantcare-p1-ui-messaging (Mid: 17, RC:0)
+1798443493: Received DISCONNECT from plantcare-test-pub-107432
+1798443493: Client plantcare-test-pub-107432 [172.17.0.1:45562] disconnected.
+1798443493: New connection from 172.17.0.1:45566 on port 1883.
+1798443493: New client connected from 172.17.0.1:45566 as plantcare-test-pub-23160 (p4, c1, k15).
+1798443493: No will message specified.
+1798443493: Sending CONNACK to plantcare-test-pub-23160 (0, 0)
+1798443493: Received PUBLISH from plantcare-test-pub-23160 (d0, q1, r0, m2, 'plantcare/v1/system/alarm', ... (163 bytes))
+1798443493: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m18, 'plantcare/v1/system/alarm', ... (163 bytes))
+1798443493: Sending PUBACK to plantcare-test-pub-23160 (m2, rc0)
+1798443493: Received PUBACK from plantcare-p1-ui-messaging (Mid: 18, RC:0)
+1798443493: Received DISCONNECT from plantcare-test-pub-23160
+1798443493: Client plantcare-test-pub-23160 [172.17.0.1:45566] disconnected.
+1798443503: Received DISCONNECT from plantcare-p1-ui-messaging
+1798443503: Client plantcare-p1-ui-messaging [172.17.0.1:57558] disconnected.
+1798443504: New connection from 172.17.0.1:43050 on port 1883.
+1798443504: New client connected from 172.17.0.1:43050 as plantcare-p1-ui-reconnect (p4, c1, k30).
+1798443504: No will message specified.
+1798443504: Sending CONNACK to plantcare-p1-ui-reconnect (0, 0)
+1798443504: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443504: 	plantcare/v1/device/+/ack (QoS 1)
+1798443504: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/ack
+1798443504: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443504: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443504: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798443504: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/heartbeat
+1798443504: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443504: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443504: 	plantcare/v1/device/+/status (QoS 1)
+1798443504: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/status
+1798443504: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443504: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443504: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798443504: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/telemetry
+1798443504: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443504: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443504: 	plantcare/v1/system/alarm (QoS 1)
+1798443504: plantcare-p1-ui-reconnect 1 plantcare/v1/system/alarm
+1798443504: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443504: New connection from 172.17.0.1:43064 on port 1883.
+1798443504: New client connected from 172.17.0.1:43064 as plantcare-test-pub-26628 (p4, c1, k15).
+1798443504: No will message specified.
+1798443504: Sending CONNACK to plantcare-test-pub-26628 (0, 0)
+1798443504: Received PUBLISH from plantcare-test-pub-26628 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_RECONNECT_001/heartbeat', ... (136 bytes))
+1798443504: Sending PUBLISH to plantcare-p1-ui-reconnect (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_RECONNECT_001/heartbeat', ... (136 bytes))
+1798443504: Sending PUBACK to plantcare-test-pub-26628 (m2, rc0)
+1798443504: Received PUBACK from plantcare-p1-ui-reconnect (Mid: 1, RC:0)
+1798443504: Received DISCONNECT from plantcare-test-pub-26628
+1798443504: Client plantcare-test-pub-26628 [172.17.0.1:43064] disconnected.
+1798443504: mosquitto version 2.1.4 terminating
+1798443504: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1798443505: mosquitto version 2.1.4 starting
+1798443505: Config loaded from /mosquitto/config/mosquitto.conf.
+1798443505: Bridge support available.
+1798443505: Persistence support available.
+1798443505: TLS support available.
+1798443505: TLS-PSK support available.
+1798443505: Websockets support available.
+1798443505: Opening ipv4 listen socket on port 1883.
+1798443505: mosquitto version 2.1.4 running
+1798443505: New connection from 172.17.0.1:43074 on port 1883.
+1798443506: Client 172.17.0.1 [172.17.0.1:43074] disconnected: connection closed by client.
+1798443506: New connection from 172.17.0.1:43082 on port 1883.
+1798443506: New client connected from 172.17.0.1:43082 as plantcare-p1-ui-reconnect (p4, c1, k30).
+1798443506: No will message specified.
+1798443506: Sending CONNACK to plantcare-p1-ui-reconnect (0, 0)
+1798443506: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443506: 	plantcare/v1/device/+/ack (QoS 1)
+1798443506: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/ack
+1798443506: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443506: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443506: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798443506: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/heartbeat
+1798443506: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443506: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443506: 	plantcare/v1/device/+/status (QoS 1)
+1798443506: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/status
+1798443506: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443506: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443506: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798443506: plantcare-p1-ui-reconnect 1 plantcare/v1/device/+/telemetry
+1798443506: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443506: Received SUBSCRIBE from plantcare-p1-ui-reconnect
+1798443506: 	plantcare/v1/system/alarm (QoS 1)
+1798443506: plantcare-p1-ui-reconnect 1 plantcare/v1/system/alarm
+1798443506: Sending SUBACK to plantcare-p1-ui-reconnect
+1798443506: New connection from 172.17.0.1:43084 on port 1883.
+1798443506: New client connected from 172.17.0.1:43084 as plantcare-test-pub-106976 (p4, c1, k15).
+1798443506: No will message specified.
+1798443506: Sending CONNACK to plantcare-test-pub-106976 (0, 0)
+1798443506: Received PUBLISH from plantcare-test-pub-106976 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_AFTER_RECONNECT_001/telemetry', ... (201 bytes))
+1798443506: Sending PUBLISH to plantcare-p1-ui-reconnect (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_AFTER_RECONNECT_001/telemetry', ... (201 bytes))
+1798443506: Sending PUBACK to plantcare-test-pub-106976 (m2, rc0)
+1798443506: Received PUBACK from plantcare-p1-ui-reconnect (Mid: 1, RC:0)
+1798443506: Received DISCONNECT from plantcare-test-pub-106976
+1798443506: Client plantcare-test-pub-106976 [172.17.0.1:43084] disconnected.
+1798443506: Client plantcare-p1-ui-reconnect [172.17.0.1:43082] disconnected: connection closed by client.
+1798443506: New connection from 172.17.0.1:43086 on port 1883.
+1798443506: New client connected from 172.17.0.1:43086 as plantcare-irrigation-sim-103172 (p4, c1, k15).
+1798443506: No will message specified.
+1798443506: Sending CONNACK to plantcare-irrigation-sim-103172 (0, 0)
+1798443506: Received SUBSCRIBE from plantcare-irrigation-sim-103172
+1798443506: 	plantcare/v1/device/PLANT_SIM_IRR_001/command (QoS 1)
+1798443506: plantcare-irrigation-sim-103172 1 plantcare/v1/device/PLANT_SIM_IRR_001/command
+1798443506: Sending SUBACK to plantcare-irrigation-sim-103172
+1798443506: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (132 bytes))
+1798443506: Sending PUBACK to plantcare-irrigation-sim-103172 (m3, rc0)
+1798443506: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443506: Sending PUBACK to plantcare-irrigation-sim-103172 (m4, rc0)
+1798443506: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443506: Sending PUBACK to plantcare-irrigation-sim-103172 (m5, rc0)
+1798443507: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443507: Sending PUBACK to plantcare-irrigation-sim-103172 (m6, rc0)
+1798443507: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443507: Sending PUBACK to plantcare-irrigation-sim-103172 (m7, rc0)
+1798443507: New connection from 172.17.0.1:43100 on port 1883.
+1798443507: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443507: Sending PUBACK to plantcare-irrigation-sim-103172 (m8, rc0)
+1798443507: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443507: Sending PUBACK to plantcare-irrigation-sim-103172 (m9, rc0)
+1798443507: New client connected from 172.17.0.1:43100 as plantcare-irrigation-manual (p4, c1, k30).
+1798443507: No will message specified.
+1798443507: Sending CONNACK to plantcare-irrigation-manual (0, 0)
+1798443507: Received SUBSCRIBE from plantcare-irrigation-manual
+1798443507: 	plantcare/v1/device/+/ack (QoS 1)
+1798443507: plantcare-irrigation-manual 1 plantcare/v1/device/+/ack
+1798443507: Sending SUBACK to plantcare-irrigation-manual
+1798443507: Received SUBSCRIBE from plantcare-irrigation-manual
+1798443507: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798443507: plantcare-irrigation-manual 1 plantcare/v1/device/+/heartbeat
+1798443507: Sending SUBACK to plantcare-irrigation-manual
+1798443507: Received SUBSCRIBE from plantcare-irrigation-manual
+1798443507: 	plantcare/v1/device/+/status (QoS 1)
+1798443507: plantcare-irrigation-manual 1 plantcare/v1/device/+/status
+1798443507: Sending SUBACK to plantcare-irrigation-manual
+1798443507: Received SUBSCRIBE from plantcare-irrigation-manual
+1798443507: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798443507: plantcare-irrigation-manual 1 plantcare/v1/device/+/telemetry
+1798443507: Sending SUBACK to plantcare-irrigation-manual
+1798443507: Received SUBSCRIBE from plantcare-irrigation-manual
+1798443507: 	plantcare/v1/system/alarm (QoS 1)
+1798443507: plantcare-irrigation-manual 1 plantcare/v1/system/alarm
+1798443507: Sending SUBACK to plantcare-irrigation-manual
+1798443508: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443508: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443508: Sending PUBACK to plantcare-irrigation-sim-103172 (m10, rc0)
+1798443508: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443508: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443508: Sending PUBACK to plantcare-irrigation-sim-103172 (m11, rc0)
+1798443508: Received PUBACK from plantcare-irrigation-manual (Mid: 1, RC:0)
+1798443508: Received PUBACK from plantcare-irrigation-manual (Mid: 2, RC:0)
+1798443508: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443508: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443508: Sending PUBACK to plantcare-irrigation-sim-103172 (m12, rc0)
+1798443508: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443508: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443508: Sending PUBACK to plantcare-irrigation-sim-103172 (m13, rc0)
+1798443508: Received PUBACK from plantcare-irrigation-manual (Mid: 3, RC:0)
+1798443508: Received PUBACK from plantcare-irrigation-manual (Mid: 4, RC:0)
+1798443509: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443509: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443509: Sending PUBACK to plantcare-irrigation-sim-103172 (m14, rc0)
+1798443509: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443509: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443509: Sending PUBACK to plantcare-irrigation-sim-103172 (m15, rc0)
+1798443509: Received PUBACK from plantcare-irrigation-manual (Mid: 5, RC:0)
+1798443509: Received PUBACK from plantcare-irrigation-manual (Mid: 6, RC:0)
+1798443509: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443509: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443509: Sending PUBACK to plantcare-irrigation-sim-103172 (m16, rc0)
+1798443509: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443509: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443509: Sending PUBACK to plantcare-irrigation-sim-103172 (m17, rc0)
+1798443509: Received PUBACK from plantcare-irrigation-manual (Mid: 7, RC:0)
+1798443509: Received PUBACK from plantcare-irrigation-manual (Mid: 8, RC:0)
+1798443510: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m18, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443510: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443510: Sending PUBACK to plantcare-irrigation-sim-103172 (m18, rc0)
+1798443510: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m19, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443510: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443510: Sending PUBACK to plantcare-irrigation-sim-103172 (m19, rc0)
+1798443510: Received PUBACK from plantcare-irrigation-manual (Mid: 9, RC:0)
+1798443510: Received PUBACK from plantcare-irrigation-manual (Mid: 10, RC:0)
+1798443510: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m20, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443510: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443510: Sending PUBACK to plantcare-irrigation-sim-103172 (m20, rc0)
+1798443510: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m21, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443510: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443510: Sending PUBACK to plantcare-irrigation-sim-103172 (m21, rc0)
+1798443510: Received PUBACK from plantcare-irrigation-manual (Mid: 11, RC:0)
+1798443510: Received PUBACK from plantcare-irrigation-manual (Mid: 12, RC:0)
+1798443511: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m22, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443511: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443511: Sending PUBACK to plantcare-irrigation-sim-103172 (m22, rc0)
+1798443511: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m23, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443511: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443511: Sending PUBACK to plantcare-irrigation-sim-103172 (m23, rc0)
+1798443511: Received PUBACK from plantcare-irrigation-manual (Mid: 13, RC:0)
+1798443511: Received PUBACK from plantcare-irrigation-manual (Mid: 14, RC:0)
+1798443511: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m24, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443511: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443511: Sending PUBACK to plantcare-irrigation-sim-103172 (m24, rc0)
+1798443511: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m25, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443511: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443511: Sending PUBACK to plantcare-irrigation-sim-103172 (m25, rc0)
+1798443511: Received PUBACK from plantcare-irrigation-manual (Mid: 15, RC:0)
+1798443511: Received PUBACK from plantcare-irrigation-manual (Mid: 16, RC:0)
+1798443512: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m26, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443512: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443512: Sending PUBACK to plantcare-irrigation-sim-103172 (m26, rc0)
+1798443512: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m27, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443512: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m18, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443512: Sending PUBACK to plantcare-irrigation-sim-103172 (m27, rc0)
+1798443512: Received PUBACK from plantcare-irrigation-manual (Mid: 17, RC:0)
+1798443512: Received PUBACK from plantcare-irrigation-manual (Mid: 18, RC:0)
+1798443512: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m28, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443512: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m19, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443512: Sending PUBACK to plantcare-irrigation-sim-103172 (m28, rc0)
+1798443512: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m29, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443512: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m20, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443512: Sending PUBACK to plantcare-irrigation-sim-103172 (m29, rc0)
+1798443512: Received PUBACK from plantcare-irrigation-manual (Mid: 19, RC:0)
+1798443512: Received PUBACK from plantcare-irrigation-manual (Mid: 20, RC:0)
+1798443513: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m30, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443513: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m21, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443513: Sending PUBACK to plantcare-irrigation-sim-103172 (m30, rc0)
+1798443513: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m31, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443513: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m22, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443513: Sending PUBACK to plantcare-irrigation-sim-103172 (m31, rc0)
+1798443513: Received PUBACK from plantcare-irrigation-manual (Mid: 21, RC:0)
+1798443513: Received PUBACK from plantcare-irrigation-manual (Mid: 22, RC:0)
+1798443513: Received PUBLISH from plantcare-irrigation-manual (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (224 bytes))
+1798443513: Sending PUBLISH to plantcare-irrigation-sim-103172 (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (224 bytes))
+1798443513: Sending PUBACK to plantcare-irrigation-manual (m7, rc0)
+1798443513: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m32, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (218 bytes))
+1798443513: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m23, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (218 bytes))
+1798443513: Sending PUBACK to plantcare-irrigation-sim-103172 (m32, rc0)
+1798443513: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m33, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (287 bytes))
+1798443513: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m24, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (287 bytes))
+1798443513: Sending PUBACK to plantcare-irrigation-sim-103172 (m33, rc0)
+1798443513: Received PUBACK from plantcare-irrigation-sim-103172 (Mid: 1, RC:0)
+1798443513: Received PUBACK from plantcare-irrigation-manual (Mid: 23, RC:0)
+1798443513: Received PUBACK from plantcare-irrigation-manual (Mid: 24, RC:0)
+1798443513: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m34, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443513: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m25, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443513: Sending PUBACK to plantcare-irrigation-sim-103172 (m34, rc0)
+1798443513: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m35, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443513: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m26, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443513: Sending PUBACK to plantcare-irrigation-sim-103172 (m35, rc0)
+1798443513: Received PUBACK from plantcare-irrigation-manual (Mid: 25, RC:0)
+1798443513: Received PUBACK from plantcare-irrigation-manual (Mid: 26, RC:0)
+1798443514: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m36, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443514: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m27, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443514: Sending PUBACK to plantcare-irrigation-sim-103172 (m36, rc0)
+1798443514: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m37, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443514: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m28, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443514: Sending PUBACK to plantcare-irrigation-sim-103172 (m37, rc0)
+1798443514: Received PUBACK from plantcare-irrigation-manual (Mid: 27, RC:0)
+1798443514: Received PUBACK from plantcare-irrigation-manual (Mid: 28, RC:0)
+1798443514: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m38, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443514: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m29, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443514: Sending PUBACK to plantcare-irrigation-sim-103172 (m38, rc0)
+1798443514: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m39, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443514: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m30, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443514: Sending PUBACK to plantcare-irrigation-sim-103172 (m39, rc0)
+1798443514: Received PUBACK from plantcare-irrigation-manual (Mid: 29, RC:0)
+1798443514: Received PUBACK from plantcare-irrigation-manual (Mid: 30, RC:0)
+1798443515: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m40, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (219 bytes))
+1798443515: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m31, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (219 bytes))
+1798443515: Sending PUBACK to plantcare-irrigation-sim-103172 (m40, rc0)
+1798443515: Received PUBACK from plantcare-irrigation-manual (Mid: 31, RC:0)
+1798443515: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m41, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443515: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m32, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443515: Sending PUBACK to plantcare-irrigation-sim-103172 (m41, rc0)
+1798443515: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m42, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443515: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m33, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443515: Sending PUBACK to plantcare-irrigation-sim-103172 (m42, rc0)
+1798443515: Received PUBACK from plantcare-irrigation-manual (Mid: 32, RC:0)
+1798443515: Received PUBACK from plantcare-irrigation-manual (Mid: 33, RC:0)
+1798443515: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m43, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443515: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m34, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443515: Sending PUBACK to plantcare-irrigation-sim-103172 (m43, rc0)
+1798443515: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m44, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443515: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m35, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443515: Sending PUBACK to plantcare-irrigation-sim-103172 (m44, rc0)
+1798443515: Received PUBACK from plantcare-irrigation-manual (Mid: 34, RC:0)
+1798443515: Received PUBACK from plantcare-irrigation-manual (Mid: 35, RC:0)
+1798443516: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m45, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443516: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m36, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443516: Sending PUBACK to plantcare-irrigation-sim-103172 (m45, rc0)
+1798443516: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m46, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443516: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m37, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443516: Sending PUBACK to plantcare-irrigation-sim-103172 (m46, rc0)
+1798443516: Received PUBACK from plantcare-irrigation-manual (Mid: 36, RC:0)
+1798443516: Received PUBACK from plantcare-irrigation-manual (Mid: 37, RC:0)
+1798443516: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m47, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443516: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m38, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443516: Sending PUBACK to plantcare-irrigation-sim-103172 (m47, rc0)
+1798443516: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m48, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443516: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m39, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443516: Sending PUBACK to plantcare-irrigation-sim-103172 (m48, rc0)
+1798443516: Received PUBACK from plantcare-irrigation-manual (Mid: 38, RC:0)
+1798443516: Received PUBACK from plantcare-irrigation-manual (Mid: 39, RC:0)
+1798443517: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m49, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443517: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m40, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443517: Sending PUBACK to plantcare-irrigation-sim-103172 (m49, rc0)
+1798443517: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m50, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443517: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m41, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443517: Sending PUBACK to plantcare-irrigation-sim-103172 (m50, rc0)
+1798443517: Received PUBACK from plantcare-irrigation-manual (Mid: 40, RC:0)
+1798443517: Received PUBACK from plantcare-irrigation-manual (Mid: 41, RC:0)
+1798443517: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m51, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443517: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m42, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443517: Sending PUBACK to plantcare-irrigation-sim-103172 (m51, rc0)
+1798443517: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m52, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443517: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m43, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443517: Sending PUBACK to plantcare-irrigation-sim-103172 (m52, rc0)
+1798443517: Received PUBACK from plantcare-irrigation-manual (Mid: 42, RC:0)
+1798443517: Received PUBACK from plantcare-irrigation-manual (Mid: 43, RC:0)
+1798443518: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m53, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443518: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m44, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443518: Sending PUBACK to plantcare-irrigation-sim-103172 (m53, rc0)
+1798443518: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m54, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443518: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m45, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443518: Sending PUBACK to plantcare-irrigation-sim-103172 (m54, rc0)
+1798443518: Received PUBACK from plantcare-irrigation-manual (Mid: 44, RC:0)
+1798443518: Received PUBACK from plantcare-irrigation-manual (Mid: 45, RC:0)
+1798443518: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m55, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443518: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m46, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443518: Sending PUBACK to plantcare-irrigation-sim-103172 (m55, rc0)
+1798443518: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m56, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443518: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m47, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443518: Sending PUBACK to plantcare-irrigation-sim-103172 (m56, rc0)
+1798443518: Received PUBACK from plantcare-irrigation-manual (Mid: 46, RC:0)
+1798443518: Received PUBACK from plantcare-irrigation-manual (Mid: 47, RC:0)
+1798443519: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m57, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443519: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m48, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443519: Sending PUBACK to plantcare-irrigation-sim-103172 (m57, rc0)
+1798443519: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m58, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443519: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m49, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443519: Sending PUBACK to plantcare-irrigation-sim-103172 (m58, rc0)
+1798443519: Received PUBACK from plantcare-irrigation-manual (Mid: 48, RC:0)
+1798443519: Received PUBACK from plantcare-irrigation-manual (Mid: 49, RC:0)
+1798443519: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m59, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443519: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m50, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443519: Sending PUBACK to plantcare-irrigation-sim-103172 (m59, rc0)
+1798443519: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m60, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443519: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m51, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443519: Sending PUBACK to plantcare-irrigation-sim-103172 (m60, rc0)
+1798443519: Received PUBACK from plantcare-irrigation-manual (Mid: 50, RC:0)
+1798443519: Received PUBACK from plantcare-irrigation-manual (Mid: 51, RC:0)
+1798443520: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m61, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443520: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m52, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443520: Sending PUBACK to plantcare-irrigation-sim-103172 (m61, rc0)
+1798443520: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m62, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443520: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m53, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443520: Sending PUBACK to plantcare-irrigation-sim-103172 (m62, rc0)
+1798443520: Received PUBACK from plantcare-irrigation-manual (Mid: 52, RC:0)
+1798443520: Received PUBACK from plantcare-irrigation-manual (Mid: 53, RC:0)
+1798443520: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m63, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443520: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m54, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443520: Sending PUBACK to plantcare-irrigation-sim-103172 (m63, rc0)
+1798443520: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m64, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443520: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m55, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443520: Sending PUBACK to plantcare-irrigation-sim-103172 (m64, rc0)
+1798443520: Received PUBACK from plantcare-irrigation-manual (Mid: 54, RC:0)
+1798443520: Received PUBACK from plantcare-irrigation-manual (Mid: 55, RC:0)
+1798443521: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m65, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443521: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m56, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443521: Sending PUBACK to plantcare-irrigation-sim-103172 (m65, rc0)
+1798443521: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m66, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443521: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m57, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443521: Sending PUBACK to plantcare-irrigation-sim-103172 (m66, rc0)
+1798443521: Received PUBACK from plantcare-irrigation-manual (Mid: 56, RC:0)
+1798443521: Received PUBACK from plantcare-irrigation-manual (Mid: 57, RC:0)
+1798443521: Received PINGREQ from plantcare-irrigation-sim-103172
+1798443521: Sending PINGRESP to plantcare-irrigation-sim-103172
+1798443521: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m67, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443521: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m58, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443521: Sending PUBACK to plantcare-irrigation-sim-103172 (m67, rc0)
+1798443521: Received PUBLISH from plantcare-irrigation-sim-103172 (d0, q1, r0, m68, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443521: Sending PUBLISH to plantcare-irrigation-manual (d0, q1, r0, m59, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443521: Sending PUBACK to plantcare-irrigation-sim-103172 (m68, rc0)
+1798443521: Received PUBACK from plantcare-irrigation-manual (Mid: 58, RC:0)
+1798443521: Received PUBACK from plantcare-irrigation-manual (Mid: 59, RC:0)
+1798443522: Received DISCONNECT from plantcare-irrigation-manual
+1798443522: Client plantcare-irrigation-manual [172.17.0.1:43100] disconnected.
+1798443522: Client plantcare-irrigation-sim-103172 [172.17.0.1:43086] disconnected: connection closed by client.
+1798443522: New connection from 172.17.0.1:43768 on port 1883.
+1798443522: New client connected from 172.17.0.1:43768 as plantcare-irrigation-sim-31232 (p4, c1, k15).
+1798443522: No will message specified.
+1798443522: Sending CONNACK to plantcare-irrigation-sim-31232 (0, 0)
+1798443522: Received SUBSCRIBE from plantcare-irrigation-sim-31232
+1798443522: 	plantcare/v1/device/PLANT_SIM_IRR_001/command (QoS 1)
+1798443522: plantcare-irrigation-sim-31232 1 plantcare/v1/device/PLANT_SIM_IRR_001/command
+1798443522: Sending SUBACK to plantcare-irrigation-sim-31232
+1798443522: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (132 bytes))
+1798443522: Sending PUBACK to plantcare-irrigation-sim-31232 (m3, rc0)
+1798443522: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443522: Sending PUBACK to plantcare-irrigation-sim-31232 (m4, rc0)
+1798443522: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443522: Sending PUBACK to plantcare-irrigation-sim-31232 (m5, rc0)
+1798443522: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443522: Sending PUBACK to plantcare-irrigation-sim-31232 (m6, rc0)
+1798443522: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443522: Sending PUBACK to plantcare-irrigation-sim-31232 (m7, rc0)
+1798443523: New connection from 172.17.0.1:43770 on port 1883.
+1798443523: New client connected from 172.17.0.1:43770 as plantcare-irrigation-stop (p4, c1, k30).
+1798443523: No will message specified.
+1798443523: Sending CONNACK to plantcare-irrigation-stop (0, 0)
+1798443523: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443523: Sending PUBACK to plantcare-irrigation-sim-31232 (m8, rc0)
+1798443523: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443523: Sending PUBACK to plantcare-irrigation-sim-31232 (m9, rc0)
+1798443523: Received SUBSCRIBE from plantcare-irrigation-stop
+1798443523: 	plantcare/v1/device/+/ack (QoS 1)
+1798443523: plantcare-irrigation-stop 1 plantcare/v1/device/+/ack
+1798443523: Sending SUBACK to plantcare-irrigation-stop
+1798443523: Received SUBSCRIBE from plantcare-irrigation-stop
+1798443523: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798443523: plantcare-irrigation-stop 1 plantcare/v1/device/+/heartbeat
+1798443523: Sending SUBACK to plantcare-irrigation-stop
+1798443523: Received SUBSCRIBE from plantcare-irrigation-stop
+1798443523: 	plantcare/v1/device/+/status (QoS 1)
+1798443523: plantcare-irrigation-stop 1 plantcare/v1/device/+/status
+1798443523: Sending SUBACK to plantcare-irrigation-stop
+1798443523: Received SUBSCRIBE from plantcare-irrigation-stop
+1798443523: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798443523: plantcare-irrigation-stop 1 plantcare/v1/device/+/telemetry
+1798443523: Sending SUBACK to plantcare-irrigation-stop
+1798443523: Received SUBSCRIBE from plantcare-irrigation-stop
+1798443523: 	plantcare/v1/system/alarm (QoS 1)
+1798443523: plantcare-irrigation-stop 1 plantcare/v1/system/alarm
+1798443523: Sending SUBACK to plantcare-irrigation-stop
+1798443523: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443523: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443523: Sending PUBACK to plantcare-irrigation-sim-31232 (m10, rc0)
+1798443523: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443523: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443523: Sending PUBACK to plantcare-irrigation-sim-31232 (m11, rc0)
+1798443523: Received PUBACK from plantcare-irrigation-stop (Mid: 1, RC:0)
+1798443523: Received PUBACK from plantcare-irrigation-stop (Mid: 2, RC:0)
+1798443524: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443524: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443524: Sending PUBACK to plantcare-irrigation-sim-31232 (m12, rc0)
+1798443524: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443524: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443524: Sending PUBACK to plantcare-irrigation-sim-31232 (m13, rc0)
+1798443524: Received PUBACK from plantcare-irrigation-stop (Mid: 3, RC:0)
+1798443524: Received PUBACK from plantcare-irrigation-stop (Mid: 4, RC:0)
+1798443524: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443524: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443524: Sending PUBACK to plantcare-irrigation-sim-31232 (m14, rc0)
+1798443524: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443524: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443524: Sending PUBACK to plantcare-irrigation-sim-31232 (m15, rc0)
+1798443524: Received PUBACK from plantcare-irrigation-stop (Mid: 5, RC:0)
+1798443524: Received PUBACK from plantcare-irrigation-stop (Mid: 6, RC:0)
+1798443525: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443525: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443525: Sending PUBACK to plantcare-irrigation-sim-31232 (m16, rc0)
+1798443525: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443525: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443525: Sending PUBACK to plantcare-irrigation-sim-31232 (m17, rc0)
+1798443525: Received PUBACK from plantcare-irrigation-stop (Mid: 7, RC:0)
+1798443525: Received PUBACK from plantcare-irrigation-stop (Mid: 8, RC:0)
+1798443525: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m18, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443525: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443525: Sending PUBACK to plantcare-irrigation-sim-31232 (m18, rc0)
+1798443525: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m19, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443525: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443525: Sending PUBACK to plantcare-irrigation-sim-31232 (m19, rc0)
+1798443525: Received PUBACK from plantcare-irrigation-stop (Mid: 9, RC:0)
+1798443525: Received PUBACK from plantcare-irrigation-stop (Mid: 10, RC:0)
+1798443526: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m20, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443526: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443526: Sending PUBACK to plantcare-irrigation-sim-31232 (m20, rc0)
+1798443526: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m21, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443526: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443526: Sending PUBACK to plantcare-irrigation-sim-31232 (m21, rc0)
+1798443526: Received PUBACK from plantcare-irrigation-stop (Mid: 11, RC:0)
+1798443526: Received PUBACK from plantcare-irrigation-stop (Mid: 12, RC:0)
+1798443526: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m22, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443526: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443526: Sending PUBACK to plantcare-irrigation-sim-31232 (m22, rc0)
+1798443526: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m23, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443526: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443526: Sending PUBACK to plantcare-irrigation-sim-31232 (m23, rc0)
+1798443526: Received PUBACK from plantcare-irrigation-stop (Mid: 13, RC:0)
+1798443526: Received PUBACK from plantcare-irrigation-stop (Mid: 14, RC:0)
+1798443527: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m24, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443527: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443527: Sending PUBACK to plantcare-irrigation-sim-31232 (m24, rc0)
+1798443527: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m25, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443527: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443527: Sending PUBACK to plantcare-irrigation-sim-31232 (m25, rc0)
+1798443527: Received PUBACK from plantcare-irrigation-stop (Mid: 15, RC:0)
+1798443527: Received PUBACK from plantcare-irrigation-stop (Mid: 16, RC:0)
+1798443527: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m26, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443527: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443527: Sending PUBACK to plantcare-irrigation-sim-31232 (m26, rc0)
+1798443527: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m27, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443527: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m18, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443527: Sending PUBACK to plantcare-irrigation-sim-31232 (m27, rc0)
+1798443527: Received PUBACK from plantcare-irrigation-stop (Mid: 17, RC:0)
+1798443527: Received PUBACK from plantcare-irrigation-stop (Mid: 18, RC:0)
+1798443528: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m28, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443528: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m19, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443528: Sending PUBACK to plantcare-irrigation-sim-31232 (m28, rc0)
+1798443528: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m29, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443528: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m20, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443528: Sending PUBACK to plantcare-irrigation-sim-31232 (m29, rc0)
+1798443528: Received PUBACK from plantcare-irrigation-stop (Mid: 19, RC:0)
+1798443528: Received PUBACK from plantcare-irrigation-stop (Mid: 20, RC:0)
+1798443528: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m30, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443528: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m21, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443528: Sending PUBACK to plantcare-irrigation-sim-31232 (m30, rc0)
+1798443528: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m31, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443528: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m22, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443528: Sending PUBACK to plantcare-irrigation-sim-31232 (m31, rc0)
+1798443528: Received PUBACK from plantcare-irrigation-stop (Mid: 21, RC:0)
+1798443528: Received PUBACK from plantcare-irrigation-stop (Mid: 22, RC:0)
+1798443529: Received PUBLISH from plantcare-irrigation-stop (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (224 bytes))
+1798443529: Sending PUBLISH to plantcare-irrigation-sim-31232 (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (224 bytes))
+1798443529: Sending PUBACK to plantcare-irrigation-stop (m7, rc0)
+1798443529: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m32, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (218 bytes))
+1798443529: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m23, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (218 bytes))
+1798443529: Sending PUBACK to plantcare-irrigation-sim-31232 (m32, rc0)
+1798443529: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m33, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (287 bytes))
+1798443529: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m24, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (287 bytes))
+1798443529: Sending PUBACK to plantcare-irrigation-sim-31232 (m33, rc0)
+1798443529: Received PUBACK from plantcare-irrigation-sim-31232 (Mid: 1, RC:0)
+1798443529: Received PUBACK from plantcare-irrigation-stop (Mid: 23, RC:0)
+1798443529: Received PUBACK from plantcare-irrigation-stop (Mid: 24, RC:0)
+1798443529: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m34, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443529: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m25, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443529: Sending PUBACK to plantcare-irrigation-sim-31232 (m34, rc0)
+1798443529: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m35, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443529: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m26, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443529: Sending PUBACK to plantcare-irrigation-sim-31232 (m35, rc0)
+1798443529: Received PUBACK from plantcare-irrigation-stop (Mid: 25, RC:0)
+1798443529: Received PUBACK from plantcare-irrigation-stop (Mid: 26, RC:0)
+1798443529: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m36, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443529: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m27, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443529: Sending PUBACK to plantcare-irrigation-sim-31232 (m36, rc0)
+1798443529: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m37, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443529: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m28, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443529: Sending PUBACK to plantcare-irrigation-sim-31232 (m37, rc0)
+1798443529: Received PUBACK from plantcare-irrigation-stop (Mid: 27, RC:0)
+1798443529: Received PUBACK from plantcare-irrigation-stop (Mid: 28, RC:0)
+1798443530: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m38, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443530: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m29, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443530: Sending PUBACK to plantcare-irrigation-sim-31232 (m38, rc0)
+1798443530: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m39, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443530: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m30, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443530: Sending PUBACK to plantcare-irrigation-sim-31232 (m39, rc0)
+1798443530: Received PUBACK from plantcare-irrigation-stop (Mid: 29, RC:0)
+1798443530: Received PUBACK from plantcare-irrigation-stop (Mid: 30, RC:0)
+1798443530: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m40, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443530: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m31, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443530: Sending PUBACK to plantcare-irrigation-sim-31232 (m40, rc0)
+1798443530: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m41, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443530: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m32, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443530: Sending PUBACK to plantcare-irrigation-sim-31232 (m41, rc0)
+1798443530: Received PUBACK from plantcare-irrigation-stop (Mid: 31, RC:0)
+1798443530: Received PUBACK from plantcare-irrigation-stop (Mid: 32, RC:0)
+1798443531: Received PUBLISH from plantcare-irrigation-stop (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (223 bytes))
+1798443531: Sending PUBLISH to plantcare-irrigation-sim-31232 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (223 bytes))
+1798443531: Sending PUBACK to plantcare-irrigation-stop (m8, rc0)
+1798443531: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m42, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (219 bytes))
+1798443531: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m33, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (219 bytes))
+1798443531: Sending PUBACK to plantcare-irrigation-sim-31232 (m42, rc0)
+1798443531: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m43, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (265 bytes))
+1798443531: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m34, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (265 bytes))
+1798443531: Sending PUBACK to plantcare-irrigation-sim-31232 (m43, rc0)
+1798443531: Received PUBACK from plantcare-irrigation-sim-31232 (Mid: 2, RC:0)
+1798443531: Received PUBACK from plantcare-irrigation-stop (Mid: 33, RC:0)
+1798443531: Received PUBACK from plantcare-irrigation-stop (Mid: 34, RC:0)
+1798443531: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m44, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443531: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m35, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443531: Sending PUBACK to plantcare-irrigation-sim-31232 (m44, rc0)
+1798443531: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m45, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443531: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m36, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443531: Sending PUBACK to plantcare-irrigation-sim-31232 (m45, rc0)
+1798443531: Received PUBACK from plantcare-irrigation-stop (Mid: 35, RC:0)
+1798443531: Received PUBACK from plantcare-irrigation-stop (Mid: 36, RC:0)
+1798443531: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m46, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443531: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m37, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443531: Sending PUBACK to plantcare-irrigation-sim-31232 (m46, rc0)
+1798443531: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m47, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443531: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m38, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443531: Sending PUBACK to plantcare-irrigation-sim-31232 (m47, rc0)
+1798443531: Received PUBACK from plantcare-irrigation-stop (Mid: 37, RC:0)
+1798443531: Received PUBACK from plantcare-irrigation-stop (Mid: 38, RC:0)
+1798443532: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m48, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443532: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m39, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443532: Sending PUBACK to plantcare-irrigation-sim-31232 (m48, rc0)
+1798443532: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m49, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443532: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m40, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443532: Sending PUBACK to plantcare-irrigation-sim-31232 (m49, rc0)
+1798443532: Received PUBACK from plantcare-irrigation-stop (Mid: 39, RC:0)
+1798443532: Received PUBACK from plantcare-irrigation-stop (Mid: 40, RC:0)
+1798443532: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m50, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443532: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m41, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443532: Sending PUBACK to plantcare-irrigation-sim-31232 (m50, rc0)
+1798443532: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m51, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443532: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m42, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443532: Sending PUBACK to plantcare-irrigation-sim-31232 (m51, rc0)
+1798443532: Received PUBACK from plantcare-irrigation-stop (Mid: 41, RC:0)
+1798443532: Received PUBACK from plantcare-irrigation-stop (Mid: 42, RC:0)
+1798443533: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m52, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443533: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m43, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443533: Sending PUBACK to plantcare-irrigation-sim-31232 (m52, rc0)
+1798443533: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m53, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443533: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m44, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443533: Sending PUBACK to plantcare-irrigation-sim-31232 (m53, rc0)
+1798443533: Received PUBACK from plantcare-irrigation-stop (Mid: 43, RC:0)
+1798443533: Received PUBACK from plantcare-irrigation-stop (Mid: 44, RC:0)
+1798443533: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m54, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443533: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m45, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443533: Sending PUBACK to plantcare-irrigation-sim-31232 (m54, rc0)
+1798443533: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m55, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443533: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m46, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443533: Sending PUBACK to plantcare-irrigation-sim-31232 (m55, rc0)
+1798443533: Received PUBACK from plantcare-irrigation-stop (Mid: 45, RC:0)
+1798443533: Received PUBACK from plantcare-irrigation-stop (Mid: 46, RC:0)
+1798443534: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m56, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443534: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m47, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443534: Sending PUBACK to plantcare-irrigation-sim-31232 (m56, rc0)
+1798443534: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m57, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443534: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m48, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443534: Sending PUBACK to plantcare-irrigation-sim-31232 (m57, rc0)
+1798443534: Received PUBACK from plantcare-irrigation-stop (Mid: 47, RC:0)
+1798443534: Received PUBACK from plantcare-irrigation-stop (Mid: 48, RC:0)
+1798443534: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m58, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443534: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m49, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443534: Sending PUBACK to plantcare-irrigation-sim-31232 (m58, rc0)
+1798443534: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m59, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443534: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m50, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443534: Sending PUBACK to plantcare-irrigation-sim-31232 (m59, rc0)
+1798443534: Received PUBACK from plantcare-irrigation-stop (Mid: 49, RC:0)
+1798443534: Received PUBACK from plantcare-irrigation-stop (Mid: 50, RC:0)
+1798443535: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m60, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443535: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m51, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443535: Sending PUBACK to plantcare-irrigation-sim-31232 (m60, rc0)
+1798443535: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m61, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443535: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m52, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443535: Sending PUBACK to plantcare-irrigation-sim-31232 (m61, rc0)
+1798443535: Received PUBACK from plantcare-irrigation-stop (Mid: 51, RC:0)
+1798443535: Received PUBACK from plantcare-irrigation-stop (Mid: 52, RC:0)
+1798443535: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m62, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443535: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m53, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443535: Sending PUBACK to plantcare-irrigation-sim-31232 (m62, rc0)
+1798443535: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m63, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443535: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m54, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443535: Sending PUBACK to plantcare-irrigation-sim-31232 (m63, rc0)
+1798443535: Received PUBACK from plantcare-irrigation-stop (Mid: 53, RC:0)
+1798443535: Received PUBACK from plantcare-irrigation-stop (Mid: 54, RC:0)
+1798443536: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m64, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443536: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m55, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443536: Sending PUBACK to plantcare-irrigation-sim-31232 (m64, rc0)
+1798443536: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m65, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443536: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m56, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443536: Sending PUBACK to plantcare-irrigation-sim-31232 (m65, rc0)
+1798443536: Received PUBACK from plantcare-irrigation-stop (Mid: 55, RC:0)
+1798443536: Received PUBACK from plantcare-irrigation-stop (Mid: 56, RC:0)
+1798443536: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m66, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443536: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m57, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443536: Sending PUBACK to plantcare-irrigation-sim-31232 (m66, rc0)
+1798443536: Received PUBLISH from plantcare-irrigation-sim-31232 (d0, q1, r0, m67, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443536: Sending PUBLISH to plantcare-irrigation-stop (d0, q1, r0, m58, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443536: Sending PUBACK to plantcare-irrigation-sim-31232 (m67, rc0)
+1798443536: Received PUBACK from plantcare-irrigation-stop (Mid: 57, RC:0)
+1798443536: Received PUBACK from plantcare-irrigation-stop (Mid: 58, RC:0)
+1798443537: Received DISCONNECT from plantcare-irrigation-stop
+1798443537: Client plantcare-irrigation-stop [172.17.0.1:43770] disconnected.
+1798443537: Client plantcare-irrigation-sim-31232 [172.17.0.1:43768] disconnected: connection closed by client.
+1798443537: New connection from 172.17.0.1:48852 on port 1883.
+1798443537: New client connected from 172.17.0.1:48852 as plantcare-irrigation-sim-11404 (p4, c1, k15).
+1798443537: No will message specified.
+1798443537: Sending CONNACK to plantcare-irrigation-sim-11404 (0, 0)
+1798443537: Received SUBSCRIBE from plantcare-irrigation-sim-11404
+1798443537: 	plantcare/v1/device/PLANT_SIM_IRR_001/command (QoS 1)
+1798443537: plantcare-irrigation-sim-11404 1 plantcare/v1/device/PLANT_SIM_IRR_001/command
+1798443537: Sending SUBACK to plantcare-irrigation-sim-11404
+1798443537: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (132 bytes))
+1798443537: Sending PUBACK to plantcare-irrigation-sim-11404 (m3, rc0)
+1798443537: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443537: Sending PUBACK to plantcare-irrigation-sim-11404 (m4, rc0)
+1798443537: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443537: Sending PUBACK to plantcare-irrigation-sim-11404 (m5, rc0)
+1798443537: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443537: Sending PUBACK to plantcare-irrigation-sim-11404 (m6, rc0)
+1798443537: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443537: Sending PUBACK to plantcare-irrigation-sim-11404 (m7, rc0)
+1798443538: New connection from 172.17.0.1:48864 on port 1883.
+1798443538: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443538: Sending PUBACK to plantcare-irrigation-sim-11404 (m8, rc0)
+1798443538: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443538: Sending PUBACK to plantcare-irrigation-sim-11404 (m9, rc0)
+1798443538: New client connected from 172.17.0.1:48864 as plantcare-irrigation-auto (p4, c1, k30).
+1798443538: No will message specified.
+1798443538: Sending CONNACK to plantcare-irrigation-auto (0, 0)
+1798443538: Received SUBSCRIBE from plantcare-irrigation-auto
+1798443538: 	plantcare/v1/device/+/ack (QoS 1)
+1798443538: plantcare-irrigation-auto 1 plantcare/v1/device/+/ack
+1798443538: Sending SUBACK to plantcare-irrigation-auto
+1798443538: Received SUBSCRIBE from plantcare-irrigation-auto
+1798443538: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798443538: plantcare-irrigation-auto 1 plantcare/v1/device/+/heartbeat
+1798443538: Sending SUBACK to plantcare-irrigation-auto
+1798443538: Received SUBSCRIBE from plantcare-irrigation-auto
+1798443538: 	plantcare/v1/device/+/status (QoS 1)
+1798443538: plantcare-irrigation-auto 1 plantcare/v1/device/+/status
+1798443538: Sending SUBACK to plantcare-irrigation-auto
+1798443538: Received SUBSCRIBE from plantcare-irrigation-auto
+1798443538: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798443538: plantcare-irrigation-auto 1 plantcare/v1/device/+/telemetry
+1798443538: Sending SUBACK to plantcare-irrigation-auto
+1798443538: Received SUBSCRIBE from plantcare-irrigation-auto
+1798443538: 	plantcare/v1/system/alarm (QoS 1)
+1798443538: plantcare-irrigation-auto 1 plantcare/v1/system/alarm
+1798443538: Sending SUBACK to plantcare-irrigation-auto
+1798443538: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443538: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (187 bytes))
+1798443538: Sending PUBACK to plantcare-irrigation-sim-11404 (m10, rc0)
+1798443538: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443538: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (135 bytes))
+1798443538: Sending PUBACK to plantcare-irrigation-sim-11404 (m11, rc0)
+1798443538: Received PUBACK from plantcare-irrigation-auto (Mid: 1, RC:0)
+1798443538: Received PUBLISH from plantcare-irrigation-auto (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (227 bytes))
+1798443538: Sending PUBLISH to plantcare-irrigation-sim-11404 (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_SIM_IRR_001/command', ... (227 bytes))
+1798443538: Sending PUBACK to plantcare-irrigation-auto (m7, rc0)
+1798443538: Received PUBACK from plantcare-irrigation-auto (Mid: 2, RC:0)
+1798443538: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (218 bytes))
+1798443538: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (218 bytes))
+1798443538: Sending PUBACK to plantcare-irrigation-sim-11404 (m12, rc0)
+1798443538: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (287 bytes))
+1798443538: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_IRR_001/ack', ... (287 bytes))
+1798443538: Sending PUBACK to plantcare-irrigation-sim-11404 (m13, rc0)
+1798443538: Received PUBACK from plantcare-irrigation-sim-11404 (Mid: 1, RC:0)
+1798443538: Received PUBACK from plantcare-irrigation-auto (Mid: 3, RC:0)
+1798443538: Received PUBACK from plantcare-irrigation-auto (Mid: 4, RC:0)
+1798443539: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443539: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443539: Sending PUBACK to plantcare-irrigation-sim-11404 (m14, rc0)
+1798443539: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443539: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443539: Sending PUBACK to plantcare-irrigation-sim-11404 (m15, rc0)
+1798443539: Received PUBACK from plantcare-irrigation-auto (Mid: 5, RC:0)
+1798443539: Received PUBACK from plantcare-irrigation-auto (Mid: 6, RC:0)
+1798443539: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443539: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443539: Sending PUBACK to plantcare-irrigation-sim-11404 (m16, rc0)
+1798443539: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443539: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443539: Sending PUBACK to plantcare-irrigation-sim-11404 (m17, rc0)
+1798443539: Received PUBACK from plantcare-irrigation-auto (Mid: 7, RC:0)
+1798443539: Received PUBACK from plantcare-irrigation-auto (Mid: 8, RC:0)
+1798443540: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m18, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443540: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443540: Sending PUBACK to plantcare-irrigation-sim-11404 (m18, rc0)
+1798443540: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m19, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443540: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443540: Sending PUBACK to plantcare-irrigation-sim-11404 (m19, rc0)
+1798443540: Received PUBACK from plantcare-irrigation-auto (Mid: 9, RC:0)
+1798443540: Received PUBACK from plantcare-irrigation-auto (Mid: 10, RC:0)
+1798443540: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m20, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (219 bytes))
+1798443540: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_IRR_001/status', ... (219 bytes))
+1798443540: Sending PUBACK to plantcare-irrigation-sim-11404 (m20, rc0)
+1798443540: Received PUBACK from plantcare-irrigation-auto (Mid: 11, RC:0)
+1798443540: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m21, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443540: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443540: Sending PUBACK to plantcare-irrigation-sim-11404 (m21, rc0)
+1798443540: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m22, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443540: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443540: Sending PUBACK to plantcare-irrigation-sim-11404 (m22, rc0)
+1798443540: Received PUBACK from plantcare-irrigation-auto (Mid: 12, RC:0)
+1798443540: Received PUBACK from plantcare-irrigation-auto (Mid: 13, RC:0)
+1798443541: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m23, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443541: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443541: Sending PUBACK to plantcare-irrigation-sim-11404 (m23, rc0)
+1798443541: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m24, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443541: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443541: Sending PUBACK to plantcare-irrigation-sim-11404 (m24, rc0)
+1798443541: Received PUBACK from plantcare-irrigation-auto (Mid: 14, RC:0)
+1798443541: Received PUBACK from plantcare-irrigation-auto (Mid: 15, RC:0)
+1798443541: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m25, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443541: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443541: Sending PUBACK to plantcare-irrigation-sim-11404 (m25, rc0)
+1798443541: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m26, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443541: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443541: Sending PUBACK to plantcare-irrigation-sim-11404 (m26, rc0)
+1798443541: Received PUBACK from plantcare-irrigation-auto (Mid: 16, RC:0)
+1798443541: Received PUBACK from plantcare-irrigation-auto (Mid: 17, RC:0)
+1798443542: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m27, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443542: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m18, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443542: Sending PUBACK to plantcare-irrigation-sim-11404 (m27, rc0)
+1798443542: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m28, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443542: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m19, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443542: Sending PUBACK to plantcare-irrigation-sim-11404 (m28, rc0)
+1798443542: Received PUBACK from plantcare-irrigation-auto (Mid: 18, RC:0)
+1798443542: Received PUBACK from plantcare-irrigation-auto (Mid: 19, RC:0)
+1798443542: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m29, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443542: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m20, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443542: Sending PUBACK to plantcare-irrigation-sim-11404 (m29, rc0)
+1798443542: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m30, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443542: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m21, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443542: Sending PUBACK to plantcare-irrigation-sim-11404 (m30, rc0)
+1798443542: Received PUBACK from plantcare-irrigation-auto (Mid: 20, RC:0)
+1798443542: Received PUBACK from plantcare-irrigation-auto (Mid: 21, RC:0)
+1798443543: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m31, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443543: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m22, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443543: Sending PUBACK to plantcare-irrigation-sim-11404 (m31, rc0)
+1798443543: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m32, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443543: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m23, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443543: Sending PUBACK to plantcare-irrigation-sim-11404 (m32, rc0)
+1798443543: Received PUBACK from plantcare-irrigation-auto (Mid: 22, RC:0)
+1798443543: Received PUBACK from plantcare-irrigation-auto (Mid: 23, RC:0)
+1798443543: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m33, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443543: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m24, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443543: Sending PUBACK to plantcare-irrigation-sim-11404 (m33, rc0)
+1798443543: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m34, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443543: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m25, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443543: Sending PUBACK to plantcare-irrigation-sim-11404 (m34, rc0)
+1798443543: Received PUBACK from plantcare-irrigation-auto (Mid: 24, RC:0)
+1798443543: Received PUBACK from plantcare-irrigation-auto (Mid: 25, RC:0)
+1798443544: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m35, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443544: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m26, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443544: Sending PUBACK to plantcare-irrigation-sim-11404 (m35, rc0)
+1798443544: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m36, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443544: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m27, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443544: Sending PUBACK to plantcare-irrigation-sim-11404 (m36, rc0)
+1798443544: Received PUBACK from plantcare-irrigation-auto (Mid: 26, RC:0)
+1798443544: Received PUBACK from plantcare-irrigation-auto (Mid: 27, RC:0)
+1798443544: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m37, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443544: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m28, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443544: Sending PUBACK to plantcare-irrigation-sim-11404 (m37, rc0)
+1798443544: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m38, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443544: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m29, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443544: Sending PUBACK to plantcare-irrigation-sim-11404 (m38, rc0)
+1798443544: Received PUBACK from plantcare-irrigation-auto (Mid: 28, RC:0)
+1798443544: Received PUBACK from plantcare-irrigation-auto (Mid: 29, RC:0)
+1798443545: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m39, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443545: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m30, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443545: Sending PUBACK to plantcare-irrigation-sim-11404 (m39, rc0)
+1798443545: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m40, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443545: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m31, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443545: Sending PUBACK to plantcare-irrigation-sim-11404 (m40, rc0)
+1798443545: Received PUBACK from plantcare-irrigation-auto (Mid: 30, RC:0)
+1798443545: Received PUBACK from plantcare-irrigation-auto (Mid: 31, RC:0)
+1798443545: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m41, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443545: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m32, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443545: Sending PUBACK to plantcare-irrigation-sim-11404 (m41, rc0)
+1798443545: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m42, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443545: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m33, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443545: Sending PUBACK to plantcare-irrigation-sim-11404 (m42, rc0)
+1798443545: Received PUBACK from plantcare-irrigation-auto (Mid: 32, RC:0)
+1798443545: Received PUBACK from plantcare-irrigation-auto (Mid: 33, RC:0)
+1798443546: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m43, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443546: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m34, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443546: Sending PUBACK to plantcare-irrigation-sim-11404 (m43, rc0)
+1798443546: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m44, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443546: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m35, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443546: Sending PUBACK to plantcare-irrigation-sim-11404 (m44, rc0)
+1798443546: Received PUBACK from plantcare-irrigation-auto (Mid: 34, RC:0)
+1798443546: Received PUBACK from plantcare-irrigation-auto (Mid: 35, RC:0)
+1798443546: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m45, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443546: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m36, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443546: Sending PUBACK to plantcare-irrigation-sim-11404 (m45, rc0)
+1798443546: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m46, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443546: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m37, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443546: Sending PUBACK to plantcare-irrigation-sim-11404 (m46, rc0)
+1798443546: Received PUBACK from plantcare-irrigation-auto (Mid: 36, RC:0)
+1798443546: Received PUBACK from plantcare-irrigation-auto (Mid: 37, RC:0)
+1798443547: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m47, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443547: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m38, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443547: Sending PUBACK to plantcare-irrigation-sim-11404 (m47, rc0)
+1798443547: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m48, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443547: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m39, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443547: Sending PUBACK to plantcare-irrigation-sim-11404 (m48, rc0)
+1798443547: Received PUBACK from plantcare-irrigation-auto (Mid: 38, RC:0)
+1798443547: Received PUBACK from plantcare-irrigation-auto (Mid: 39, RC:0)
+1798443547: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m49, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443547: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m40, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443547: Sending PUBACK to plantcare-irrigation-sim-11404 (m49, rc0)
+1798443547: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m50, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443547: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m41, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443547: Sending PUBACK to plantcare-irrigation-sim-11404 (m50, rc0)
+1798443547: Received PUBACK from plantcare-irrigation-auto (Mid: 40, RC:0)
+1798443547: Received PUBACK from plantcare-irrigation-auto (Mid: 41, RC:0)
+1798443548: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m51, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443548: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m42, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443548: Sending PUBACK to plantcare-irrigation-sim-11404 (m51, rc0)
+1798443548: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m52, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443548: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m43, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443548: Sending PUBACK to plantcare-irrigation-sim-11404 (m52, rc0)
+1798443548: Received PUBACK from plantcare-irrigation-auto (Mid: 42, RC:0)
+1798443548: Received PUBACK from plantcare-irrigation-auto (Mid: 43, RC:0)
+1798443548: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m53, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443548: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m44, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443548: Sending PUBACK to plantcare-irrigation-sim-11404 (m53, rc0)
+1798443548: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m54, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443548: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m45, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443548: Sending PUBACK to plantcare-irrigation-sim-11404 (m54, rc0)
+1798443548: Received PUBACK from plantcare-irrigation-auto (Mid: 44, RC:0)
+1798443548: Received PUBACK from plantcare-irrigation-auto (Mid: 45, RC:0)
+1798443549: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m55, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443549: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m46, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443549: Sending PUBACK to plantcare-irrigation-sim-11404 (m55, rc0)
+1798443549: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m56, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443549: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m47, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443549: Sending PUBACK to plantcare-irrigation-sim-11404 (m56, rc0)
+1798443549: Received PUBACK from plantcare-irrigation-auto (Mid: 46, RC:0)
+1798443549: Received PUBACK from plantcare-irrigation-auto (Mid: 47, RC:0)
+1798443549: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m57, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443549: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m48, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443549: Sending PUBACK to plantcare-irrigation-sim-11404 (m57, rc0)
+1798443549: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m58, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443549: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m49, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443549: Sending PUBACK to plantcare-irrigation-sim-11404 (m58, rc0)
+1798443549: Received PUBACK from plantcare-irrigation-auto (Mid: 48, RC:0)
+1798443549: Received PUBACK from plantcare-irrigation-auto (Mid: 49, RC:0)
+1798443550: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m59, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443550: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m50, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443550: Sending PUBACK to plantcare-irrigation-sim-11404 (m59, rc0)
+1798443550: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m60, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443550: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m51, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443550: Sending PUBACK to plantcare-irrigation-sim-11404 (m60, rc0)
+1798443550: Received PUBACK from plantcare-irrigation-auto (Mid: 50, RC:0)
+1798443550: Received PUBACK from plantcare-irrigation-auto (Mid: 51, RC:0)
+1798443550: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m61, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443550: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m52, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443550: Sending PUBACK to plantcare-irrigation-sim-11404 (m61, rc0)
+1798443550: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m62, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443550: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m53, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443550: Sending PUBACK to plantcare-irrigation-sim-11404 (m62, rc0)
+1798443550: Received PUBACK from plantcare-irrigation-auto (Mid: 52, RC:0)
+1798443550: Received PUBACK from plantcare-irrigation-auto (Mid: 53, RC:0)
+1798443551: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m63, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443551: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m54, 'plantcare/v1/device/PLANT_SIM_IRR_001/telemetry', ... (188 bytes))
+1798443551: Sending PUBACK to plantcare-irrigation-sim-11404 (m63, rc0)
+1798443551: Received PUBLISH from plantcare-irrigation-sim-11404 (d0, q1, r0, m64, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443551: Sending PUBLISH to plantcare-irrigation-auto (d0, q1, r0, m55, 'plantcare/v1/device/PLANT_SIM_IRR_001/heartbeat', ... (136 bytes))
+1798443551: Sending PUBACK to plantcare-irrigation-sim-11404 (m64, rc0)
+1798443551: Received PUBACK from plantcare-irrigation-auto (Mid: 54, RC:0)
+1798443551: Received PUBACK from plantcare-irrigation-auto (Mid: 55, RC:0)
+1798443551: Received DISCONNECT from plantcare-irrigation-auto
+1798443551: Client plantcare-irrigation-auto [172.17.0.1:48864] disconnected.
+1798443551: Client plantcare-irrigation-sim-11404 [172.17.0.1:48852] disconnected: connection closed by client.
+1798443489: Info: running mosquitto as user: mosquitto.
+1798443505: Info: running mosquitto as user: mosquitto.
+1798443505: Restored 0 base messages
+1798443505: Restored 0 retained messages
+1798443505: Restored 0 clients
+1798443505: Restored 0 subscriptions
+1798443505: Restored 0 client messages

@@ -1,0 +1,13 @@
+1798443485: Info: running mosquitto as user: mosquitto.
+1798443485: mosquitto version 2.1.4 starting
+1798443485: Config loaded from /mosquitto/config/mosquitto.conf.
+1798443485: Bridge support available.
+1798443485: Persistence support available.
+1798443485: TLS support available.
+1798443485: TLS-PSK support available.
+1798443485: Websockets support available.
+1798443485: Opening ipv4 listen socket on port 1883.
+1798443485: mosquitto version 2.1.4 running
+1798443487: New connection from 172.17.0.1:57540 on port 1883.
+1798443487: New client connected from 172.17.0.1:57540 as plantcare-unit-client-21592 (p4, c1, k30).
+1798443487: Client plantcare-unit-client-21592 [172.17.0.1:57540] disconnected.

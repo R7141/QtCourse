@@ -1,0 +1,191 @@
+DOCKER=C:\Program Files\Docker\Docker\resources\bin\docker.exe
+APP_EXE=A:\QtCourse\PlantCare\desktop\build\app\release\PlantCare.exe
+PUB_EXE=A:\QtCourse\PlantCare\desktop\tests\build\test_publisher\release\plantcare-test-publisher.exe
+SIM_EXE=A:\QtCourse\PlantCare\desktop\tests\build\irrigation_simulator\release\plantcare-irrigation-simulator.exe
+ART=A:\QtCourse\PlantCare\docs\experiments\alert-test-artifacts
+TEMP_DB=C:\Users\郭\AppData\Local\Temp\plantcare-sqlite-integration-ib8utkli\plantcare-integration.db
+
+=== Session 1: messaging, parsing, rejection, UI log & screenshot ===
+[PASS] app_connects_local_broker | log: [状态] 已连接 — 已连接 · 127.0.0.1:18883
+[PASS] app_sqlite_database_ready_in_ui_log | startup log replayed database path and init result
+[PASS] app_subscribes_5_topics | subscribed lines=5
+[PASS] subscription_filter_confirmed | plantcare/v1/device/+/telemetry
+[PASS] subscription_filter_confirmed | plantcare/v1/device/+/status
+[PASS] subscription_filter_confirmed | plantcare/v1/device/+/heartbeat
+[PASS] subscription_filter_confirmed | plantcare/v1/device/+/ack
+[PASS] subscription_filter_confirmed | plantcare/v1/system/alarm
+[PASS] hardware_telemetry_received_without_soil_moisture | PLANT_HW_001 hardware: temperature/air_humidity/light only
+[PASS] simulation_telemetry_received_all_four_fields | PLANT_SIM_001 simulation: temperature/air_humidity/light/soil_moisture
+[PASS] hardware_air_humidity_shown_and_no_soil_moisture | hardware device log: air humidity 65.2 %RH, soil moisture 暂无数据 (never 0% / air humidity)
+[PASS] simulation_air_humidity_and_soil_moisture_shown_separately | simulation device log: air humidity 60.0 %RH, soil moisture 32.5 % (independent)
+[PASS] deprecated_humidity_never_accepted | no accepted [接收] line contains the old humidity key
+[PASS] hardware_and_simulation_sources_recognized | log source=... and device table source
+[PASS] invalid_json_rejected | reason=JSON 格式非法
+[PASS] missing_required_field_rejected | reason=缺少必需字段: seq
+[PASS] unknown_msg_type_ignored | reason=不支持的消息类型: bogus
+[PASS] topic_device_mismatch_rejected | topic=PLANT_SIM_001 payload=OTHER_DEV_001
+[PASS] topic_type_mismatch_rejected | topic=telemetry msg_type=status
+[PASS] invalid_source_rejected | source=cloud
+[PASS] invalid_air_humidity_type_rejected | air_humidity="60.0"
+[PASS] invalid_soil_moisture_type_rejected | soil_moisture="32.5"
+[PASS] deprecated_humidity_field_rejected | old field humidity is not treated as soil moisture
+[PASS] hardware_with_soil_moisture_rejected | PLANT_HW_001 hardware telemetry carrying soil_moisture
+[PASS] exactly_ten_messages_rejected | reject lines=10
+[PASS] stale_seq_ignored | seq=102 <= lastSeq=104
+[PASS] device_state_source_and_online_updated | PLANT_SIM_001 online seq=106; PLANT_HW_001 online seq=102
+[PASS] stale_message_did_not_overwrite_state | PLANT_SIM_001 stays simulation; final accepted seq=106 (alarm); stale seq=102 (99.9) not applied
+[PASS] ui_process_exited_normally | exit_code=0
+[PASS] ui_screenshot_saved | path=alert-ui-mainwindow.png size=87468
+[PASS] ui_stdout_captured | bytes=0
+[PASS] sqlite_persisted_only_valid_telemetry | telemetry rows=2 expected=2
+[PASS] sqlite_hardware_telemetry_soil_is_null | PLANT_HW_001 seq=101 stored, soil_moisture NULL / has_soil_moisture=0
+[PASS] sqlite_simulation_telemetry_persisted_with_source | PLANT_SIM_001 seq=102 stored with source=simulation and 4 fields
+[PASS] sqlite_stale_seq_not_duplicated | stale PLANT_SIM_001 seq=102 replay did not add a row
+[PASS] sqlite_null_soil_checked_in_sql | hardware soil_moisture IS NULL
+[PASS] sqlite_schema_version_3 | user_version=3
+[PASS] sqlite_required_tables_present | tables=['alarm_records', 'irrigation_records', 'plants', 'telemetry_records', 'threshold_config']
+[PASS] sqlite_indexes_present | indexes=9
+[PASS] sqlite_irrigation_v2_columns_present | device_id/command_id/mode/ack_result/failure_reason exist in irrigation_records
+[PASS] sqlite_alarm_v3_columns_present | alarm_records has device/type/event/level/source/soil_moisture/threshold/message
+[PASS] sqlite_default_thresholds_written_on_first_run | threshold_config row id=1 exists after first app launch
+
+=== Session 2: broker outage detection and reconnect ===
+[PASS] reconnect_initial_connect | connected + 5 subscriptions
+[PASS] restart_session_loaded_persisted_thresholds | fresh process loaded threshold_config written by session 1
+[PASS] restart_session_loaded_persisted_telemetry | fresh process restored both telemetry rows from SQLite
+[PASS] restart_session_loaded_irrigation_and_plants | startup load logs present for irrigation and plants
+[PASS] reconnect_pre_outage_message_received | PLANT_RECONNECT_001 heartbeat seq=1
+  stopping temporary broker ...
+[PASS] broker_outage_detected_by_ui | log: [状态] 连接异常，等待重连 — <reason>；<ms> ms 后重连
+[PASS] reconnect_attempt_while_broker_down_logged | log contains 正在重新连接 / 连接失败
+  restarting temporary broker ...
+[PASS] broker_recovery_reconnected | log: [状态] 已连接 — 重新连接成功 · 127.0.0.1:18883
+[PASS] subscriptions_reestablished_after_reconnect | subscribe lines after reconnect=5
+[PASS] post_reconnect_telemetry_received | PLANT_AFTER_RECONNECT_001 telemetry received after reconnect
+[PASS] sqlite_history_appended_across_restart | telemetry rows after session 2=3; newest device=PLANT_AFTER_RECONNECT_001
+[PASS] sqlite_heartbeat_not_saved_as_telemetry | heartbeat-only device has no telemetry_records row
+
+=== Session 3: MQTT irrigation control closed loop (manual/auto/restart) ===
+[PASS] simulator_independent_process_ready | standalone console process connected, subscribed command topic, published telemetry
+[PASS] simulator_marked_as_simulation | simulator log marks source=simulation and not real hardware
+[PASS] app_published_command_with_unique_command_id | command_id=irr-1798443513582-1
+[PASS] simulator_received_matching_command_id | simulator log contains the same command_id published by the app
+[PASS] app_correlated_matching_ack_success | app matched ACK by command_id/device and recorded result=success
+[PASS] app_state_transitions_waiting_executing_succeeded | log shows waiting ACK -> executing -> simulated duration complete
+[PASS] simulator_published_ack_on_ack_topic | simulator ACK published on plantcare/v1/device/{device_id}/ack
+[PASS] sqlite_manual_irrigation_record_written | irrigation_records row persisted for simulated device
+[PASS] sqlite_manual_irrigation_record_fields | device=PLANT_SIM_IRR_001 command_id=irr-1798443513582-1 mode=manual duration=2 ack=success source=simulation
+[PASS] manual_irrigation_app_exited_normally | exit_code=0
+[PASS] manual_irrigation_ui_screenshot_saved | path=sqlite-irrigation-manual.png size=140995
+[PASS] app_published_stop_command_via_mqtt | stop command_id=irr-1798443531035-2
+[PASS] simulator_stopped_simulated_pump_and_acked | simulator received the stop command, stopped the simulated pump and ACKed success
+[PASS] app_recorded_stop_success_after_ack | app only recorded stop success after matching stop ACK
+[PASS] sqlite_manual_stop_record_persisted | latest row command_id=irr-1798443531035-2 ack=success result=已停止（停止命令 ACK 成功，仅模拟）
+[PASS] manual_stop_app_exited_normally | exit_code=0
+[PASS] manual_stop_ui_screenshot_saved | path=sqlite-irrigation-stop.png size=141610
+[PASS] auto_policy_triggered_by_soil_moisture_below_min | automatic policy triggered from fresh soil_moisture below lower limit
+[PASS] auto_command_published_with_mode_automatic | simulator received start command mode=automatic duration=2
+[PASS] auto_policy_no_repeat_trigger_after_success | start commands issued=1 (expected 1 within run)
+[PASS] drought_alarm_triggered_by_soil_moisture | water shortage alarm raised from simulated soil_moisture 20.0% < lower limit 25.0%
+[PASS] sqlite_drought_alarm_record_persisted | alarm row device=PLANT_SIM_IRR_001 type=water_shortage soil=20.0 threshold=25.0
+[PASS] sqlite_auto_irrigation_record_persisted | latest row mode=automatic ack=success duration=2
+[PASS] sqlite_auto_record_count_is_one | automatic records for PLANT_SIM_IRR_001=1
+[PASS] auto_irrigation_app_exited_normally | exit_code=0
+[PASS] auto_irrigation_ui_screenshot_saved | path=sqlite-irrigation-auto.png size=144148
+[PASS] restart_session_restored_irrigation_history | loaded irrigation records=3 (manual success + stop + automatic)
+[PASS] restart_session_restored_alarm_history | loaded alarm records=2 (external MQTT alarm + drought trigger persisted)
+[PASS] irrigation_restart_app_exited_normally | exit_code=0
+[PASS] restart_did_not_clear_irrigation_history | rows before=3 after=3
+[PASS] restart_did_not_clear_alarm_history | alarm rows before=2 after=2
+[PASS] irrigation_restart_ui_screenshot_saved | path=sqlite-irrigation-restart.png size=137528
+
+=== Integration summary ===
+PASS | app_connects_local_broker | log: [状态] 已连接 — 已连接 · 127.0.0.1:18883
+PASS | app_sqlite_database_ready_in_ui_log | startup log replayed database path and init result
+PASS | app_subscribes_5_topics | subscribed lines=5
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/telemetry
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/status
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/heartbeat
+PASS | subscription_filter_confirmed | plantcare/v1/device/+/ack
+PASS | subscription_filter_confirmed | plantcare/v1/system/alarm
+PASS | hardware_telemetry_received_without_soil_moisture | PLANT_HW_001 hardware: temperature/air_humidity/light only
+PASS | simulation_telemetry_received_all_four_fields | PLANT_SIM_001 simulation: temperature/air_humidity/light/soil_moisture
+PASS | hardware_air_humidity_shown_and_no_soil_moisture | hardware device log: air humidity 65.2 %RH, soil moisture 暂无数据 (never 0% / air humidity)
+PASS | simulation_air_humidity_and_soil_moisture_shown_separately | simulation device log: air humidity 60.0 %RH, soil moisture 32.5 % (independent)
+PASS | deprecated_humidity_never_accepted | no accepted [接收] line contains the old humidity key
+PASS | hardware_and_simulation_sources_recognized | log source=... and device table source
+PASS | invalid_json_rejected | reason=JSON 格式非法
+PASS | missing_required_field_rejected | reason=缺少必需字段: seq
+PASS | unknown_msg_type_ignored | reason=不支持的消息类型: bogus
+PASS | topic_device_mismatch_rejected | topic=PLANT_SIM_001 payload=OTHER_DEV_001
+PASS | topic_type_mismatch_rejected | topic=telemetry msg_type=status
+PASS | invalid_source_rejected | source=cloud
+PASS | invalid_air_humidity_type_rejected | air_humidity="60.0"
+PASS | invalid_soil_moisture_type_rejected | soil_moisture="32.5"
+PASS | deprecated_humidity_field_rejected | old field humidity is not treated as soil moisture
+PASS | hardware_with_soil_moisture_rejected | PLANT_HW_001 hardware telemetry carrying soil_moisture
+PASS | exactly_ten_messages_rejected | reject lines=10
+PASS | stale_seq_ignored | seq=102 <= lastSeq=104
+PASS | device_state_source_and_online_updated | PLANT_SIM_001 online seq=106; PLANT_HW_001 online seq=102
+PASS | stale_message_did_not_overwrite_state | PLANT_SIM_001 stays simulation; final accepted seq=106 (alarm); stale seq=102 (99.9) not applied
+PASS | ui_process_exited_normally | exit_code=0
+PASS | ui_screenshot_saved | path=alert-ui-mainwindow.png size=87468
+PASS | ui_stdout_captured | bytes=0
+PASS | sqlite_persisted_only_valid_telemetry | telemetry rows=2 expected=2
+PASS | sqlite_hardware_telemetry_soil_is_null | PLANT_HW_001 seq=101 stored, soil_moisture NULL / has_soil_moisture=0
+PASS | sqlite_simulation_telemetry_persisted_with_source | PLANT_SIM_001 seq=102 stored with source=simulation and 4 fields
+PASS | sqlite_stale_seq_not_duplicated | stale PLANT_SIM_001 seq=102 replay did not add a row
+PASS | sqlite_null_soil_checked_in_sql | hardware soil_moisture IS NULL
+PASS | sqlite_schema_version_3 | user_version=3
+PASS | sqlite_required_tables_present | tables=['alarm_records', 'irrigation_records', 'plants', 'telemetry_records', 'threshold_config']
+PASS | sqlite_indexes_present | indexes=9
+PASS | sqlite_irrigation_v2_columns_present | device_id/command_id/mode/ack_result/failure_reason exist in irrigation_records
+PASS | sqlite_alarm_v3_columns_present | alarm_records has device/type/event/level/source/soil_moisture/threshold/message
+PASS | sqlite_default_thresholds_written_on_first_run | threshold_config row id=1 exists after first app launch
+PASS | reconnect_initial_connect | connected + 5 subscriptions
+PASS | restart_session_loaded_persisted_thresholds | fresh process loaded threshold_config written by session 1
+PASS | restart_session_loaded_persisted_telemetry | fresh process restored both telemetry rows from SQLite
+PASS | restart_session_loaded_irrigation_and_plants | startup load logs present for irrigation and plants
+PASS | reconnect_pre_outage_message_received | PLANT_RECONNECT_001 heartbeat seq=1
+PASS | broker_outage_detected_by_ui | log: [状态] 连接异常，等待重连 — <reason>；<ms> ms 后重连
+PASS | reconnect_attempt_while_broker_down_logged | log contains 正在重新连接 / 连接失败
+PASS | broker_recovery_reconnected | log: [状态] 已连接 — 重新连接成功 · 127.0.0.1:18883
+PASS | subscriptions_reestablished_after_reconnect | subscribe lines after reconnect=5
+PASS | post_reconnect_telemetry_received | PLANT_AFTER_RECONNECT_001 telemetry received after reconnect
+PASS | sqlite_history_appended_across_restart | telemetry rows after session 2=3; newest device=PLANT_AFTER_RECONNECT_001
+PASS | sqlite_heartbeat_not_saved_as_telemetry | heartbeat-only device has no telemetry_records row
+PASS | simulator_independent_process_ready | standalone console process connected, subscribed command topic, published telemetry
+PASS | simulator_marked_as_simulation | simulator log marks source=simulation and not real hardware
+PASS | app_published_command_with_unique_command_id | command_id=irr-1798443513582-1
+PASS | simulator_received_matching_command_id | simulator log contains the same command_id published by the app
+PASS | app_correlated_matching_ack_success | app matched ACK by command_id/device and recorded result=success
+PASS | app_state_transitions_waiting_executing_succeeded | log shows waiting ACK -> executing -> simulated duration complete
+PASS | simulator_published_ack_on_ack_topic | simulator ACK published on plantcare/v1/device/{device_id}/ack
+PASS | sqlite_manual_irrigation_record_written | irrigation_records row persisted for simulated device
+PASS | sqlite_manual_irrigation_record_fields | device=PLANT_SIM_IRR_001 command_id=irr-1798443513582-1 mode=manual duration=2 ack=success source=simulation
+PASS | manual_irrigation_app_exited_normally | exit_code=0
+PASS | manual_irrigation_ui_screenshot_saved | path=sqlite-irrigation-manual.png size=140995
+PASS | app_published_stop_command_via_mqtt | stop command_id=irr-1798443531035-2
+PASS | simulator_stopped_simulated_pump_and_acked | simulator received the stop command, stopped the simulated pump and ACKed success
+PASS | app_recorded_stop_success_after_ack | app only recorded stop success after matching stop ACK
+PASS | sqlite_manual_stop_record_persisted | latest row command_id=irr-1798443531035-2 ack=success result=已停止（停止命令 ACK 成功，仅模拟）
+PASS | manual_stop_app_exited_normally | exit_code=0
+PASS | manual_stop_ui_screenshot_saved | path=sqlite-irrigation-stop.png size=141610
+PASS | auto_policy_triggered_by_soil_moisture_below_min | automatic policy triggered from fresh soil_moisture below lower limit
+PASS | auto_command_published_with_mode_automatic | simulator received start command mode=automatic duration=2
+PASS | auto_policy_no_repeat_trigger_after_success | start commands issued=1 (expected 1 within run)
+PASS | drought_alarm_triggered_by_soil_moisture | water shortage alarm raised from simulated soil_moisture 20.0% < lower limit 25.0%
+PASS | sqlite_drought_alarm_record_persisted | alarm row device=PLANT_SIM_IRR_001 type=water_shortage soil=20.0 threshold=25.0
+PASS | sqlite_auto_irrigation_record_persisted | latest row mode=automatic ack=success duration=2
+PASS | sqlite_auto_record_count_is_one | automatic records for PLANT_SIM_IRR_001=1
+PASS | auto_irrigation_app_exited_normally | exit_code=0
+PASS | auto_irrigation_ui_screenshot_saved | path=sqlite-irrigation-auto.png size=144148
+PASS | restart_session_restored_irrigation_history | loaded irrigation records=3 (manual success + stop + automatic)
+PASS | restart_session_restored_alarm_history | loaded alarm records=2 (external MQTT alarm + drought trigger persisted)
+PASS | irrigation_restart_app_exited_normally | exit_code=0
+PASS | restart_did_not_clear_irrigation_history | rows before=3 after=3
+PASS | restart_did_not_clear_alarm_history | alarm rows before=2 after=2
+PASS | irrigation_restart_ui_screenshot_saved | path=sqlite-irrigation-restart.png size=137528
+TOTAL=86 PASS=86 FAIL=0
+
+--- STDERR ---
