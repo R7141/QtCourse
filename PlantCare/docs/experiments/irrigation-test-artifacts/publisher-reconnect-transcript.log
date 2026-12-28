@@ -1,0 +1,8 @@
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_RECONNECT_001/heartbeat <136 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-21912
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_RECONNECT_001/heartbeat bytes=136 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_AFTER_RECONNECT_001/telemetry <201 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-104656
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_AFTER_RECONNECT_001/telemetry bytes=201 qos=1 retain=0

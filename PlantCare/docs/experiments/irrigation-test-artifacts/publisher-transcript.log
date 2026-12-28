@@ -1,0 +1,72 @@
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_HW_001/telemetry <167 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-107432
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_HW_001/telemetry bytes=167 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <191 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-29048
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=191 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/status <130 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-15656
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/status bytes=130 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/heartbeat <134 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-105516
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/heartbeat bytes=134 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_HW_001/heartbeat <130 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-1948
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_HW_001/heartbeat bytes=130 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <158 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-25192
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=158 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <29 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-102344
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=29 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <148 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-92696
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=148 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <154 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-94888
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=154 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <158 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-20784
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=158 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <130 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-8472
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=130 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <133 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-107272
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=133 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <193 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-107096
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=193 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <193 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-30968
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=193 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/telemetry <187 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-17428
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/telemetry bytes=187 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_HW_001/telemetry <188 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-107304
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_HW_001/telemetry bytes=188 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/device/PLANT_SIM_001/ack <157 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-102108
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/device/PLANT_SIM_001/ack bytes=157 qos=1 retain=0
+$ plantcare-test-publisher 127.0.0.1 18883 plantcare/v1/system/alarm <163 bytes> qos=1
+[PUB] CONNECTED host=127.0.0.1 port=18883 clientId=plantcare-test-pub-10316
+[PUB] STATUS id=2 status=Acknowledged
+[PUB] PUBLISHED id=2 status=Acknowledged topic=plantcare/v1/system/alarm bytes=163 qos=1 retain=0

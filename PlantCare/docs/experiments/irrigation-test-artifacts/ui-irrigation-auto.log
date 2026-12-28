@@ -1,0 +1,216 @@
+[14:55:08.393] [数据库] 数据库已就绪：C:\Users\郭\AppData\Local\Temp\plantcare-sqlite-integration-0ufw4f32\plantcare-integration.db（schema v2，SQLite WAL）
+[14:55:08.395] [数据库] 已加载植物档案 0 份
+[14:55:08.396] [数据库] 已从本地数据库加载已保存的养护阈值
+[14:55:08.396] [数据库] 已加载灌溉记录 2 条
+[14:55:08.397] [数据库] 已加载遥测历史总计 59 条（表格按筛选分页显示，趋势最多 200 点）
+[14:55:08.397] [系统] PlantCare 桌面端已启动，MQTT 基础模块就绪（Qt 5.15.2）
+[14:55:08.397] [自动灌溉] 用户启用自动灌溉（仅模拟设备，依据 soil_moisture）
+[14:55:08.497] [操作] 请求连接 Broker 127.0.0.1:18883（Client ID=plantcare-irrigation-auto）
+[14:55:08.500] [状态] 连接中 — 正在连接 127.0.0.1:18883 ...
+[14:55:08.751] [状态] 已连接 — 已连接 · 127.0.0.1:18883
+[14:55:08.754] [订阅] 成功 filter=plantcare/v1/device/+/ack grantedQos=1
+[14:55:08.797] [订阅] 成功 filter=plantcare/v1/device/+/heartbeat grantedQos=1
+[14:55:08.797] [订阅] 成功 filter=plantcare/v1/device/+/status grantedQos=1
+[14:55:08.797] [订阅] 成功 filter=plantcare/v1/device/+/telemetry grantedQos=1
+[14:55:08.797] [订阅] 成功 filter=plantcare/v1/system/alarm grantedQos=1
+[14:55:08.797] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=8 timestamp=1798440908 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:08.800] [数据库] 遥测已写入 SQLite：id=60 device=PLANT_SIM_IRR_001 source=simulation seq=8 timestamp=1798440908
+[14:55:08.801] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=未知 序号=8 最近消息=2026-12-28 06:55:08 UTC 最近心跳=— 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:08.801] [发布] id=1 状态=已发布
+[14:55:08.801] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=9 timestamp=1798440908 payload={"uptime_s":60}
+[14:55:08.802] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=9 最近消息=2026-12-28 06:55:08 UTC 最近心跳=2026-12-28 06:55:08 UTC 原因=heartbeat
+[14:55:08.802] [灌溉] 创建自动灌溉命令 command_id=irr-1798440908802-1 device=PLANT_SIM_IRR_001 duration=2s seq=1 expires_at=1798440918
+[14:55:08.803] [发布] id=7 状态=已提交
+[14:55:08.803] [灌溉] 已发布启动命令（QoS 1，topic=plantcare/v1/device/PLANT_SIM_IRR_001/command，command_id=irr-1798440908802-1，seq=1）；发布成功不等于执行成功，等待 ACK
+[14:55:08.803] [自动灌溉] 触发自动灌溉 device=PLANT_SIM_IRR_001 soil_moisture=20.0% < 下限 25.0%，duration=2s mode=automatic command_id=irr-1798440908802-1
+[14:55:08.803] [发布] id=2 状态=已发布
+[14:55:08.911] [发布] id=7 状态=已确认
+[14:55:08.912] [接收] status device=PLANT_SIM_IRR_001 source=simulation seq=10 timestamp=1798440908 payload={"command_id":"irr-1798440908802-1","duration":2,"online":true,"pump_running":true,"simulated":true}
+[14:55:08.912] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=10 最近消息=2026-12-28 06:55:08 UTC 最近心跳=2026-12-28 06:55:08 UTC 原因=status: online
+[14:55:08.913] [发布] id=3 状态=已发布
+[14:55:08.914] [接收] ack device=PLANT_SIM_IRR_001 source=simulation seq=11 timestamp=1798440908 payload={"action":"start","command_id":"irr-1798440908802-1","message":"模拟水泵已启动，计划持续 2 秒（仅模拟，不代表真实硬件执行）","result":"success"}
+[14:55:08.915] [灌溉] 收到匹配 ACK device=PLANT_SIM_IRR_001 command_id=irr-1798440908802-1 action=start result=success message=模拟水泵已启动，计划持续 2 秒（仅模拟，不代表真实硬件执行）
+[14:55:08.915] [灌溉] 模拟灌溉执行中：device=PLANT_SIM_IRR_001 command_id=irr-1798440908802-1 计划持续 2 秒（仅模拟，等待时长结束）
+[14:55:08.915] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=11 最近消息=2026-12-28 06:55:08 UTC 最近心跳=2026-12-28 06:55:08 UTC 原因=ack
+[14:55:08.916] [发布] id=4 状态=已发布
+[14:55:09.293] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=12 timestamp=1798440909 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:09.294] [数据库] 遥测已写入 SQLite：id=61 device=PLANT_SIM_IRR_001 source=simulation seq=12 timestamp=1798440909
+[14:55:09.295] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=12 最近消息=2026-12-28 06:55:09 UTC 最近心跳=2026-12-28 06:55:08 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:09.295] [发布] id=5 状态=已发布
+[14:55:09.298] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=13 timestamp=1798440909 payload={"uptime_s":60}
+[14:55:09.298] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=13 最近消息=2026-12-28 06:55:09 UTC 最近心跳=2026-12-28 06:55:09 UTC 原因=heartbeat
+[14:55:09.298] [发布] id=6 状态=已发布
+[14:55:09.794] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=14 timestamp=1798440909 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:09.795] [数据库] 遥测已写入 SQLite：id=62 device=PLANT_SIM_IRR_001 source=simulation seq=14 timestamp=1798440909
+[14:55:09.795] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=14 最近消息=2026-12-28 06:55:09 UTC 最近心跳=2026-12-28 06:55:09 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:09.796] [发布] id=7 状态=已发布
+[14:55:09.797] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=15 timestamp=1798440909 payload={"uptime_s":60}
+[14:55:09.798] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=15 最近消息=2026-12-28 06:55:09 UTC 最近心跳=2026-12-28 06:55:09 UTC 原因=heartbeat
+[14:55:09.798] [发布] id=8 状态=已发布
+[14:55:10.113] [接收] status device=PLANT_SIM_IRR_001 source=simulation seq=16 timestamp=1798440910 payload={"command_id":"irr-1798440908802-1","duration":2,"online":true,"pump_running":false,"simulated":true}
+[14:55:10.114] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=16 最近消息=2026-12-28 06:55:10 UTC 最近心跳=2026-12-28 06:55:09 UTC 原因=status: online
+[14:55:10.115] [发布] id=9 状态=已发布
+[14:55:10.298] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=17 timestamp=1798440910 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:10.299] [数据库] 遥测已写入 SQLite：id=63 device=PLANT_SIM_IRR_001 source=simulation seq=17 timestamp=1798440910
+[14:55:10.299] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=17 最近消息=2026-12-28 06:55:10 UTC 最近心跳=2026-12-28 06:55:09 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:10.300] [发布] id=10 状态=已发布
+[14:55:10.302] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=18 timestamp=1798440910 payload={"uptime_s":60}
+[14:55:10.302] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=18 最近消息=2026-12-28 06:55:10 UTC 最近心跳=2026-12-28 06:55:10 UTC 原因=heartbeat
+[14:55:10.302] [发布] id=11 状态=已发布
+[14:55:10.799] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=19 timestamp=1798440910 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:10.800] [数据库] 遥测已写入 SQLite：id=64 device=PLANT_SIM_IRR_001 source=simulation seq=19 timestamp=1798440910
+[14:55:10.801] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=19 最近消息=2026-12-28 06:55:10 UTC 最近心跳=2026-12-28 06:55:10 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:10.802] [发布] id=12 状态=已发布
+[14:55:10.803] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=20 timestamp=1798440910 payload={"uptime_s":60}
+[14:55:10.803] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=20 最近消息=2026-12-28 06:55:10 UTC 最近心跳=2026-12-28 06:55:10 UTC 原因=heartbeat
+[14:55:10.803] [发布] id=13 状态=已发布
+[14:55:10.933] [自动灌溉] 自动灌溉完成（command_id=irr-1798440908802-1）；进入冷却 30 秒，等待土壤湿度达到上限 70% 后恢复触发
+[14:55:10.934] [灌溉] 模拟灌溉时长完成 device=PLANT_SIM_IRR_001 command_id=irr-1798440908802-1 duration=2s（仅模拟）
+[14:55:10.934] [数据库] 灌溉记录已写入 SQLite：id=3 device=PLANT_SIM_IRR_001 command_id=irr-1798440908802-1 mode=automatic ack=success result=执行成功（仅模拟，灌溉时长 2 秒，不代表真实硬件执行）
+[14:55:11.316] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=21 timestamp=1798440911 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:11.317] [数据库] 遥测已写入 SQLite：id=65 device=PLANT_SIM_IRR_001 source=simulation seq=21 timestamp=1798440911
+[14:55:11.319] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=21 最近消息=2026-12-28 06:55:11 UTC 最近心跳=2026-12-28 06:55:10 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:11.320] [发布] id=14 状态=已发布
+[14:55:11.321] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=22 timestamp=1798440911 payload={"uptime_s":60}
+[14:55:11.321] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=22 最近消息=2026-12-28 06:55:11 UTC 最近心跳=2026-12-28 06:55:11 UTC 原因=heartbeat
+[14:55:11.322] [发布] id=15 状态=已发布
+[14:55:11.834] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=23 timestamp=1798440911 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:11.834] [数据库] 遥测已写入 SQLite：id=66 device=PLANT_SIM_IRR_001 source=simulation seq=23 timestamp=1798440911
+[14:55:11.835] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=23 最近消息=2026-12-28 06:55:11 UTC 最近心跳=2026-12-28 06:55:11 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:11.836] [发布] id=16 状态=已发布
+[14:55:11.837] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=24 timestamp=1798440911 payload={"uptime_s":60}
+[14:55:11.837] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=24 最近消息=2026-12-28 06:55:11 UTC 最近心跳=2026-12-28 06:55:11 UTC 原因=heartbeat
+[14:55:11.837] [发布] id=17 状态=已发布
+[14:55:12.348] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=25 timestamp=1798440912 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:12.349] [数据库] 遥测已写入 SQLite：id=67 device=PLANT_SIM_IRR_001 source=simulation seq=25 timestamp=1798440912
+[14:55:12.350] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=25 最近消息=2026-12-28 06:55:12 UTC 最近心跳=2026-12-28 06:55:11 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:12.350] [发布] id=18 状态=已发布
+[14:55:12.352] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=26 timestamp=1798440912 payload={"uptime_s":60}
+[14:55:12.352] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=26 最近消息=2026-12-28 06:55:12 UTC 最近心跳=2026-12-28 06:55:12 UTC 原因=heartbeat
+[14:55:12.352] [发布] id=19 状态=已发布
+[14:55:12.866] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=27 timestamp=1798440912 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:12.867] [数据库] 遥测已写入 SQLite：id=68 device=PLANT_SIM_IRR_001 source=simulation seq=27 timestamp=1798440912
+[14:55:12.869] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=27 最近消息=2026-12-28 06:55:12 UTC 最近心跳=2026-12-28 06:55:12 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:12.869] [发布] id=20 状态=已发布
+[14:55:12.870] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=28 timestamp=1798440912 payload={"uptime_s":60}
+[14:55:12.871] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=28 最近消息=2026-12-28 06:55:12 UTC 最近心跳=2026-12-28 06:55:12 UTC 原因=heartbeat
+[14:55:12.871] [发布] id=21 状态=已发布
+[14:55:13.369] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=29 timestamp=1798440913 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:13.370] [数据库] 遥测已写入 SQLite：id=69 device=PLANT_SIM_IRR_001 source=simulation seq=29 timestamp=1798440913
+[14:55:13.372] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=29 最近消息=2026-12-28 06:55:13 UTC 最近心跳=2026-12-28 06:55:12 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:13.373] [发布] id=22 状态=已发布
+[14:55:13.374] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=30 timestamp=1798440913 payload={"uptime_s":60}
+[14:55:13.374] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=30 最近消息=2026-12-28 06:55:13 UTC 最近心跳=2026-12-28 06:55:13 UTC 原因=heartbeat
+[14:55:13.374] [发布] id=23 状态=已发布
+[14:55:13.870] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=31 timestamp=1798440913 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:13.870] [数据库] 遥测已写入 SQLite：id=70 device=PLANT_SIM_IRR_001 source=simulation seq=31 timestamp=1798440913
+[14:55:13.873] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=31 最近消息=2026-12-28 06:55:13 UTC 最近心跳=2026-12-28 06:55:13 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:13.874] [发布] id=24 状态=已发布
+[14:55:13.877] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=32 timestamp=1798440913 payload={"uptime_s":60}
+[14:55:13.877] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=32 最近消息=2026-12-28 06:55:13 UTC 最近心跳=2026-12-28 06:55:13 UTC 原因=heartbeat
+[14:55:13.877] [发布] id=25 状态=已发布
+[14:55:14.385] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=33 timestamp=1798440914 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:14.387] [数据库] 遥测已写入 SQLite：id=71 device=PLANT_SIM_IRR_001 source=simulation seq=33 timestamp=1798440914
+[14:55:14.390] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=33 最近消息=2026-12-28 06:55:14 UTC 最近心跳=2026-12-28 06:55:13 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:14.390] [发布] id=26 状态=已发布
+[14:55:14.393] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=34 timestamp=1798440914 payload={"uptime_s":60}
+[14:55:14.393] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=34 最近消息=2026-12-28 06:55:14 UTC 最近心跳=2026-12-28 06:55:14 UTC 原因=heartbeat
+[14:55:14.394] [发布] id=27 状态=已发布
+[14:55:14.902] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=35 timestamp=1798440914 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:14.903] [数据库] 遥测已写入 SQLite：id=72 device=PLANT_SIM_IRR_001 source=simulation seq=35 timestamp=1798440914
+[14:55:14.904] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=35 最近消息=2026-12-28 06:55:14 UTC 最近心跳=2026-12-28 06:55:14 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:14.905] [发布] id=28 状态=已发布
+[14:55:14.907] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=36 timestamp=1798440914 payload={"uptime_s":60}
+[14:55:14.908] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=36 最近消息=2026-12-28 06:55:14 UTC 最近心跳=2026-12-28 06:55:14 UTC 原因=heartbeat
+[14:55:14.908] [发布] id=29 状态=已发布
+[14:55:15.422] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=37 timestamp=1798440915 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:15.423] [数据库] 遥测已写入 SQLite：id=73 device=PLANT_SIM_IRR_001 source=simulation seq=37 timestamp=1798440915
+[14:55:15.424] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=37 最近消息=2026-12-28 06:55:15 UTC 最近心跳=2026-12-28 06:55:14 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:15.424] [发布] id=30 状态=已发布
+[14:55:15.425] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=38 timestamp=1798440915 payload={"uptime_s":60}
+[14:55:15.425] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=38 最近消息=2026-12-28 06:55:15 UTC 最近心跳=2026-12-28 06:55:15 UTC 原因=heartbeat
+[14:55:15.425] [发布] id=31 状态=已发布
+[14:55:15.922] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=39 timestamp=1798440915 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:15.923] [数据库] 遥测已写入 SQLite：id=74 device=PLANT_SIM_IRR_001 source=simulation seq=39 timestamp=1798440915
+[14:55:15.926] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=39 最近消息=2026-12-28 06:55:15 UTC 最近心跳=2026-12-28 06:55:15 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:15.926] [发布] id=32 状态=已发布
+[14:55:15.929] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=40 timestamp=1798440915 payload={"uptime_s":60}
+[14:55:15.929] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=40 最近消息=2026-12-28 06:55:15 UTC 最近心跳=2026-12-28 06:55:15 UTC 原因=heartbeat
+[14:55:15.930] [发布] id=33 状态=已发布
+[14:55:16.423] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=41 timestamp=1798440916 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:16.423] [数据库] 遥测已写入 SQLite：id=75 device=PLANT_SIM_IRR_001 source=simulation seq=41 timestamp=1798440916
+[14:55:16.424] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=41 最近消息=2026-12-28 06:55:16 UTC 最近心跳=2026-12-28 06:55:15 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:16.425] [发布] id=34 状态=已发布
+[14:55:16.426] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=42 timestamp=1798440916 payload={"uptime_s":60}
+[14:55:16.426] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=42 最近消息=2026-12-28 06:55:16 UTC 最近心跳=2026-12-28 06:55:16 UTC 原因=heartbeat
+[14:55:16.426] [发布] id=35 状态=已发布
+[14:55:16.924] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=43 timestamp=1798440916 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:16.925] [数据库] 遥测已写入 SQLite：id=76 device=PLANT_SIM_IRR_001 source=simulation seq=43 timestamp=1798440916
+[14:55:16.926] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=43 最近消息=2026-12-28 06:55:16 UTC 最近心跳=2026-12-28 06:55:16 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:16.926] [发布] id=36 状态=已发布
+[14:55:16.928] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=44 timestamp=1798440916 payload={"uptime_s":60}
+[14:55:16.928] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=44 最近消息=2026-12-28 06:55:16 UTC 最近心跳=2026-12-28 06:55:16 UTC 原因=heartbeat
+[14:55:16.929] [发布] id=37 状态=已发布
+[14:55:17.441] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=45 timestamp=1798440917 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:17.442] [数据库] 遥测已写入 SQLite：id=77 device=PLANT_SIM_IRR_001 source=simulation seq=45 timestamp=1798440917
+[14:55:17.443] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=45 最近消息=2026-12-28 06:55:17 UTC 最近心跳=2026-12-28 06:55:16 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:17.443] [发布] id=38 状态=已发布
+[14:55:17.445] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=46 timestamp=1798440917 payload={"uptime_s":60}
+[14:55:17.445] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=46 最近消息=2026-12-28 06:55:17 UTC 最近心跳=2026-12-28 06:55:17 UTC 原因=heartbeat
+[14:55:17.445] [发布] id=39 状态=已发布
+[14:55:17.958] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=47 timestamp=1798440917 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:17.959] [数据库] 遥测已写入 SQLite：id=78 device=PLANT_SIM_IRR_001 source=simulation seq=47 timestamp=1798440917
+[14:55:17.961] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=47 最近消息=2026-12-28 06:55:17 UTC 最近心跳=2026-12-28 06:55:17 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:17.961] [发布] id=40 状态=已发布
+[14:55:17.962] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=48 timestamp=1798440917 payload={"uptime_s":60}
+[14:55:17.962] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=48 最近消息=2026-12-28 06:55:17 UTC 最近心跳=2026-12-28 06:55:17 UTC 原因=heartbeat
+[14:55:17.963] [发布] id=41 状态=已发布
+[14:55:18.462] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=49 timestamp=1798440918 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:18.463] [数据库] 遥测已写入 SQLite：id=79 device=PLANT_SIM_IRR_001 source=simulation seq=49 timestamp=1798440918
+[14:55:18.464] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=49 最近消息=2026-12-28 06:55:18 UTC 最近心跳=2026-12-28 06:55:17 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:18.464] [发布] id=42 状态=已发布
+[14:55:18.465] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=50 timestamp=1798440918 payload={"uptime_s":60}
+[14:55:18.466] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=50 最近消息=2026-12-28 06:55:18 UTC 最近心跳=2026-12-28 06:55:18 UTC 原因=heartbeat
+[14:55:18.466] [发布] id=43 状态=已发布
+[14:55:18.962] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=51 timestamp=1798440918 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:18.963] [数据库] 遥测已写入 SQLite：id=80 device=PLANT_SIM_IRR_001 source=simulation seq=51 timestamp=1798440918
+[14:55:18.965] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=51 最近消息=2026-12-28 06:55:18 UTC 最近心跳=2026-12-28 06:55:18 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:18.965] [发布] id=44 状态=已发布
+[14:55:18.967] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=52 timestamp=1798440918 payload={"uptime_s":60}
+[14:55:18.967] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=52 最近消息=2026-12-28 06:55:18 UTC 最近心跳=2026-12-28 06:55:18 UTC 原因=heartbeat
+[14:55:18.967] [发布] id=45 状态=已发布
+[14:55:19.477] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=53 timestamp=1798440919 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:19.478] [数据库] 遥测已写入 SQLite：id=81 device=PLANT_SIM_IRR_001 source=simulation seq=53 timestamp=1798440919
+[14:55:19.479] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=53 最近消息=2026-12-28 06:55:19 UTC 最近心跳=2026-12-28 06:55:18 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:19.479] [发布] id=46 状态=已发布
+[14:55:19.482] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=54 timestamp=1798440919 payload={"uptime_s":60}
+[14:55:19.482] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=54 最近消息=2026-12-28 06:55:19 UTC 最近心跳=2026-12-28 06:55:19 UTC 原因=heartbeat
+[14:55:19.482] [发布] id=47 状态=已发布
+[14:55:19.976] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=55 timestamp=1798440919 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:19.979] [数据库] 遥测已写入 SQLite：id=82 device=PLANT_SIM_IRR_001 source=simulation seq=55 timestamp=1798440919
+[14:55:19.980] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=55 最近消息=2026-12-28 06:55:19 UTC 最近心跳=2026-12-28 06:55:19 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:19.981] [发布] id=48 状态=已发布
+[14:55:19.984] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=56 timestamp=1798440919 payload={"uptime_s":60}
+[14:55:19.984] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=56 最近消息=2026-12-28 06:55:19 UTC 最近心跳=2026-12-28 06:55:19 UTC 原因=heartbeat
+[14:55:19.984] [发布] id=49 状态=已发布
+[14:55:20.479] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=57 timestamp=1798440920 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:20.480] [数据库] 遥测已写入 SQLite：id=83 device=PLANT_SIM_IRR_001 source=simulation seq=57 timestamp=1798440920
+[14:55:20.481] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=57 最近消息=2026-12-28 06:55:20 UTC 最近心跳=2026-12-28 06:55:19 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:20.481] [发布] id=50 状态=已发布
+[14:55:20.483] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=58 timestamp=1798440920 payload={"uptime_s":60}
+[14:55:20.483] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=58 最近消息=2026-12-28 06:55:20 UTC 最近心跳=2026-12-28 06:55:20 UTC 原因=heartbeat
+[14:55:20.484] [发布] id=51 状态=已发布
+[14:55:20.999] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=59 timestamp=1798440920 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:21.000] [数据库] 遥测已写入 SQLite：id=84 device=PLANT_SIM_IRR_001 source=simulation seq=59 timestamp=1798440920
+[14:55:21.001] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=59 最近消息=2026-12-28 06:55:20 UTC 最近心跳=2026-12-28 06:55:20 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:21.002] [发布] id=52 状态=已发布
+[14:55:21.003] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=60 timestamp=1798440920 payload={"uptime_s":60}
+[14:55:21.004] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=60 最近消息=2026-12-28 06:55:20 UTC 最近心跳=2026-12-28 06:55:20 UTC 原因=heartbeat
+[14:55:21.004] [发布] id=53 状态=已发布
+[14:55:21.487] [接收] telemetry device=PLANT_SIM_IRR_001 source=simulation seq=61 timestamp=1798440921 payload={"air_humidity":60,"light":500,"soil_moisture":20,"temperature":25}
+[14:55:21.488] [数据库] 遥测已写入 SQLite：id=85 device=PLANT_SIM_IRR_001 source=simulation seq=61 timestamp=1798440921
+[14:55:21.490] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=61 最近消息=2026-12-28 06:55:21 UTC 最近心跳=2026-12-28 06:55:20 UTC 原因=telemetry 传感器[温度=25.0 ℃ 空气湿度=60.0 %RH 光照=500 lx 土壤湿度=20.0 %]
+[14:55:21.491] [发布] id=54 状态=已发布
+[14:55:21.493] [接收] heartbeat device=PLANT_SIM_IRR_001 source=simulation seq=62 timestamp=1798440921 payload={"uptime_s":60}
+[14:55:21.493] [设备] PLANT_SIM_IRR_001 来源=simulation 状态=在线 序号=62 最近消息=2026-12-28 06:55:21 UTC 最近心跳=2026-12-28 06:55:21 UTC 原因=heartbeat
+[14:55:21.494] [发布] id=55 状态=已发布

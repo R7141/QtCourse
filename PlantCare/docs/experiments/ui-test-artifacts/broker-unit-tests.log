@@ -1,0 +1,58 @@
+1798427520: Info: running mosquitto as user: mosquitto.
+1798427520: mosquitto version 2.1.4 starting
+1798427520: Config loaded from /mosquitto/config/mosquitto.conf.
+1798427520: Bridge support available.
+1798427520: Persistence support available.
+1798427520: TLS support available.
+1798427520: TLS-PSK support available.
+1798427520: Websockets support available.
+1798427520: Opening ipv4 listen socket on port 1883.
+1798427520: mosquitto version 2.1.4 running
+1798427520: New connection from 172.17.0.1:57636 on port 1883.
+1798427520: Client 172.17.0.1 [172.17.0.1:57636] disconnected: connection closed by client.
+1798427520: New connection from 172.17.0.1:57638 on port 1883.
+1798427520: New client connected from 172.17.0.1:57638 as plantcare-unit-client-25324 (p4, c1, k30).
+1798427520: No will message specified.
+1798427520: Sending CONNACK to plantcare-unit-client-25324 (0, 0)
+1798427520: Received SUBSCRIBE from plantcare-unit-client-25324
+1798427520: 	plantcare/v1/device/+/ack (QoS 1)
+1798427520: plantcare-unit-client-25324 1 plantcare/v1/device/+/ack
+1798427520: Sending SUBACK to plantcare-unit-client-25324
+1798427520: Received SUBSCRIBE from plantcare-unit-client-25324
+1798427520: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798427520: plantcare-unit-client-25324 1 plantcare/v1/device/+/heartbeat
+1798427520: Sending SUBACK to plantcare-unit-client-25324
+1798427520: Received SUBSCRIBE from plantcare-unit-client-25324
+1798427520: 	plantcare/v1/device/+/status (QoS 1)
+1798427520: plantcare-unit-client-25324 1 plantcare/v1/device/+/status
+1798427520: Sending SUBACK to plantcare-unit-client-25324
+1798427520: Received SUBSCRIBE from plantcare-unit-client-25324
+1798427520: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798427520: plantcare-unit-client-25324 1 plantcare/v1/device/+/telemetry
+1798427520: Sending SUBACK to plantcare-unit-client-25324
+1798427520: Received SUBSCRIBE from plantcare-unit-client-25324
+1798427520: 	plantcare/v1/system/alarm (QoS 1)
+1798427520: plantcare-unit-client-25324 1 plantcare/v1/system/alarm
+1798427520: Sending SUBACK to plantcare-unit-client-25324
+1798427520: Received PUBLISH from plantcare-unit-client-25324 (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (167 bytes))
+1798427520: Sending PUBLISH to plantcare-unit-client-25324 (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (167 bytes))
+1798427520: Sending PUBACK to plantcare-unit-client-25324 (m7, rc0)
+1798427520: Received PUBACK from plantcare-unit-client-25324 (Mid: 1, RC:0)
+1798427520: Received PUBLISH from plantcare-unit-client-25324 (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (9 bytes))
+1798427520: Sending PUBLISH to plantcare-unit-client-25324 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (9 bytes))
+1798427520: Sending PUBACK to plantcare-unit-client-25324 (m8, rc0)
+1798427520: Received PUBACK from plantcare-unit-client-25324 (Mid: 2, RC:0)
+1798427520: Received PUBLISH from plantcare-unit-client-25324 (d0, q1, r0, m9, 'plantcare/v1/device/OTHER_DEV_002/telemetry', ... (186 bytes))
+1798427520: Sending PUBLISH to plantcare-unit-client-25324 (d0, q1, r0, m3, 'plantcare/v1/device/OTHER_DEV_002/telemetry', ... (186 bytes))
+1798427520: Sending PUBACK to plantcare-unit-client-25324 (m9, rc0)
+1798427520: Received PUBACK from plantcare-unit-client-25324 (Mid: 3, RC:0)
+1798427520: Received PUBLISH from plantcare-unit-client-25324 (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (171 bytes))
+1798427520: Sending PUBLISH to plantcare-unit-client-25324 (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (171 bytes))
+1798427520: Sending PUBACK to plantcare-unit-client-25324 (m10, rc0)
+1798427520: Received PUBACK from plantcare-unit-client-25324 (Mid: 4, RC:0)
+1798427520: Received UNSUBSCRIBE from plantcare-unit-client-25324
+1798427520: 	plantcare/v1/device/+/ack
+1798427520: plantcare-unit-client-25324 plantcare/v1/device/+/ack
+1798427520: Sending UNSUBACK to plantcare-unit-client-25324
+1798427520: Received DISCONNECT from plantcare-unit-client-25324
+1798427520: Client plantcare-unit-client-25324 [172.17.0.1:57638] disconnected.

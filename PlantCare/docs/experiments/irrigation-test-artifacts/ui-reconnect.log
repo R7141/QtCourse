@@ -1,0 +1,30 @@
+[14:54:33.512] [数据库] 数据库已就绪：C:\Users\郭\AppData\Local\Temp\plantcare-sqlite-integration-0ufw4f32\plantcare-integration.db（schema v2，SQLite WAL）
+[14:54:33.516] [数据库] 已加载植物档案 0 份
+[14:54:33.517] [数据库] 已从本地数据库加载已保存的养护阈值
+[14:54:33.519] [数据库] 已加载灌溉记录 0 条
+[14:54:33.520] [数据库] 已加载遥测历史总计 2 条（表格按筛选分页显示，趋势最多 200 点）
+[14:54:33.521] [系统] PlantCare 桌面端已启动，MQTT 基础模块就绪（Qt 5.15.2）
+[14:54:33.602] [操作] 请求连接 Broker 127.0.0.1:18883（Client ID=plantcare-p1-ui-reconnect）
+[14:54:33.602] [状态] 连接中 — 正在连接 127.0.0.1:18883 ...
+[14:54:33.724] [状态] 已连接 — 已连接 · 127.0.0.1:18883
+[14:54:33.726] [订阅] 成功 filter=plantcare/v1/device/+/ack grantedQos=1
+[14:54:33.766] [订阅] 成功 filter=plantcare/v1/device/+/heartbeat grantedQos=1
+[14:54:33.767] [订阅] 成功 filter=plantcare/v1/device/+/status grantedQos=1
+[14:54:33.767] [订阅] 成功 filter=plantcare/v1/device/+/telemetry grantedQos=1
+[14:54:33.767] [订阅] 成功 filter=plantcare/v1/system/alarm grantedQos=1
+[14:54:33.943] [接收] heartbeat device=PLANT_RECONNECT_001 source=simulation seq=1 timestamp=1798300000 payload={"uptime_s":5}
+[14:54:33.944] [设备] PLANT_RECONNECT_001 来源=simulation 状态=在线 序号=1 最近消息=2026-12-26 15:46:40 UTC 最近心跳=2026-12-26 15:46:40 UTC 原因=heartbeat
+[14:54:33.944] [发布] id=1 状态=已发布
+[14:54:34.177] [状态] 连接异常，等待重连 — 连接已断开；1000 ms 后重连
+[14:54:34.177] [错误] MQTT 错误: 传输层错误（Broker 不可达或连接中断）
+[14:54:35.172] [状态] 连接中 — 正在重新连接 127.0.0.1:18883（第 1 次）
+[14:54:35.689] [状态] 已连接 — 重新连接成功 · 127.0.0.1:18883
+[14:54:35.692] [订阅] 成功 filter=plantcare/v1/device/+/ack grantedQos=1
+[14:54:35.735] [订阅] 成功 filter=plantcare/v1/device/+/heartbeat grantedQos=1
+[14:54:35.736] [订阅] 成功 filter=plantcare/v1/device/+/status grantedQos=1
+[14:54:35.736] [订阅] 成功 filter=plantcare/v1/device/+/telemetry grantedQos=1
+[14:54:35.736] [订阅] 成功 filter=plantcare/v1/system/alarm grantedQos=1
+[14:54:35.782] [接收] telemetry device=PLANT_AFTER_RECONNECT_001 source=simulation seq=1 timestamp=1798300100 payload={"air_humidity":58,"light":420,"soil_moisture":30,"temperature":26.1}
+[14:54:35.785] [数据库] 遥测已写入 SQLite：id=3 device=PLANT_AFTER_RECONNECT_001 source=simulation seq=1 timestamp=1798300100
+[14:54:35.785] [设备] PLANT_AFTER_RECONNECT_001 来源=simulation 状态=未知 序号=1 最近消息=2026-12-26 15:48:20 UTC 最近心跳=— 原因=telemetry 传感器[温度=26.1 ℃ 空气湿度=58.0 %RH 光照=420 lx 土壤湿度=30.0 %]
+[14:54:35.786] [发布] id=1 状态=已发布

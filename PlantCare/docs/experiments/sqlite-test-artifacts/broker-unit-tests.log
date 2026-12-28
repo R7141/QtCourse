@@ -1,0 +1,13 @@
+1798429693: Info: running mosquitto as user: mosquitto.
+1798429693: mosquitto version 2.1.4 starting
+1798429693: Config loaded from /mosquitto/config/mosquitto.conf.
+1798429693: Bridge support available.
+1798429693: Persistence support available.
+1798429693: TLS support available.
+1798429693: TLS-PSK support available.
+1798429693: Websockets support available.
+1798429693: Opening ipv4 listen socket on port 1883.
+1798429693: mosquitto version 2.1.4 running
+1798429695: New connection from 172.17.0.1:40036 on port 1883.
+1798429695: New client connected from 172.17.0.1:40036 as plantcare-unit-client-15900 (p4, c1, k30).
+1798429695: Client plantcare-unit-client-15900 [172.17.0.1:40036] disconnected.
