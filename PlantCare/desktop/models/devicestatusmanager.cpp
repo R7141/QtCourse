@@ -86,6 +86,8 @@ bool DeviceStatusManager::applyMessage(const MqttMessage &message, qint64 receiv
         state.hasSoilMoisture = message.payload.contains(QStringLiteral("soil_moisture"));
         state.soilMoisture = state.hasSoilMoisture
             ? message.payload.value(QStringLiteral("soil_moisture")).toDouble() : 0.0;
+        state.lastTelemetryReceivedAt = receivedAt;
+        state.lastSoilMoistureReceivedAt = state.hasSoilMoisture ? receivedAt : 0;
         reason = QStringLiteral("telemetry");
         break;
     case MqttMessageType::Status: {

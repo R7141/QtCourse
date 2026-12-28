@@ -16,8 +16,12 @@ Orchestrates, against an isolated temporary Mosquitto container
              -> broker start -> UI reconnects and re-subscribes -> external
              publisher message is received again.
 
-Evidence is written to docs/experiments/p1r-test-artifacts/ so the original
-P1 evidence in p1-test-artifacts/ is preserved unchanged.
+Evidence is written to docs/experiments/irrigation-test-artifacts/ by default
+so the original P1 (p1-test-artifacts/), P1-R (p1r-test-artifacts/), UI-stage
+(ui-test-artifacts/) and SQLite-stage (sqlite-test-artifacts/) evidence is
+preserved unchanged. Environment variables
+PLANTCARE_INTEGRATION_ART / _SHOT / _CONTAINER / _PORT override the output
+directory, screenshot name and temporary broker settings.
 
 Only resources created by this script are cleaned up (the temporary container
 and its data directory). The existing purrwatch-mosquitto container on port
@@ -28,10 +32,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from pathlib import Path
@@ -46,17 +53,49 @@ ROOT = Path(__file__).resolve().parents[3]
 DESKTOP = ROOT / "desktop"
 APP_EXE = DESKTOP / "build" / "app" / "release" / "PlantCare.exe"
 PUB_EXE = DESKTOP / "tests" / "build" / "test_publisher" / "release" / "plantcare-test-publisher.exe"
-ART = ROOT / "docs" / "experiments" / "p1r-test-artifacts"
+SIM_EXE = (DESKTOP / "tests" / "build" / "irrigation_simulator" / "release"
+           / "plantcare-irrigation-simulator.exe")
+# Defaults write to the current irrigation-control-stage evidence directory and
+# a dedicated temporary container name so preserved historical evidence
+# (p1-test-artifacts/, p1r-test-artifacts/, ui-test-artifacts/,
+# sqlite-test-artifacts/) is never overwritten.
+ART = Path(os.environ.get(
+    "PLANTCARE_INTEGRATION_ART", str(ROOT / "docs" / "experiments" / "irrigation-test-artifacts")))
+SHOT_NAME = os.environ.get("PLANTCARE_INTEGRATION_SHOT", "irrigation-ui-mainwindow.png")
 QT_BIN = Path(r"A:\QT\5.15.2\mingw81_64\bin")
 MINGW_BIN = Path(r"A:\QT\Tools\mingw810_64\bin")
 DOCKER = Path(os.environ.get("DOCKER_EXE", r"C:\Program Files\Docker\Docker\resources\bin\docker.exe"))
 
 HOST = "127.0.0.1"
-BROKER_PORT = 18883
-BROKER_NAME = "plantcare-p1-mosquitto-test"
+BROKER_PORT = int(os.environ.get("PLANTCARE_INTEGRATION_PORT", "18883"))
+BROKER_NAME = os.environ.get("PLANTCARE_INTEGRATION_CONTAINER", "plantcare-irrigation-mosquitto-test")
 BROKER_IMAGE = "eclipse-mosquitto:2"
 
 RESULTS: list[tuple[bool, str, str]] = []
+
+# The desktop app is started with an explicit --database path inside a fresh
+# temporary directory so the formal per-user database is never created or
+# modified by this integration run. Session 1 and Session 2 share the same
+# temporary database to prove real-process restart recovery.
+DB_DIR: Path | None = None
+DB_PATH: Path | None = None
+
+
+def start_app(args: list[str], stdout_path: Path) -> subprocess.Popen:
+    if DB_PATH is None:
+        raise RuntimeError("temporary integration database path was not initialized")
+    args = [*args, "--database", str(DB_PATH)]
+    return _start_app(args, stdout_path)
+
+
+def query_db(sql: str, params: tuple = ()) -> list[tuple]:
+    if DB_PATH is None or not DB_PATH.exists():
+        return []
+    con = sqlite3.connect(str(DB_PATH))
+    try:
+        return con.execute(sql, params).fetchall()
+    finally:
+        con.close()
 
 
 def record(ok: bool, name: str, detail: str = "") -> None:
@@ -189,7 +228,7 @@ def save_broker_log(target: Path) -> None:
         target.write_text(f"failed to read broker logs: {exc}\n", encoding="utf-8")
 
 
-def start_app(args: list[str], stdout_path: Path) -> subprocess.Popen:
+def _start_app(args: list[str], stdout_path: Path) -> subprocess.Popen:
     fh = stdout_path.open("w", encoding="utf-8", errors="replace")
     # Use the default Windows QPA platform: text rendering in screenshots
     # needs the system font database (the offscreen plugin renders no glyphs).
@@ -259,7 +298,7 @@ def session1_messaging() -> None:
     print("\n=== Session 1: messaging, parsing, rejection, UI log & screenshot ===", flush=True)
     ui_log = ART / "ui-messaging.log"
     app_stdout = ART / "ui-messaging.stdout.log"
-    screenshot = ART / "p1-ui-mainwindow.png"
+    screenshot = ART / SHOT_NAME
     transcript = (ART / "publisher-transcript.log").open("w", encoding="utf-8")
     for stale in (ui_log, app_stdout, screenshot):
         if stale.exists():
@@ -283,11 +322,15 @@ def session1_messaging() -> None:
 
         text = wait_log(
             ui_log,
-            lambda t: "[状态] 已连接" in t and t.count("[订阅] 成功") >= 5,
+            lambda t: ("[状态] 已连接" in t and t.count("[订阅] 成功") >= 5
+                       and "数据库已就绪" in t),
             10.0,
-            "UI connected and 5 subscriptions confirmed",
+            "UI connected, 5 subscriptions confirmed, SQLite ready",
         )
         record(True, "app_connects_local_broker", "log: [状态] 已连接 — 已连接 · 127.0.0.1:18883")
+        record("数据库已就绪" in text and "schema v2" in text and "SQLite WAL" in text,
+               "app_sqlite_database_ready_in_ui_log",
+               "startup log replayed database path and init result")
         record(text.count("[订阅] 成功") >= 5, "app_subscribes_5_topics",
                f"subscribed lines={text.count('[订阅] 成功')}")
         for filt in (
@@ -482,6 +525,60 @@ def session1_messaging() -> None:
 
         app_out = read_text(app_stdout)
         record(True, "ui_stdout_captured", f"bytes={len(app_out)}")
+
+        # ---- SQLite persistence checks against the temporary database ----
+        # Only the two valid telemetry messages (hardware seq=101, simulation
+        # seq=102) may be stored; the stale seq=102 replay and every rejected
+        # message must be absent.
+        rows = query_db(
+            "SELECT device_id, source, timestamp, seq, temperature, air_humidity,"
+            " light, soil_moisture, has_temperature, has_air_humidity, has_light,"
+            " has_soil_moisture FROM telemetry_records ORDER BY id")
+        record(len(rows) == 2, "sqlite_persisted_only_valid_telemetry",
+               f"telemetry rows={len(rows)} expected=2")
+        if len(rows) == 2:
+            hw, sim = rows[0], rows[1]
+            record(hw[0] == "PLANT_HW_001" and hw[1] == "hardware"
+                   and hw[2] == 1798272000 and hw[3] == 101
+                   and hw[4] == 26.5 and hw[5] == 65.2 and hw[6] == 720.0
+                   and hw[7] is None and hw[8] == 1 and hw[9] == 1 and hw[10] == 1
+                   and hw[11] == 0,
+                   "sqlite_hardware_telemetry_soil_is_null",
+                   "PLANT_HW_001 seq=101 stored, soil_moisture NULL / has_soil_moisture=0")
+            record(sim[0] == "PLANT_SIM_001" and sim[1] == "simulation"
+                   and sim[2] == 1798272000 and sim[3] == 102
+                   and sim[4] == 25.0 and sim[5] == 60.0 and sim[6] == 500.0
+                   and sim[7] == 32.5 and sim[8] == 1 and sim[9] == 1 and sim[10] == 1
+                   and sim[11] == 1,
+                   "sqlite_simulation_telemetry_persisted_with_source",
+                   "PLANT_SIM_001 seq=102 stored with source=simulation and 4 fields")
+        record(query_db("SELECT COUNT(*) FROM telemetry_records WHERE seq = 102 AND device_id = 'PLANT_SIM_001'")[0][0] == 1,
+               "sqlite_stale_seq_not_duplicated",
+               "stale PLANT_SIM_001 seq=102 replay did not add a row")
+        record(query_db("SELECT COUNT(*) FROM telemetry_records WHERE device_id = 'PLANT_HW_001' AND soil_moisture IS NULL")[0][0] == 1,
+               "sqlite_null_soil_checked_in_sql", "hardware soil_moisture IS NULL")
+        schema_version = query_db("PRAGMA user_version")[0][0]
+        record(schema_version == 2, "sqlite_schema_version_2", f"user_version={schema_version}")
+        tables = [r[0] for r in query_db(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        record(tables == ["irrigation_records", "plants", "telemetry_records", "threshold_config"],
+               "sqlite_required_tables_present", f"tables={tables}")
+        indexes = [r[0] for r in query_db(
+            "SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%' ORDER BY name")]
+        record(indexes == ["idx_irrigation_command_id", "idx_irrigation_device_timestamp",
+                           "idx_irrigation_timestamp", "idx_plants_name",
+                           "idx_telemetry_device_timestamp", "idx_telemetry_source_timestamp",
+                           "idx_telemetry_timestamp"],
+               "sqlite_indexes_present", f"indexes={len(indexes)}")
+        irrigation_columns = [r[0] for r in query_db(
+            "SELECT name FROM pragma_table_info('irrigation_records')")]
+        record(all(col in irrigation_columns for col in (
+                   "device_id", "command_id", "mode", "ack_result", "failure_reason")),
+               "sqlite_irrigation_v2_columns_present",
+               "device_id/command_id/mode/ack_result/failure_reason exist in irrigation_records")
+        record(query_db("SELECT COUNT(*) FROM threshold_config WHERE id = 1")[0][0] == 1,
+               "sqlite_default_thresholds_written_on_first_run",
+               "threshold_config row id=1 exists after first app launch")
     finally:
         stop_app(proc)
         transcript.close()
@@ -511,11 +608,21 @@ def session2_reconnect() -> None:
         )
         text = wait_log(
             ui_log,
-            lambda t: "[状态] 已连接" in t and t.count("[订阅] 成功") >= 5,
+            lambda t: ("[状态] 已连接" in t and t.count("[订阅] 成功") >= 5
+                       and "已加载遥测历史总计 2 条" in t),
             10.0,
-            "UI connected before outage",
+            "UI connected before outage and restored 2 telemetry rows from SQLite",
         )
         record(True, "reconnect_initial_connect", "connected + 5 subscriptions")
+        record("已从本地数据库加载已保存的养护阈值" in text,
+               "restart_session_loaded_persisted_thresholds",
+               "fresh process loaded threshold_config written by session 1")
+        record("已加载遥测历史总计 2 条" in text,
+               "restart_session_loaded_persisted_telemetry",
+               "fresh process restored both telemetry rows from SQLite")
+        record("已加载灌溉记录 0 条" in text and "已加载植物档案 0 份" in text,
+               "restart_session_loaded_irrigation_and_plants",
+               "startup load logs present for irrigation and plants")
 
         publish(transcript, "plantcare/v1/device/PLANT_RECONNECT_001/heartbeat",
                 envelope("PLANT_RECONNECT_001", "heartbeat", 1798300000, 1, "simulation",
@@ -570,17 +677,364 @@ def session2_reconnect() -> None:
         )
         record(True, "post_reconnect_telemetry_received",
                "PLANT_AFTER_RECONNECT_001 telemetry received after reconnect")
+        rows = query_db(
+            "SELECT device_id, source, seq, soil_moisture, has_soil_moisture"
+            " FROM telemetry_records ORDER BY id")
+        record(len(rows) == 3 and rows[2][0] == "PLANT_AFTER_RECONNECT_001"
+               and rows[2][1] == "simulation" and rows[2][2] == 1
+               and rows[2][3] == 30.0 and rows[2][4] == 1,
+               "sqlite_history_appended_across_restart",
+               f"telemetry rows after session 2={len(rows)}; newest device={rows[-1][0] if rows else 'n/a'}")
+        heartbeat_rows = query_db(
+            "SELECT COUNT(*) FROM telemetry_records WHERE device_id = 'PLANT_RECONNECT_001'")[0][0]
+        record(heartbeat_rows == 0, "sqlite_heartbeat_not_saved_as_telemetry",
+               "heartbeat-only device has no telemetry_records row")
     finally:
         stop_app(proc)
         transcript.close()
 
 
+
+def start_sim(args: list[str], stdout_path: Path) -> subprocess.Popen:
+    fh = stdout_path.open("w", encoding="utf-8", errors="replace")
+    proc = subprocess.Popen(
+        [str(SIM_EXE), *args],
+        env=child_env(None),
+        stdout=fh,
+        stderr=subprocess.STDOUT,
+    )
+    proc._stdout_file = fh  # type: ignore[attr-defined]
+    return proc
+
+
+def sim_args(device: str, sim_log: Path, soil: float, quit_ms: int) -> list[str]:
+    return [
+        "--host", HOST,
+        "--port", str(BROKER_PORT),
+        "--device-id", device,
+        "--soil-moisture", str(soil),
+        "--heartbeat-interval-ms", "500",
+        "--telemetry-interval-ms", "500",
+        "--log-file", str(sim_log),
+        "--quit-after-ms", str(quit_ms),
+    ]
+
+
+def wait_sim_ready(sim_log: Path) -> str:
+    return wait_log(
+        sim_log,
+        lambda t: ("已连接 Broker" in t and "已订阅 command Topic" in t
+                   and "发布模拟遥测" in t),
+        10.0,
+        "simulator connected, subscribed command topic and publishing telemetry",
+    )
+
+
+def latest_irrigation_row(device: str) -> tuple | None:
+    rows = query_db(
+        "SELECT id, device_id, command_id, timestamp, trigger_type, duration, result,"
+        " source, mode, ack_result, failure_reason FROM irrigation_records"
+        " WHERE device_id = ? ORDER BY id DESC LIMIT 1", (device,))
+    return rows[0] if rows else None
+
+
+def irrigation_control_sessions() -> None:
+    print("\n=== Session 3: MQTT irrigation control closed loop (manual/auto/restart) ===",
+          flush=True)
+    device = "PLANT_SIM_IRR_001"
+
+    # ---- 3a: manual start -> ACK -> simulated duration completes -> SQLite ----
+    ui_log = ART / "ui-irrigation-manual.log"
+    app_stdout = ART / "ui-irrigation-manual.stdout.log"
+    sim_log = ART / "sim-irrigation-manual.log"
+    sim_stdout = ART / "sim-irrigation-manual.stdout.log"
+    screenshot = ART / "sqlite-irrigation-manual.png"
+    for stale in (ui_log, app_stdout, sim_log, sim_stdout, screenshot):
+        if stale.exists():
+            stale.unlink()
+    sim_proc = None
+    app_proc = None
+    try:
+        sim_proc = start_sim(sim_args(device, sim_log, 35.0, 45000), sim_stdout)
+        sim_text = wait_sim_ready(sim_log)
+        record(True, "simulator_independent_process_ready",
+               "standalone console process connected, subscribed command topic, published telemetry")
+        record("source=simulation" in sim_text and "不代表真实硬件" in sim_text,
+               "simulator_marked_as_simulation",
+               "simulator log marks source=simulation and not real hardware")
+
+        app_proc = start_app([
+            "--host", HOST,
+            "--port", str(BROKER_PORT),
+            "--client-id", "plantcare-irrigation-manual",
+            "--autoconnect",
+            "--database", str(DB_PATH),
+            "--log-file", str(ui_log),
+            "--page", "irrigation",
+            "--screenshot", str(screenshot),
+            "--screenshot-delay-ms", "12000",
+            "--quit-after-ms", "14500",
+            "--irrigation-device", device,
+            "--irrigation-duration", "2",
+            "--irrigation-start-after-ms", "6000",
+        ], app_stdout)
+        ui_text = wait_log(
+            ui_log,
+            lambda t: ("[状态] 已连接" in t and "数据库已就绪" in t
+                       and "已发布启动命令" in t and "收到匹配 ACK" in t
+                       and "模拟灌溉时长完成" in t and "灌溉记录已写入 SQLite" in t),
+            20.0,
+            "manual irrigation command -> ACK -> duration complete -> SQLite",
+        )
+        sim_text = wait_log(
+            sim_log,
+            lambda t: ("收到合法命令" in t and "action=start" in t and "mode=manual" in t
+                       and "duration=2s" in t and "已发布 ACK" in t and "result=success" in t),
+            10.0,
+            "simulator received manual start command and published success ACK",
+        )
+        command_match = re.search(
+            r"已发布启动命令.*?command_id=(irr-[0-9A-Za-z-]+)", ui_text)
+        command_id = command_match.group(1) if command_match else ""
+        record(bool(command_id), "app_published_command_with_unique_command_id",
+               f"command_id={command_id or 'missing'}")
+        record(f"command_id={command_id}" in sim_text,
+               "simulator_received_matching_command_id",
+               "simulator log contains the same command_id published by the app")
+        record("收到匹配 ACK" in ui_text and "result=success" in ui_text,
+               "app_correlated_matching_ack_success",
+               "app matched ACK by command_id/device and recorded result=success")
+        record("模拟灌溉执行中" in ui_text and "模拟灌溉时长完成" in ui_text,
+               "app_state_transitions_waiting_executing_succeeded",
+               "log shows waiting ACK -> executing -> simulated duration complete")
+        record("已发布 ACK" in sim_text and "topic=plantcare/v1/device/"
+               f"{device}/ack" in sim_text,
+               "simulator_published_ack_on_ack_topic",
+               "simulator ACK published on plantcare/v1/device/{device_id}/ack")
+        row = latest_irrigation_row(device)
+        record(row is not None, "sqlite_manual_irrigation_record_written",
+               "irrigation_records row persisted for simulated device")
+        if row is not None:
+            (_id, dev, cmd, ts, trigger, duration, result, source,
+             mode, ack_result, failure_reason) = row
+            record(dev == device and cmd == command_id and mode == "manual"
+                   and duration == 2 and ack_result == "success"
+                   and source == "simulation" and failure_reason == ""
+                   and "模拟" in trigger and "执行成功" in result and "模拟" in result,
+                   "sqlite_manual_irrigation_record_fields",
+                   f"device={dev} command_id={cmd} mode={mode} duration={duration} "
+                   f"ack={ack_result} source={source}")
+        rc = app_proc.wait(timeout=25)
+        record(rc == 0, "manual_irrigation_app_exited_normally", f"exit_code={rc}")
+        record(screenshot.exists() and screenshot.stat().st_size > 15000,
+               "manual_irrigation_ui_screenshot_saved",
+               f"path={screenshot.name} size={screenshot.stat().st_size if screenshot.exists() else 0}")
+    finally:
+        stop_app(app_proc)
+        stop_app(sim_proc)
+
+    # ---- 3b: manual start + manual stop through MQTT command + ACK ----
+    ui_log = ART / "ui-irrigation-stop.log"
+    app_stdout = ART / "ui-irrigation-stop.stdout.log"
+    sim_log = ART / "sim-irrigation-stop.log"
+    sim_stdout = ART / "sim-irrigation-stop.stdout.log"
+    screenshot = ART / "sqlite-irrigation-stop.png"
+    for stale in (ui_log, app_stdout, sim_log, sim_stdout, screenshot):
+        if stale.exists():
+            stale.unlink()
+    sim_proc = None
+    app_proc = None
+    try:
+        sim_proc = start_sim(sim_args(device, sim_log, 35.0, 45000), sim_stdout)
+        wait_sim_ready(sim_log)
+        app_proc = start_app([
+            "--host", HOST,
+            "--port", str(BROKER_PORT),
+            "--client-id", "plantcare-irrigation-stop",
+            "--autoconnect",
+            "--database", str(DB_PATH),
+            "--log-file", str(ui_log),
+            "--page", "irrigation",
+            "--screenshot", str(screenshot),
+            "--screenshot-delay-ms", "11500",
+            "--quit-after-ms", "14000",
+            "--irrigation-device", device,
+            "--irrigation-duration", "8",
+            "--irrigation-start-after-ms", "6000",
+            "--irrigation-stop-after-ms", "8000",
+        ], app_stdout)
+        ui_text = wait_log(
+            ui_log,
+            lambda t: ("已发布启动命令" in t and "收到匹配 ACK" in t
+                       and "模拟灌溉执行中" in t and "已发布停止命令" in t
+                       and "action=stop result=success" in t
+                       and "灌溉记录已写入 SQLite" in t),
+            20.0,
+            "manual start -> executing -> stop command -> stop ACK -> record",
+        )
+        sim_text = wait_log(
+            sim_log,
+            lambda t: ("收到有效 stop 命令" in t and "模拟水泵已停止" in t
+                       and "已发布 ACK" in t and "action=stop" in t
+                       and "result=success" in t),
+            10.0,
+            "simulator received stop command and ACKed success",
+        )
+        stop_match = re.search(
+            r"已发布停止命令.*?command_id=(irr-[0-9A-Za-z-]+)", ui_text)
+        stop_id = stop_match.group(1) if stop_match else ""
+        record(bool(stop_id), "app_published_stop_command_via_mqtt",
+               f"stop command_id={stop_id or 'missing'}")
+        record(bool(stop_id) and f"command_id={stop_id}" in sim_text,
+               "simulator_stopped_simulated_pump_and_acked",
+               "simulator received the stop command, stopped the simulated pump and ACKed success")
+        record("已停止（停止命令 ACK 成功，仅模拟）" in ui_text,
+               "app_recorded_stop_success_after_ack",
+               "app only recorded stop success after matching stop ACK")
+        row = latest_irrigation_row(device)
+        record(row is not None and row[2] == stop_id and row[8] == "manual"
+               and row[9] == "success" and "已停止" in row[6] and "模拟" in row[6]
+               and row[7] == "simulation" and row[5] == 8,
+               "sqlite_manual_stop_record_persisted",
+               f"latest row command_id={row[2] if row else 'none'} "
+               f"ack={row[9] if row else 'none'} result={row[6] if row else 'none'}")
+        rc = app_proc.wait(timeout=25)
+        record(rc == 0, "manual_stop_app_exited_normally", f"exit_code={rc}")
+        record(screenshot.exists() and screenshot.stat().st_size > 15000,
+               "manual_stop_ui_screenshot_saved",
+               f"path={screenshot.name} size={screenshot.stat().st_size if screenshot.exists() else 0}")
+    finally:
+        stop_app(app_proc)
+        stop_app(sim_proc)
+
+    # ---- 3c: automatic irrigation triggered by low simulated soil_moisture ----
+    ui_log = ART / "ui-irrigation-auto.log"
+    app_stdout = ART / "ui-irrigation-auto.stdout.log"
+    sim_log = ART / "sim-irrigation-auto.log"
+    sim_stdout = ART / "sim-irrigation-auto.stdout.log"
+    screenshot = ART / "sqlite-irrigation-auto.png"
+    for stale in (ui_log, app_stdout, sim_log, sim_stdout, screenshot):
+        if stale.exists():
+            stale.unlink()
+    sim_proc = None
+    app_proc = None
+    try:
+        sim_proc = start_sim(sim_args(device, sim_log, 20.0, 45000), sim_stdout)
+        wait_sim_ready(sim_log)
+        app_proc = start_app([
+            "--host", HOST,
+            "--port", str(BROKER_PORT),
+            "--client-id", "plantcare-irrigation-auto",
+            "--autoconnect",
+            "--database", str(DB_PATH),
+            "--log-file", str(ui_log),
+            "--page", "irrigation",
+            "--screenshot", str(screenshot),
+            "--screenshot-delay-ms", "11000",
+            "--quit-after-ms", "13500",
+            "--auto-irrigation", "on",
+            "--auto-duration", "2",
+            "--auto-cooldown", "30",
+            "--auto-max-duration", "30",
+            "--auto-soil-max-age", "15",
+        ], app_stdout)
+        ui_text = wait_log(
+            ui_log,
+            lambda t: ("触发自动灌溉" in t and "soil_moisture=20.0%" in t
+                       and "mode=automatic" in t and "已发布启动命令" in t
+                       and "收到匹配 ACK" in t and "模拟灌溉时长完成" in t
+                       and "灌溉记录已写入 SQLite" in t),
+            20.0,
+            "automatic irrigation triggered by soil_moisture below lower threshold",
+        )
+        sim_text = wait_log(
+            sim_log,
+            lambda t: ("收到合法命令" in t and "action=start" in t
+                       and "mode=automatic" in t and "duration=2s" in t
+                       and "已发布 ACK" in t and "result=success" in t),
+            10.0,
+            "simulator received automatic start command and ACKed success",
+        )
+        record("触发自动灌溉" in ui_text and "soil_moisture=20.0%" in ui_text,
+               "auto_policy_triggered_by_soil_moisture_below_min",
+               "automatic policy triggered from fresh soil_moisture below lower limit")
+        record("action=start" in sim_text and "mode=automatic" in sim_text
+               and "duration=2s" in sim_text,
+               "auto_command_published_with_mode_automatic",
+               "simulator received start command mode=automatic duration=2")
+        record("已发布启动命令" in ui_text and ui_text.count("已发布启动命令") == 1,
+               "auto_policy_no_repeat_trigger_after_success",
+               f"start commands issued={ui_text.count('已发布启动命令')} (expected 1 within run)")
+        row = latest_irrigation_row(device)
+        record(row is not None and row[8] == "automatic" and row[9] == "success"
+               and row[5] == 2 and row[7] == "simulation"
+               and "自动" in row[4] and "执行成功" in row[6] and "模拟" in row[6],
+               "sqlite_auto_irrigation_record_persisted",
+               f"latest row mode={row[8] if row else 'none'} "
+               f"ack={row[9] if row else 'none'} duration={row[5] if row else 'none'}")
+        auto_count = query_db(
+            "SELECT COUNT(*) FROM irrigation_records WHERE device_id = ? AND mode = 'automatic'",
+            (device,))[0][0]
+        record(auto_count == 1, "sqlite_auto_record_count_is_one",
+               f"automatic records for {device}={auto_count}")
+        rc = app_proc.wait(timeout=25)
+        record(rc == 0, "auto_irrigation_app_exited_normally", f"exit_code={rc}")
+        record(screenshot.exists() and screenshot.stat().st_size > 15000,
+               "auto_irrigation_ui_screenshot_saved",
+               f"path={screenshot.name} size={screenshot.stat().st_size if screenshot.exists() else 0}")
+    finally:
+        stop_app(app_proc)
+        stop_app(sim_proc)
+
+    # ---- 3d: fresh process restores persisted irrigation history ----
+    before_count = query_db("SELECT COUNT(*) FROM irrigation_records")[0][0]
+    ui_log = ART / "ui-irrigation-restart.log"
+    app_stdout = ART / "ui-irrigation-restart.stdout.log"
+    screenshot = ART / "sqlite-irrigation-restart.png"
+    for stale in (ui_log, app_stdout, screenshot):
+        if stale.exists():
+            stale.unlink()
+    app_proc = None
+    try:
+        app_proc = start_app([
+            "--database", str(DB_PATH),
+            "--log-file", str(ui_log),
+            "--page", "irrigation",
+            "--screenshot", str(screenshot),
+            "--screenshot-delay-ms", "1500",
+            "--quit-after-ms", "3000",
+        ], app_stdout)
+        ui_text = wait_log(
+            ui_log,
+            lambda t: ("数据库已就绪" in t
+                       and f"已加载灌溉记录 {before_count} 条" in t
+                       and "已从本地数据库加载已保存的养护阈值" in t),
+            10.0,
+            "fresh process restored persisted irrigation history",
+        )
+        record(f"已加载灌溉记录 {before_count} 条" in ui_text and before_count >= 3,
+               "restart_session_restored_irrigation_history",
+               f"loaded irrigation records={before_count} (manual success + stop + automatic)")
+        rc = app_proc.wait(timeout=15)
+        record(rc == 0, "irrigation_restart_app_exited_normally", f"exit_code={rc}")
+        after_count = query_db("SELECT COUNT(*) FROM irrigation_records")[0][0]
+        record(after_count == before_count, "restart_did_not_clear_irrigation_history",
+               f"rows before={before_count} after={after_count}")
+        record(screenshot.exists() and screenshot.stat().st_size > 15000,
+               "irrigation_restart_ui_screenshot_saved",
+               f"path={screenshot.name} size={screenshot.stat().st_size if screenshot.exists() else 0}")
+    finally:
+        stop_app(app_proc)
+
+
 def main() -> int:
+    global DB_DIR, DB_PATH
     print(f"DOCKER={DOCKER}")
     print(f"APP_EXE={APP_EXE}")
     print(f"PUB_EXE={PUB_EXE}")
+    print(f"SIM_EXE={SIM_EXE}")
     print(f"ART={ART}")
-    for exe in (APP_EXE, PUB_EXE):
+    for exe in (APP_EXE, PUB_EXE, SIM_EXE):
         if not exe.exists():
             print(f"missing executable: {exe}", file=sys.stderr)
             return 2
@@ -596,6 +1050,11 @@ def main() -> int:
     if data_dir.exists():
         shutil.rmtree(data_dir)
 
+    # Isolated per-run database; removed in finally so no state leaks between runs.
+    DB_DIR = Path(tempfile.mkdtemp(prefix="plantcare-sqlite-integration-"))
+    DB_PATH = DB_DIR / "plantcare-integration.db"
+    print(f"TEMP_DB={DB_PATH}")
+
     error = None
     try:
         cleanup_broker()  # only removes our own named test container if left over
@@ -604,6 +1063,8 @@ def main() -> int:
         save_broker_log(ART / "broker-session1.log")
         session2_reconnect()
         save_broker_log(ART / "broker.log")
+        irrigation_control_sessions()
+        save_broker_log(ART / "broker-irrigation.log")
     except Exception as exc:  # noqa: BLE001
         error = f"{type(exc).__name__}: {exc}"
         print("\n*** integration test exception ***", file=sys.stderr)
@@ -616,6 +1077,8 @@ def main() -> int:
         cleanup_broker()
         if data_dir.exists():
             shutil.rmtree(data_dir, ignore_errors=True)
+        if DB_DIR is not None:
+            shutil.rmtree(DB_DIR, ignore_errors=True)
 
     failed = [r for r in RESULTS if not r[0]]
     summary_lines = [

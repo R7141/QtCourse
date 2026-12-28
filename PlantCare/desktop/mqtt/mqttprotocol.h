@@ -16,6 +16,40 @@ struct MqttParseResult
     QString error; // human readable reason when ok == false
 };
 
+// Downlink irrigation command (msg_type=command, published by the desktop
+// control service to plantcare/v1/device/{device_id}/command). It uses the
+// same JSON envelope as all other PlantCare v1 messages.
+struct IrrigationCommand
+{
+    QString deviceId;
+    QString commandId;        // unique id used to correlate the ACK
+    QString action;           // start / stop
+    int durationSeconds = 0;  // 1..3600 for start; 0..3600 for stop
+    QString mode;             // manual / automatic
+    qint64 expiresAt = 0;     // Unix seconds; command must be executed before this
+    qint64 timestamp = 0;
+    qint64 seq = 0;
+    MqttSource source = MqttSource::Simulation;
+    QString topic;
+    QJsonObject payload;
+};
+
+struct CommandParseResult
+{
+    bool ok = false;
+    IrrigationCommand command;
+    QString error;
+};
+
+// Validated payload of an irrigation control ACK. result is one of
+// success / failed / rejected.
+struct IrrigationAckPayload
+{
+    QString commandId;
+    QString result;  // success / failed / rejected
+    QString message;
+};
+
 // PlantCare MQTT v1 topic construction and JSON envelope validation.
 // All methods are pure/static and never touch the network or UI.
 class MqttProtocol
@@ -45,6 +79,31 @@ public:
     // soil_moisture; missing soil_moisture is valid. Never logs or throws; on
     // failure ok == false and error is set.
     static MqttParseResult parseMessage(const QString &topic, const QByteArray &payload);
+
+    // Format rules shared by command/ACK payloads.
+    // command_id: 1..64 chars of [A-Za-z0-9_.:-] starting alphanumeric.
+    static bool isValidCommandId(const QString &commandId);
+    // command action: start or stop; mode: manual or automatic.
+    static bool isValidIrrigationAction(const QString &action);
+    static bool isValidIrrigationMode(const QString &mode);
+
+    // Parse and validate a downlink irrigation command. Uses the existing
+    // envelope and the command topic plantcare/v1/device/{device_id}/command.
+    // Only source=simulation is accepted in this stage (simulated devices
+    // only). Does not check expiry against a clock; callers compare
+    // command.expiresAt with the current time.
+    static CommandParseResult parseCommandMessage(const QString &topic,
+                                                  const QByteArray &payload);
+
+    // Strict ACK payload validation used by the irrigation control service and
+    // the simulator tests: command_id, result in {success, failed, rejected}
+    // and a string message are required. (The generic envelope parser keeps
+    // accepting legacy P1 ACKs such as result="accepted" so existing
+    // P1/P1-R traffic remains parseable; those never confirm an irrigation
+    // command.)
+    static bool validateIrrigationAckPayload(const QJsonObject &payload,
+                                             IrrigationAckPayload *out,
+                                             QString *error);
 };
 
 } // namespace PlantCare

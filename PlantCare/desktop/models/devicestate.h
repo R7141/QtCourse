@@ -30,6 +30,13 @@ struct DeviceState
     qint64 lastMessageReceivedAt = 0;   // local receive time of latest accepted message
     qint64 lastHeartbeatTimestamp = 0;  // envelope timestamp of latest accepted heartbeat
     qint64 lastHeartbeatReceivedAt = 0; // local receive time of latest accepted heartbeat
+    // Local receive time of the latest accepted telemetry message. Used by the
+    // auto-irrigation policy to reject stale soil_moisture readings (a device
+    // clock skew must not make stale data look fresh).
+    qint64 lastTelemetryReceivedAt = 0;
+    // Local receive time of the telemetry message that carried soil_moisture;
+    // 0 when the latest telemetry had no soil_moisture field.
+    qint64 lastSoilMoistureReceivedAt = 0;
 
     // Latest telemetry sensor values (P1-R). Each field has its own presence
     // flag so a missing field is shown as "no data" rather than 0 or another
