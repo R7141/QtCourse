@@ -16,10 +16,10 @@ Orchestrates, against an isolated temporary Mosquitto container
              -> broker start -> UI reconnects and re-subscribes -> external
              publisher message is received again.
 
-Evidence is written to docs/experiments/irrigation-test-artifacts/ by default
-so the original P1 (p1-test-artifacts/), P1-R (p1r-test-artifacts/), UI-stage
-(ui-test-artifacts/) and SQLite-stage (sqlite-test-artifacts/) evidence is
-preserved unchanged. Environment variables
+Evidence is written to docs/experiments/alert-test-artifacts/ by default so the
+original P1 (p1-test-artifacts/), P1-R (p1r-test-artifacts/), UI-stage
+(ui-test-artifacts/), SQLite-stage (sqlite-test-artifacts/) and irrigation-stage
+(irrigation-test-artifacts/) evidence is preserved unchanged. Environment variables
 PLANTCARE_INTEGRATION_ART / _SHOT / _CONTAINER / _PORT override the output
 directory, screenshot name and temporary broker settings.
 
@@ -55,20 +55,20 @@ APP_EXE = DESKTOP / "build" / "app" / "release" / "PlantCare.exe"
 PUB_EXE = DESKTOP / "tests" / "build" / "test_publisher" / "release" / "plantcare-test-publisher.exe"
 SIM_EXE = (DESKTOP / "tests" / "build" / "irrigation_simulator" / "release"
            / "plantcare-irrigation-simulator.exe")
-# Defaults write to the current irrigation-control-stage evidence directory and
-# a dedicated temporary container name so preserved historical evidence
+# Defaults write to the current P6 alert-stage evidence directory and a
+# dedicated temporary container name so preserved historical evidence
 # (p1-test-artifacts/, p1r-test-artifacts/, ui-test-artifacts/,
-# sqlite-test-artifacts/) is never overwritten.
+# sqlite-test-artifacts/, irrigation-test-artifacts/) is never overwritten.
 ART = Path(os.environ.get(
-    "PLANTCARE_INTEGRATION_ART", str(ROOT / "docs" / "experiments" / "irrigation-test-artifacts")))
-SHOT_NAME = os.environ.get("PLANTCARE_INTEGRATION_SHOT", "irrigation-ui-mainwindow.png")
+    "PLANTCARE_INTEGRATION_ART", str(ROOT / "docs" / "experiments" / "alert-test-artifacts")))
+SHOT_NAME = os.environ.get("PLANTCARE_INTEGRATION_SHOT", "alert-ui-mainwindow.png")
 QT_BIN = Path(r"A:\QT\5.15.2\mingw81_64\bin")
 MINGW_BIN = Path(r"A:\QT\Tools\mingw810_64\bin")
 DOCKER = Path(os.environ.get("DOCKER_EXE", r"C:\Program Files\Docker\Docker\resources\bin\docker.exe"))
 
 HOST = "127.0.0.1"
 BROKER_PORT = int(os.environ.get("PLANTCARE_INTEGRATION_PORT", "18883"))
-BROKER_NAME = os.environ.get("PLANTCARE_INTEGRATION_CONTAINER", "plantcare-irrigation-mosquitto-test")
+BROKER_NAME = os.environ.get("PLANTCARE_INTEGRATION_CONTAINER", "plantcare-alert-mosquitto-test")
 BROKER_IMAGE = "eclipse-mosquitto:2"
 
 RESULTS: list[tuple[bool, str, str]] = []
@@ -328,7 +328,7 @@ def session1_messaging() -> None:
             "UI connected, 5 subscriptions confirmed, SQLite ready",
         )
         record(True, "app_connects_local_broker", "log: [状态] 已连接 — 已连接 · 127.0.0.1:18883")
-        record("数据库已就绪" in text and "schema v2" in text and "SQLite WAL" in text,
+        record("数据库已就绪" in text and "schema v3" in text and "SQLite WAL" in text,
                "app_sqlite_database_ready_in_ui_log",
                "startup log replayed database path and init result")
         record(text.count("[订阅] 成功") >= 5, "app_subscribes_5_topics",
@@ -558,14 +558,16 @@ def session1_messaging() -> None:
         record(query_db("SELECT COUNT(*) FROM telemetry_records WHERE device_id = 'PLANT_HW_001' AND soil_moisture IS NULL")[0][0] == 1,
                "sqlite_null_soil_checked_in_sql", "hardware soil_moisture IS NULL")
         schema_version = query_db("PRAGMA user_version")[0][0]
-        record(schema_version == 2, "sqlite_schema_version_2", f"user_version={schema_version}")
+        record(schema_version == 3, "sqlite_schema_version_3", f"user_version={schema_version}")
         tables = [r[0] for r in query_db(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
-        record(tables == ["irrigation_records", "plants", "telemetry_records", "threshold_config"],
+        record(tables == ["alarm_records", "irrigation_records", "plants", "telemetry_records",
+                          "threshold_config"],
                "sqlite_required_tables_present", f"tables={tables}")
         indexes = [r[0] for r in query_db(
             "SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%' ORDER BY name")]
-        record(indexes == ["idx_irrigation_command_id", "idx_irrigation_device_timestamp",
+        record(indexes == ["idx_alarm_device_timestamp", "idx_alarm_timestamp",
+                           "idx_irrigation_command_id", "idx_irrigation_device_timestamp",
                            "idx_irrigation_timestamp", "idx_plants_name",
                            "idx_telemetry_device_timestamp", "idx_telemetry_source_timestamp",
                            "idx_telemetry_timestamp"],
@@ -576,6 +578,13 @@ def session1_messaging() -> None:
                    "device_id", "command_id", "mode", "ack_result", "failure_reason")),
                "sqlite_irrigation_v2_columns_present",
                "device_id/command_id/mode/ack_result/failure_reason exist in irrigation_records")
+        alarm_columns = [r[0] for r in query_db(
+            "SELECT name FROM pragma_table_info('alarm_records')")]
+        record(all(col in alarm_columns for col in (
+                   "device_id", "alarm_type", "event", "level", "source",
+                   "soil_moisture", "threshold", "message")),
+               "sqlite_alarm_v3_columns_present",
+               "alarm_records has device/type/event/level/source/soil_moisture/threshold/message")
         record(query_db("SELECT COUNT(*) FROM threshold_config WHERE id = 1")[0][0] == 1,
                "sqlite_default_thresholds_written_on_first_run",
                "threshold_config row id=1 exists after first app launch")
@@ -965,6 +974,33 @@ def irrigation_control_sessions() -> None:
         record("已发布启动命令" in ui_text and ui_text.count("已发布启动命令") == 1,
                "auto_policy_no_repeat_trigger_after_success",
                f"start commands issued={ui_text.count('已发布启动命令')} (expected 1 within run)")
+        # The low simulated soil moisture (20% < 25%) also raises the local
+        # drought alarm, persisted to alarm_records and shown in the UI log.
+        alarm_text = wait_log(
+            ui_log,
+            lambda t: ("缺水告警" in t and "仅模拟土壤湿度" in t
+                       and "低于下限 25.0%" in t
+                       and "告警记录已写入 SQLite" in t
+                       and "type=water_shortage" in t and "event=triggered" in t),
+            10.0,
+            "drought alarm triggered from simulated soil_moisture below lower limit",
+        )
+        record("缺水告警" in alarm_text and "仅模拟土壤湿度" in alarm_text,
+               "drought_alarm_triggered_by_soil_moisture",
+               "water shortage alarm raised from simulated soil_moisture 20.0% < lower limit 25.0%")
+        alarm_rows = query_db(
+            "SELECT id, device_id, alarm_type, event, level, source, soil_moisture,"
+            " threshold, message FROM alarm_records ORDER BY id DESC LIMIT 1")
+        alarm_row = alarm_rows[0] if alarm_rows else None
+        record(alarm_row is not None and alarm_row[1] == device
+               and alarm_row[2] == "water_shortage" and alarm_row[3] == "triggered"
+               and alarm_row[4] == "warning" and alarm_row[5] == "simulation"
+               and alarm_row[6] == 20.0 and alarm_row[7] == 25.0
+               and "缺水告警" in alarm_row[8] and "模拟" in alarm_row[8],
+               "sqlite_drought_alarm_record_persisted",
+               f"alarm row device={alarm_row[1] if alarm_row else 'none'} "
+               f"type={alarm_row[2] if alarm_row else 'none'} "
+               f"soil={alarm_row[6] if alarm_row else 'none'} threshold={alarm_row[7] if alarm_row else 'none'}")
         row = latest_irrigation_row(device)
         record(row is not None and row[8] == "automatic" and row[9] == "success"
                and row[5] == 2 and row[7] == "simulation"
@@ -988,6 +1024,7 @@ def irrigation_control_sessions() -> None:
 
     # ---- 3d: fresh process restores persisted irrigation history ----
     before_count = query_db("SELECT COUNT(*) FROM irrigation_records")[0][0]
+    alarm_count = query_db("SELECT COUNT(*) FROM alarm_records")[0][0]
     ui_log = ART / "ui-irrigation-restart.log"
     app_stdout = ART / "ui-irrigation-restart.stdout.log"
     screenshot = ART / "sqlite-irrigation-restart.png"
@@ -1008,18 +1045,25 @@ def irrigation_control_sessions() -> None:
             ui_log,
             lambda t: ("数据库已就绪" in t
                        and f"已加载灌溉记录 {before_count} 条" in t
+                       and f"已加载告警记录 {alarm_count} 条" in t
                        and "已从本地数据库加载已保存的养护阈值" in t),
             10.0,
-            "fresh process restored persisted irrigation history",
+            "fresh process restored persisted irrigation and alarm history",
         )
         record(f"已加载灌溉记录 {before_count} 条" in ui_text and before_count >= 3,
                "restart_session_restored_irrigation_history",
                f"loaded irrigation records={before_count} (manual success + stop + automatic)")
+        record(f"已加载告警记录 {alarm_count} 条" in ui_text and alarm_count >= 2,
+               "restart_session_restored_alarm_history",
+               f"loaded alarm records={alarm_count} (external MQTT alarm + drought trigger persisted)")
         rc = app_proc.wait(timeout=15)
         record(rc == 0, "irrigation_restart_app_exited_normally", f"exit_code={rc}")
         after_count = query_db("SELECT COUNT(*) FROM irrigation_records")[0][0]
         record(after_count == before_count, "restart_did_not_clear_irrigation_history",
                f"rows before={before_count} after={after_count}")
+        after_alarm_count = query_db("SELECT COUNT(*) FROM alarm_records")[0][0]
+        record(after_alarm_count == alarm_count, "restart_did_not_clear_alarm_history",
+               f"alarm rows before={alarm_count} after={after_alarm_count}")
         record(screenshot.exists() and screenshot.stat().st_size > 15000,
                "irrigation_restart_ui_screenshot_saved",
                f"path={screenshot.name} size={screenshot.stat().st_size if screenshot.exists() else 0}")

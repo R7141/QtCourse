@@ -15,6 +15,7 @@ class QStackedWidget;
 
 namespace PlantCare {
 
+class AlarmRepository;
 class AutoIrrigationPolicy;
 class DatabaseManager;
 class DevicePage;
@@ -31,6 +32,8 @@ class IrrigationPage;
 class PlantPage;
 class PlantProfileModel;
 class SettingsPage;
+class WaterShortageAlarmMonitor;
+struct AlarmRecord;
 
 // Main application shell: fixed left navigation, top status bar and six pages.
 // MQTT protocol/connection logic stays in MqttClient/DeviceStatusManager; this
@@ -60,6 +63,7 @@ public:
     ThresholdRepository *thresholdRepository() const { return m_thresholdRepository; }
     TelemetryRepository *telemetryRepository() const { return m_telemetryRepository; }
     IrrigationRepository *irrigationRepository() const { return m_irrigationRepository; }
+    AlarmRepository *alarmRepository() const { return m_alarmRepository; }
     bool databaseReady() const { return m_databaseReady; }
     QString databaseInitError() const { return m_databaseInitError; }
     QString databasePath() const;
@@ -73,6 +77,7 @@ public:
     DeviceStatusManager *deviceStatusManager() const { return m_deviceManager; }
     IrrigationControlService *irrigationControlService() const { return m_irrigationService; }
     AutoIrrigationPolicy *autoIrrigationPolicy() const { return m_autoPolicy; }
+    WaterShortageAlarmMonitor *alarmMonitor() const { return m_alarmMonitor; }
     IrrigationPage *irrigationPage() const { return m_irrigationPage; }
     // Test seam: replace the MQTT command publisher used by the control
     // service (for unit tests without a broker). Does not affect MQTT parsing
@@ -116,6 +121,7 @@ private:
     void refreshOnlineCount();
     void updateClock();
     void appendLog(const QString &level, const QString &text);
+    void handleAlarmRecord(const PlantCare::AlarmRecord &record);
 
     QPushButton *m_navButtons[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
     QStackedWidget *m_stacked = nullptr;
@@ -137,6 +143,7 @@ private:
     ThresholdRepository *m_thresholdRepository = nullptr;
     TelemetryRepository *m_telemetryRepository = nullptr;
     IrrigationRepository *m_irrigationRepository = nullptr;
+    AlarmRepository *m_alarmRepository = nullptr;
     bool m_databaseReady = false;
     QString m_databaseInitError;
 
@@ -145,6 +152,7 @@ private:
     MqttIrrigationPublisher *m_irrigationPublisher = nullptr;
     IrrigationControlService *m_irrigationService = nullptr;
     AutoIrrigationPolicy *m_autoPolicy = nullptr;
+    WaterShortageAlarmMonitor *m_alarmMonitor = nullptr;
     QStringList m_logLines;
     QFile *m_logFile = nullptr;
     int m_subscribedCount = 0;

@@ -86,6 +86,15 @@ void AutoIrrigationPolicy::setSoilMaxAgeSec(int seconds)
     m_soilMaxAgeSec = qBound(1, seconds, 86400);
 }
 
+void AutoIrrigationPolicy::setBrokerConnected(bool connected)
+{
+    if (m_brokerConnected == connected) {
+        return;
+    }
+    m_brokerConnected = connected;
+    evaluate();
+}
+
 void AutoIrrigationPolicy::setClock(const std::function<qint64()> &clock)
 {
     m_clock = clock;
@@ -176,6 +185,10 @@ bool AutoIrrigationPolicy::evaluateTrigger(const DeviceState &state, const QStri
 {
     if (m_control == nullptr) {
         setStateText(QStringLiteral("不可用：灌溉控制服务未配置"));
+        return false;
+    }
+    if (!m_brokerConnected) {
+        setStateText(QStringLiteral("等待：MQTT 未连接（禁止自动触发/下发）"));
         return false;
     }
     if (state.source != MqttSource::Simulation) {
@@ -298,6 +311,11 @@ void AutoIrrigationPolicy::evaluate(qint64 nowOverride)
             return;
         }
         if (session.state == IrrigationCommandState::Executing) {
+            if (!m_brokerConnected) {
+                setStateText(QStringLiteral("自动灌溉执行中：设备 %1 command_id=%2（MQTT 未连接，暂停自动停止命令）")
+                                 .arg(deviceId, session.startCommandId));
+                return;
+            }
             DeviceState state;
             if (m_devices->deviceState(deviceId, &state) && state.source == MqttSource::Simulation
                 && state.hasSoilMoisture && state.lastSoilMoistureReceivedAt > 0

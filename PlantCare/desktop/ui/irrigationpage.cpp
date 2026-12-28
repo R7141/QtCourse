@@ -3,6 +3,7 @@
 #include "displayutils.h"
 #include "../database/irrigationrepository.h"
 #include "../services/autoirrigationpolicy.h"
+#include "../services/watershortagealarmmonitor.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -51,11 +52,13 @@ QString stateColor(IrrigationCommandState state)
 
 IrrigationPage::IrrigationPage(IrrigationRepository *repository,
                                IrrigationControlService *control,
-                               AutoIrrigationPolicy *policy, QWidget *parent)
+                               AutoIrrigationPolicy *policy,
+                               WaterShortageAlarmMonitor *alarmMonitor, QWidget *parent)
     : QWidget(parent)
     , m_repository(repository)
     , m_control(control)
     , m_policy(policy)
+    , m_alarmMonitor(alarmMonitor)
 {
     setObjectName(QStringLiteral("irrigationPage"));
     QVBoxLayout *root = new QVBoxLayout(this);
@@ -114,9 +117,15 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     m_soilSource->setObjectName(QStringLiteral("irrigationSoilSource"));
     m_soilValue->setProperty("role", QStringLiteral("cardValue"));
     m_soilSource->setProperty("role", QStringLiteral("cardSource"));
+    m_droughtAlarmLabel = new QLabel(soilCard);
+    m_droughtAlarmLabel->setObjectName(QStringLiteral("irrigationDroughtAlarmLabel"));
+    m_droughtAlarmLabel->setWordWrap(true);
+    m_droughtAlarmLabel->setStyleSheet(QString::fromLatin1(kStatusMuted));
+    m_droughtAlarmLabel->setText(QStringLiteral("缺水告警：等待：尚未评估（仅依据 soil_moisture，迟滞：低于下限触发，达到上限恢复）"));
     soilLayout->addWidget(soilTitle);
     soilLayout->addWidget(m_soilValue);
     soilLayout->addWidget(m_soilSource);
+    soilLayout->addWidget(m_droughtAlarmLabel);
     soilLayout->addStretch();
     topRow->addWidget(soilCard, 1);
 
@@ -302,6 +311,11 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
                 this, &IrrigationPage::onPolicyStateChanged);
         connect(m_policy, &AutoIrrigationPolicy::enabledChanged,
                 this, &IrrigationPage::onPolicyEnabledChanged);
+    }
+    if (m_alarmMonitor != nullptr) {
+        connect(m_alarmMonitor, &WaterShortageAlarmMonitor::statusChanged,
+                this, &IrrigationPage::onDroughtAlarmStatusChanged);
+        onDroughtAlarmStatusChanged(m_alarmMonitor->statusText());
     }
 
     refreshPolicyDisplay();
@@ -595,6 +609,21 @@ void IrrigationPage::onPolicyEnabledChanged(bool enabled)
     refreshPolicyDisplay();
 }
 
+void IrrigationPage::onDroughtAlarmStatusChanged(const QString &text)
+{
+    if (m_droughtAlarmLabel == nullptr) {
+        return;
+    }
+    m_droughtAlarmLabel->setText(text);
+    if (text.contains(QStringLiteral("缺水告警")) || text.contains(QStringLiteral("告警保持"))) {
+        m_droughtAlarmLabel->setStyleSheet(QString::fromLatin1(kStatusError));
+    } else if (text.startsWith(QStringLiteral("正常"))) {
+        m_droughtAlarmLabel->setStyleSheet(QString::fromLatin1(kStatusNormal));
+    } else {
+        m_droughtAlarmLabel->setStyleSheet(QString::fromLatin1(kStatusMuted));
+    }
+}
+
 void IrrigationPage::onPolicyStateChanged(const QString &text)
 {
     if (m_autoStateLabel == nullptr) {
@@ -799,6 +828,11 @@ QString IrrigationPage::stateText() const
 QString IrrigationPage::autoStateText() const
 {
     return m_autoStateLabel != nullptr ? m_autoStateLabel->text() : QString();
+}
+
+QString IrrigationPage::droughtAlarmText() const
+{
+    return m_droughtAlarmLabel != nullptr ? m_droughtAlarmLabel->text() : QString();
 }
 
 QString IrrigationPage::deviceStatusText() const

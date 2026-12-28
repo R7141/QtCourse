@@ -9,6 +9,7 @@
 #include "../../services/autoirrigationpolicy.h"
 #include "../../services/irrigationcontrolservice.h"
 #include "../../services/irrigationpublisher.h"
+#include "../../services/watershortagealarmmonitor.h"
 #include "../../../simulator/irrigation_device/irrigationsimulatordevice.h"
 
 #include <QDateTime>
@@ -139,6 +140,26 @@ qint64 bringOnline(DeviceStatusManager *manager, const QString &deviceId,
     return 3;
 }
 
+AlarmRecord waterShortageAlarm(const QString &deviceId, const QString &event,
+                               double soilMoisture, double threshold, const QString &timestamp)
+{
+    AlarmRecord record;
+    record.timestamp = timestamp;
+    record.deviceId = deviceId;
+    record.alarmType = QStringLiteral("water_shortage");
+    record.event = event;
+    record.level = event == QLatin1String("recovered") ? QStringLiteral("info")
+                                                        : QStringLiteral("warning");
+    record.source = QStringLiteral("simulation");
+    record.hasSoilMoisture = true;
+    record.soilMoisture = soilMoisture;
+    record.hasThreshold = true;
+    record.threshold = threshold;
+    record.message = QStringLiteral("缺水告警（仅模拟土壤湿度，测试夹具）");
+    record.createdAt = QStringLiteral("2026-12-28T12:00:00.000");
+    return record;
+}
+
 struct PublishedCommand
 {
     QString topic;
@@ -263,6 +284,9 @@ private slots:
     void autoPolicyHysteresisAfterNaturalCompletion();
     void autoPolicyCooldown();
     void autoPolicyTimeoutLockout();
+    void autoPolicyBrokerDisconnectedWaits();
+    void waterShortageAlarmTriggerRecoverAndHysteresis();
+    void waterShortageAlarmSafetyGating();
 };
 
 void TestIrrigation::commandProtocolValidAndInvalid()
@@ -1685,6 +1709,393 @@ void TestIrrigation::autoPolicyTimeoutLockout()
     QVERIFY(h.parseLast(&parsed));
     QCOMPARE(parsed.command.mode, QStringLiteral("automatic"));
     QCOMPARE(parsed.command.action, QStringLiteral("start"));
+}
+
+
+void TestIrrigation::autoPolicyBrokerDisconnectedWaits()
+{
+    ControlHarness h;
+    QVERIFY2(h.ok, qPrintable(h.error));
+    const QString device = QStringLiteral("PLANT_SIM_IRR_001");
+    const qint64 base = QDateTime::currentSecsSinceEpoch();
+    qint64 now = base;
+    AutoIrrigationPolicy policy(&h.service, &h.devices);
+    policy.setEvaluationTimerEnabled(false);
+    policy.setClock([&now]() { return now; });
+    policy.setTargetDeviceId(device);
+    policy.setAutoDurationSec(3);
+    policy.setCooldownSec(0);
+    policy.setSoilMaxAgeSec(60);
+    qint64 seq = bringOnline(&h.devices, device, MqttSource::Simulation, now);
+    h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                         20.0), now);
+
+    // MQTT disconnected: automatic policy must wait and not publish anything.
+    policy.setBrokerConnected(false);
+    policy.setEnabled(true);
+    QVERIFY2(policy.stateText().contains(QStringLiteral("MQTT 未连接")),
+             qPrintable(policy.stateText()));
+    QVERIFY(h.publisher.published.isEmpty());
+    QVERIFY(!h.service.sessionForDevice(device));
+
+    // Reconnect: evaluation runs again and triggers normally.
+    policy.setBrokerConnected(true);
+    QCOMPARE(h.publisher.published.size(), 1);
+    CommandParseResult parsed;
+    QVERIFY(h.parseLast(&parsed));
+    QCOMPARE(parsed.command.mode, QStringLiteral("automatic"));
+    IrrigationSession session;
+    QVERIFY(h.service.sessionForDevice(device, &session));
+    QCOMPARE(session.state, IrrigationCommandState::WaitingAck);
+    h.service.handleParsedMessage(makeAck(device, session.startCommandId,
+                                          QStringLiteral("success"),
+                                          QStringLiteral("已启动（仅模拟）"), 91));
+    QVERIFY(h.service.sessionForDevice(device, &session));
+    QCOMPARE(session.state, IrrigationCommandState::Executing);
+
+    // Disconnect while executing: automatic stop is paused (not published and
+    // does not create a failed publish record).
+    policy.setBrokerConnected(false);
+    now += 1;
+    h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                         75.0), now);
+    policy.evaluate(now);
+    QVERIFY2(policy.stateText().contains(QStringLiteral("MQTT 未连接")),
+             qPrintable(policy.stateText()));
+    QVERIFY2(policy.stateText().contains(QStringLiteral("自动灌溉执行中")),
+             qPrintable(policy.stateText()));
+    QCOMPARE(h.publisher.published.size(), 1);
+    QVERIFY(h.service.sessionForDevice(device, &session));
+    QCOMPARE(session.state, IrrigationCommandState::Executing);
+    QCOMPARE(h.records.size(), 0);
+
+    // Reconnect: the automatic stop command is now issued through MQTT.
+    policy.setBrokerConnected(true);
+    QCOMPARE(h.publisher.published.size(), 2);
+    QVERIFY(h.parseLast(&parsed));
+    QCOMPARE(parsed.command.action, QStringLiteral("stop"));
+    QCOMPARE(parsed.command.mode, QStringLiteral("automatic"));
+    QVERIFY(h.service.sessionForDevice(device, &session));
+    QCOMPARE(session.state, IrrigationCommandState::WaitingAck);
+    QVERIFY(session.activeAction == IrrigationAction::Stop);
+}
+
+void TestIrrigation::waterShortageAlarmTriggerRecoverAndHysteresis()
+{
+    ControlHarness h;
+    QVERIFY2(h.ok, qPrintable(h.error));
+    const QString device = QStringLiteral("PLANT_SIM_IRR_001");
+    const qint64 base = QDateTime::currentSecsSinceEpoch();
+    qint64 now = base;
+    WaterShortageAlarmMonitor monitor(&h.devices);
+    monitor.setEvaluationTimerEnabled(false);
+    monitor.setClock([&now]() { return now; });
+    monitor.setTargetDeviceId(device);
+    monitor.setThresholds(CareThresholds::defaults()); // soil 25 / 70
+    monitor.setSoilMaxAgeSec(15);
+    monitor.setBrokerConnected(true);
+    QVector<AlarmRecord> records;
+    connect(&monitor, &WaterShortageAlarmMonitor::alarmRecordCreated, this,
+            [&records](const AlarmRecord &record) { records.append(record); });
+    QStringList logs;
+    connect(&monitor, &WaterShortageAlarmMonitor::logMessage, this,
+            [&logs](const QString &, const QString &text) { logs.append(text); });
+    QVERIFY(!monitor.isAlarmActive());
+
+    qint64 seq = bringOnline(&h.devices, device, MqttSource::Simulation, now);
+    // Normal soil moisture -> no alarm.
+    h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                         32.5), now);
+    monitor.evaluate(now);
+    QVERIFY(!monitor.isAlarmActive());
+    QVERIFY2(monitor.statusText().startsWith(QStringLiteral("正常")),
+             qPrintable(monitor.statusText()));
+    QVERIFY(records.isEmpty());
+
+    // Below lower threshold -> trigger once (warning, simulation source).
+    h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                         20.0), now);
+    monitor.evaluate(now);
+    QVERIFY(monitor.isAlarmActive());
+    QCOMPARE(monitor.activeAlarmDeviceId(), device);
+    QCOMPARE(records.size(), 1);
+    const AlarmRecord triggered = records.at(0);
+    QVERIFY2(validateAlarmRecord(triggered).isEmpty(),
+             qPrintable(validateAlarmRecord(triggered)));
+    QCOMPARE(triggered.deviceId, device);
+    QCOMPARE(triggered.alarmType, QStringLiteral("water_shortage"));
+    QCOMPARE(triggered.event, QStringLiteral("triggered"));
+    QCOMPARE(triggered.level, QStringLiteral("warning"));
+    QCOMPARE(triggered.source, QStringLiteral("simulation"));
+    QVERIFY(triggered.hasSoilMoisture);
+    QCOMPARE(triggered.soilMoisture, 20.0);
+    QVERIFY(triggered.hasThreshold);
+    QCOMPARE(triggered.threshold, 25.0);
+    QVERIFY(triggered.message.contains(QStringLiteral("缺水告警")));
+    QVERIFY(triggered.message.contains(QStringLiteral("低于下限")));
+    QVERIFY(triggered.message.contains(QStringLiteral("模拟")));
+    QVERIFY(!triggered.timestamp.isEmpty());
+    QVERIFY(!triggered.createdAt.isEmpty());
+    QVERIFY2(monitor.statusText().contains(QStringLiteral("缺水告警")),
+             qPrintable(monitor.statusText()));
+    QVERIFY(logs.last().contains(QStringLiteral("缺水告警")));
+
+    // Re-evaluating the same low reading must not duplicate the alarm.
+    monitor.evaluate(now);
+    monitor.evaluate(now);
+    QCOMPARE(records.size(), 1);
+    QVERIFY(monitor.isAlarmActive());
+
+    // Between lower and upper threshold: alarm stays active (hysteresis).
+    now += 1;
+    h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                         50.0), now);
+    monitor.evaluate(now);
+    QVERIFY(monitor.isAlarmActive());
+    QCOMPARE(records.size(), 1);
+    QVERIFY(monitor.statusText().contains(QStringLiteral("待恢复至上限")));
+
+    // At/above upper threshold -> recovery record and inactive state.
+    now += 1;
+    h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                         70.0), now);
+    monitor.evaluate(now);
+    QVERIFY(!monitor.isAlarmActive());
+    QCOMPARE(records.size(), 2);
+    const AlarmRecord recovered = records.at(1);
+    QVERIFY2(validateAlarmRecord(recovered).isEmpty(),
+             qPrintable(validateAlarmRecord(recovered)));
+    QCOMPARE(recovered.event, QStringLiteral("recovered"));
+    QCOMPARE(recovered.level, QStringLiteral("info"));
+    QCOMPARE(recovered.source, QStringLiteral("simulation"));
+    QCOMPARE(recovered.soilMoisture, 70.0);
+    QCOMPARE(recovered.threshold, 70.0);
+    QVERIFY(recovered.message.contains(QStringLiteral("缺水告警恢复")));
+    QVERIFY(recovered.message.contains(QStringLiteral("模拟")));
+    QVERIFY2(monitor.statusText().startsWith(QStringLiteral("正常")),
+             qPrintable(monitor.statusText()));
+    monitor.evaluate(now);
+    QCOMPARE(records.size(), 2);
+
+    // Below lower threshold again -> second trigger (no permanent latch).
+    now += 1;
+    h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                         19.5), now);
+    monitor.evaluate(now);
+    QVERIFY(monitor.isAlarmActive());
+    QCOMPARE(records.size(), 3);
+    QCOMPARE(records.at(2).event, QStringLiteral("triggered"));
+    QCOMPARE(records.at(2).soilMoisture, 19.5);
+}
+
+void TestIrrigation::waterShortageAlarmSafetyGating()
+{
+    // a) Missing / stale / offline never trigger and never falsely clear an
+    //    active alarm; air_humidity / temperature / light are never used.
+    {
+        ControlHarness h;
+        QVERIFY2(h.ok, qPrintable(h.error));
+        const QString device = QStringLiteral("PLANT_SIM_IRR_001");
+        const qint64 base = QDateTime::currentSecsSinceEpoch();
+        qint64 now = base;
+        WaterShortageAlarmMonitor monitor(&h.devices);
+        monitor.setEvaluationTimerEnabled(false);
+        monitor.setClock([&now]() { return now; });
+        monitor.setTargetDeviceId(device);
+        monitor.setSoilMaxAgeSec(15);
+        monitor.setBrokerConnected(true);
+        QVector<AlarmRecord> records;
+        connect(&monitor, &WaterShortageAlarmMonitor::alarmRecordCreated, this,
+                [&records](const AlarmRecord &record) { records.append(record); });
+        qint64 seq = bringOnline(&h.devices, device, MqttSource::Simulation, now);
+
+        // Missing soil_moisture even with very low air_humidity and high/low
+        // temperature/light -> never triggers.
+        h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, false,
+                                             0.0, 5.0 /* air_humidity */, 8.0 /* temp */,
+                                             50.0 /* light */), now);
+        monitor.evaluate(now);
+        QVERIFY(!monitor.isAlarmActive());
+        QVERIFY2(monitor.statusText().contains(QStringLiteral("缺少 soil_moisture")),
+                 qPrintable(monitor.statusText()));
+        QVERIFY(records.isEmpty());
+
+        // Stale soil_moisture (16s > max age 15) -> no trigger; 15s boundary is fresh.
+        h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, base, true,
+                                             20.0), base);
+        now = base + 16;
+        monitor.evaluate(now);
+        QVERIFY(!monitor.isAlarmActive());
+        QVERIFY2(monitor.statusText().contains(QStringLiteral("已过期")),
+                 qPrintable(monitor.statusText()));
+        QVERIFY(records.isEmpty());
+        now = base + 15;
+        monitor.evaluate(now);
+        QVERIFY(monitor.isAlarmActive());
+        QCOMPARE(records.size(), 1);
+        QCOMPARE(records.at(0).event, QStringLiteral("triggered"));
+
+        // Active alarm is kept (not cleared, no recovery record) when data is
+        // missing, stale or the device goes offline.
+        now = base + 16;
+        h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, base + 16,
+                                             false, 0.0), base + 16);
+        monitor.evaluate(now);
+        QVERIFY(monitor.isAlarmActive());
+        QVERIFY2(monitor.statusText().contains(QStringLiteral("告警保持")),
+                 qPrintable(monitor.statusText()));
+        QVERIFY(monitor.statusText().contains(QStringLiteral("缺少 soil_moisture")));
+        QCOMPARE(records.size(), 1);
+
+        // Fresh low soil arrives again, then goes stale beyond max age.
+        h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, base + 20,
+                                             true, 20.0), base + 20);
+        now = base + 40;
+        monitor.evaluate(now); // latest soil reading is 20s old (> 15s)
+        QVERIFY(monitor.isAlarmActive());
+        QVERIFY(monitor.statusText().contains(QStringLiteral("告警保持")));
+        QVERIFY2(monitor.statusText().contains(QStringLiteral("已过期")),
+                 qPrintable(monitor.statusText()));
+        QCOMPARE(records.size(), 1);
+
+        h.devices.applyMessage(makeStatus(device, MqttSource::Simulation, false, seq++,
+                                          base + 40), base + 40);
+        monitor.evaluate(now);
+        QVERIFY(monitor.isAlarmActive());
+        QVERIFY(monitor.statusText().contains(QStringLiteral("告警保持")));
+        QVERIFY(monitor.statusText().contains(QStringLiteral("设备离线")));
+        QCOMPARE(records.size(), 1);
+        QCOMPARE(records.at(0).event, QStringLiteral("triggered"));
+    }
+
+    // b) Hardware devices and MQTT-disconnected state never trigger.
+    {
+        ControlHarness h;
+        QVERIFY2(h.ok, qPrintable(h.error));
+        const QString hardware = QStringLiteral("PLANT_HW_001");
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        WaterShortageAlarmMonitor monitor(&h.devices);
+        monitor.setEvaluationTimerEnabled(false);
+        monitor.setTargetDeviceId(hardware);
+        QVector<AlarmRecord> records;
+        connect(&monitor, &WaterShortageAlarmMonitor::alarmRecordCreated, this,
+                [&records](const AlarmRecord &record) { records.append(record); });
+        qint64 seq = bringOnline(&h.devices, hardware, MqttSource::Hardware, now);
+        h.devices.applyMessage(makeTelemetry(hardware, MqttSource::Hardware, seq++, now, true,
+                                             5.0), now);
+        monitor.evaluate(now);
+        QVERIFY(!monitor.isAlarmActive());
+        QVERIFY2(monitor.statusText().contains(QStringLiteral("仅模拟设备")),
+                 qPrintable(monitor.statusText()));
+        QVERIFY(records.isEmpty());
+
+        // MQTT disconnected: no evaluation / trigger even with fresh low data.
+        const QString device = QStringLiteral("PLANT_SIM_IRR_001");
+        qint64 simSeq = bringOnline(&h.devices, device, MqttSource::Simulation, now);
+        h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, simSeq++, now, true,
+                                             20.0), now);
+        monitor.setBrokerConnected(false);
+        monitor.setTargetDeviceId(device);
+        monitor.evaluate(now);
+        QVERIFY(!monitor.isAlarmActive());
+        QVERIFY2(monitor.statusText().contains(QStringLiteral("MQTT 未连接")),
+                 qPrintable(monitor.statusText()));
+        QVERIFY(records.isEmpty());
+        monitor.setBrokerConnected(true);
+        QVERIFY(monitor.isAlarmActive());
+        QCOMPARE(records.size(), 1);
+    }
+
+    // c) Threshold updates re-evaluate: raising the lower threshold triggers,
+    //    lowering the upper threshold recovers, using only soil thresholds.
+    {
+        ControlHarness h;
+        QVERIFY2(h.ok, qPrintable(h.error));
+        const QString device = QStringLiteral("PLANT_SIM_IRR_001");
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        WaterShortageAlarmMonitor monitor(&h.devices);
+        monitor.setEvaluationTimerEnabled(false);
+        monitor.setTargetDeviceId(device);
+        monitor.setBrokerConnected(true);
+        QVector<AlarmRecord> records;
+        connect(&monitor, &WaterShortageAlarmMonitor::alarmRecordCreated, this,
+                [&records](const AlarmRecord &record) { records.append(record); });
+        qint64 seq = bringOnline(&h.devices, device, MqttSource::Simulation, now);
+        h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                             30.0), now);
+        monitor.evaluate(now);
+        QVERIFY(!monitor.isAlarmActive()); // 30 is normal for 25/70
+
+        CareThresholds thresholds = CareThresholds::defaults();
+        thresholds.soilMoistureMin = 35.0;
+        thresholds.soilMoistureMax = 80.0;
+        monitor.setThresholds(thresholds);
+        QVERIFY(monitor.isAlarmActive());
+        QCOMPARE(records.size(), 1);
+        QCOMPARE(records.at(0).soilMoisture, 30.0);
+        QCOMPARE(records.at(0).threshold, 35.0);
+        QVERIFY(records.at(0).message.contains(QStringLiteral("35.0%")));
+
+        thresholds.soilMoistureMin = 20.0;
+        thresholds.soilMoistureMax = 25.0;
+        monitor.setThresholds(thresholds);
+        QVERIFY(!monitor.isAlarmActive()); // 30 >= upper 25 -> recovered
+        QCOMPARE(records.size(), 2);
+        QCOMPARE(records.at(1).event, QStringLiteral("recovered"));
+        QCOMPARE(records.at(1).threshold, 25.0);
+        // Air humidity/temperature/light threshold fields changed must not
+        // matter for water shortage decisions.
+        thresholds.airHumidityMin = 99.0;
+        thresholds.tempMin = 99.0;
+        thresholds.lightMin = 99999.0;
+        monitor.setThresholds(thresholds);
+        QVERIFY(!monitor.isAlarmActive());
+        QCOMPARE(records.size(), 2);
+    }
+
+    // d) restoreFromHistory: a persisted active alarm survives restart and
+    //    can still recover when fresh soil moisture reaches the upper limit.
+    {
+        ControlHarness h;
+        QVERIFY2(h.ok, qPrintable(h.error));
+        const QString device = QStringLiteral("PLANT_SIM_IRR_001");
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        WaterShortageAlarmMonitor monitor(&h.devices);
+        monitor.setEvaluationTimerEnabled(false);
+        monitor.setBrokerConnected(true);
+        QVector<AlarmRecord> records;
+        connect(&monitor, &WaterShortageAlarmMonitor::alarmRecordCreated, this,
+                [&records](const AlarmRecord &record) { records.append(record); });
+
+        // Newest-first history: an older recovery does not hide a newer trigger.
+        QVector<AlarmRecord> history;
+        history.append(waterShortageAlarm(device, QStringLiteral("triggered"), 18.0, 25.0,
+                                          QStringLiteral("2026-12-28 12:00:00")));
+        history.append(waterShortageAlarm(device, QStringLiteral("recovered"), 72.0, 70.0,
+                                          QStringLiteral("2026-12-28 11:00:00")));
+        monitor.restoreFromHistory(history);
+        QVERIFY(monitor.isAlarmActive());
+        QCOMPARE(monitor.activeAlarmDeviceId(), device);
+        QVERIFY(records.isEmpty());
+
+        qint64 seq = bringOnline(&h.devices, device, MqttSource::Simulation, now);
+        h.devices.applyMessage(makeTelemetry(device, MqttSource::Simulation, seq++, now, true,
+                                             75.0), now);
+        monitor.evaluate(now);
+        QVERIFY(!monitor.isAlarmActive());
+        QCOMPARE(records.size(), 1);
+        QCOMPARE(records.at(0).event, QStringLiteral("recovered"));
+        QCOMPARE(records.at(0).soilMoisture, 75.0);
+
+        // History whose newest water_shortage event is recovered restores inactive.
+        QVector<AlarmRecord> recoveredHistory;
+        recoveredHistory.append(waterShortageAlarm(device, QStringLiteral("recovered"), 75.0, 70.0,
+                                                   QStringLiteral("2026-12-28 12:05:00")));
+        recoveredHistory.append(waterShortageAlarm(device, QStringLiteral("triggered"), 20.0, 25.0,
+                                                   QStringLiteral("2026-12-28 12:00:00")));
+        monitor.restoreFromHistory(recoveredHistory);
+        QVERIFY(!monitor.isAlarmActive());
+    }
 }
 
 QTEST_MAIN(TestIrrigation)

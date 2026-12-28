@@ -347,6 +347,23 @@ void HomePage::addAlarm(const QString &time, const QString &deviceId, const QStr
     m_alarmEmptyLabel->setVisible(false);
 }
 
+void HomePage::setAlarmHistory(const QVector<AlarmRecord> &records)
+{
+    m_alarmTable->setRowCount(0);
+    for (const AlarmRecord &record : records) {
+        if (m_alarmTable->rowCount() >= 50) {
+            break;
+        }
+        const int row = m_alarmTable->rowCount();
+        m_alarmTable->insertRow(row);
+        m_alarmTable->setItem(row, 0, makeItem(record.timestamp));
+        m_alarmTable->setItem(row, 1, makeItem(record.deviceId));
+        m_alarmTable->setItem(row, 2, makeItem(record.level));
+        m_alarmTable->setItem(row, 3, makeItem(record.message, Qt::AlignLeft | Qt::AlignVCenter));
+    }
+    m_alarmEmptyLabel->setVisible(m_alarmTable->rowCount() == 0);
+}
+
 void HomePage::addIrrigationRecord(const QString &time, const QString &deviceId,
                                    const QString &mode, const QString &status)
 {

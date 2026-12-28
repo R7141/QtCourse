@@ -1,6 +1,7 @@
 #ifndef PLANCARE_HOME_PAGE_H
 #define PLANCARE_HOME_PAGE_H
 
+#include "../models/alarmrecord.h"
 #include "../models/devicestate.h"
 #include "../models/irrigationrecord.h"
 
@@ -24,6 +25,8 @@ public:
     void setPlantCount(int count);
     void addAlarm(const QString &time, const QString &deviceId, const QString &level,
                   const QString &content);
+    // Replaces the recent alarm table with persisted alarm history (newest first).
+    void setAlarmHistory(const QVector<AlarmRecord> &records);
     void addIrrigationRecord(const QString &time, const QString &deviceId,
                              const QString &mode, const QString &status);
     // Replaces the irrigation table with persisted history (newest first).

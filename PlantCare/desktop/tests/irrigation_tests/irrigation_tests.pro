@@ -13,12 +13,14 @@ SOURCES += \
     ../../services/irrigationpublisher.cpp \
     ../../services/irrigationcontrolservice.cpp \
     ../../services/autoirrigationpolicy.cpp \
+    ../../services/watershortagealarmmonitor.cpp \
     ../../mqtt/mqttmessage.cpp \
     ../../mqtt/mqttprotocol.cpp \
     ../../mqtt/mqttclient.cpp \
     ../../models/devicestatusmanager.cpp \
     ../../models/thresholdconfig.cpp \
     ../../models/irrigationrecord.cpp \
+    ../../models/alarmrecord.cpp \
     ../../database/databasemanager.cpp \
     ../../database/irrigationrepository.cpp
 
@@ -27,6 +29,7 @@ HEADERS += \
     ../../services/irrigationpublisher.h \
     ../../services/irrigationcontrolservice.h \
     ../../services/autoirrigationpolicy.h \
+    ../../services/watershortagealarmmonitor.h \
     ../../mqtt/mqttmessage.h \
     ../../mqtt/mqttprotocol.h \
     ../../mqtt/mqttclient.h \
@@ -34,5 +37,6 @@ HEADERS += \
     ../../models/devicestatusmanager.h \
     ../../models/thresholdconfig.h \
     ../../models/irrigationrecord.h \
+    ../../models/alarmrecord.h \
     ../../database/databasemanager.h \
     ../../database/irrigationrepository.h

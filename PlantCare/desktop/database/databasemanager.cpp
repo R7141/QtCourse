@@ -510,6 +510,90 @@ bool DatabaseManager::validateSchemaV2(QString *error)
     return true;
 }
 
+bool DatabaseManager::migrateToV3(QString *error)
+{
+    // Schema v3 adds persisted alarm history (water shortage trigger/recovery
+    // and external MQTT alarm messages) as a new table. Existing tables and
+    // rows are untouched.
+    const QStringList statements = {
+        QStringLiteral(
+            "CREATE TABLE IF NOT EXISTS alarm_records ("
+            " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            " timestamp TEXT NOT NULL,"
+            " device_id TEXT NOT NULL CHECK(length(device_id) >= 1 AND length(device_id) <= 64),"
+            " alarm_type TEXT NOT NULL CHECK(alarm_type IN ('water_shortage', 'mqtt_alarm')),"
+            " event TEXT NOT NULL CHECK(event IN ('triggered', 'recovered')),"
+            " level TEXT NOT NULL CHECK(level IN ('info', 'warning', 'critical')),"
+            " source TEXT NOT NULL CHECK(source IN ('hardware', 'simulation')),"
+            " soil_moisture REAL,"
+            " threshold REAL,"
+            " message TEXT NOT NULL CHECK(length(trim(message)) > 0),"
+            " created_at TEXT NOT NULL,"
+            " CHECK(soil_moisture IS NULL OR (soil_moisture >= 0 AND soil_moisture <= 100)),"
+            " CHECK(threshold IS NULL OR (threshold >= 0 AND threshold <= 100)),"
+            " CHECK(alarm_type <> 'water_shortage' OR (soil_moisture IS NOT NULL"
+            " AND threshold IS NOT NULL AND source = 'simulation'))"
+            ")"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_alarm_timestamp"
+                       " ON alarm_records(timestamp)"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_alarm_device_timestamp"
+                       " ON alarm_records(device_id, timestamp)")
+    };
+    for (const QString &statement : statements) {
+        if (!executeStatement(statement, error)) {
+            if (error != nullptr) {
+                *error = QStringLiteral("数据库版本升级失败（v2 → v3）：%1").arg(*error);
+            }
+            return false;
+        }
+    }
+    return true;
+}
+
+bool DatabaseManager::validateSchemaV3(QString *error)
+{
+    if (!validateSchemaV2(error)) {
+        return false;
+    }
+    QSet<QString> columns;
+    if (!tableColumns(QStringLiteral("alarm_records"), &columns, error)) {
+        return false;
+    }
+    const QStringList requiredColumns = {
+        QStringLiteral("id"), QStringLiteral("timestamp"), QStringLiteral("device_id"),
+        QStringLiteral("alarm_type"), QStringLiteral("event"), QStringLiteral("level"),
+        QStringLiteral("source"), QStringLiteral("soil_moisture"), QStringLiteral("threshold"),
+        QStringLiteral("message"), QStringLiteral("created_at")
+    };
+    for (const QString &column : requiredColumns) {
+        if (!columns.contains(column)) {
+            if (error != nullptr) {
+                *error = QStringLiteral("数据库表结构校验失败：表 alarm_records 缺少列 %1")
+                             .arg(column);
+            }
+            return false;
+        }
+    }
+    QSet<QString> indexes;
+    if (!tableIndexes(QStringLiteral("alarm_records"), &indexes, error)) {
+        return false;
+    }
+    const QStringList requiredIndexes = {
+        QStringLiteral("idx_alarm_timestamp"),
+        QStringLiteral("idx_alarm_device_timestamp")
+    };
+    for (const QString &index : requiredIndexes) {
+        if (!indexes.contains(index)) {
+            if (error != nullptr) {
+                *error = QStringLiteral("数据库表结构校验失败：表 alarm_records 缺少索引 %1")
+                             .arg(index);
+            }
+            return false;
+        }
+    }
+    return true;
+}
+
 bool DatabaseManager::migrateOrInitialize(QString *error)
 {
     int version = 0;
@@ -525,15 +609,15 @@ bool DatabaseManager::migrateOrInitialize(QString *error)
     }
     if (version == kSchemaVersion) {
         // Re-validate every existing database, do not recreate or clear it.
-        return validateSchemaV2(error);
+        return validateSchemaV3(error);
     }
-    if (version == 1) {
-        // Upgrade path v1 -> v2. Validate the v1 layout first so a corrupt v1
-        // database fails with a precise "缺少列/索引" error instead of a raw
-        // ALTER TABLE failure.
-        if (!validateSchemaV1(error)) {
-            return false;
-        }
+    // Validate the existing layout before upgrading so a corrupt older database
+    // fails with a precise "缺少列/索引" error instead of a raw migration error.
+    if (version == 1 && !validateSchemaV1(error)) {
+        return false;
+    }
+    if (version == 2 && !validateSchemaV2(error)) {
+        return false;
     }
 
     if (!m_db.transaction()) {
@@ -556,10 +640,27 @@ bool DatabaseManager::migrateOrInitialize(QString *error)
         if (ok) {
             ok = validateSchemaV2(error);
         }
+        if (ok) {
+            ok = migrateToV3(error);
+        }
+        if (ok) {
+            ok = validateSchemaV3(error);
+        }
     } else if (version == 1) {
         ok = migrateToV2(error);
         if (ok) {
             ok = validateSchemaV2(error);
+        }
+        if (ok) {
+            ok = migrateToV3(error);
+        }
+        if (ok) {
+            ok = validateSchemaV3(error);
+        }
+    } else if (version == 2) {
+        ok = migrateToV3(error);
+        if (ok) {
+            ok = validateSchemaV3(error);
         }
     }
     if (ok) {

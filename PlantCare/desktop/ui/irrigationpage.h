@@ -21,6 +21,7 @@ namespace PlantCare {
 
 class AutoIrrigationPolicy;
 class IrrigationRepository;
+class WaterShortageAlarmMonitor;
 
 // Smart irrigation page (MQTT command + ACK closed loop, simulation only).
 //
@@ -39,6 +40,7 @@ public:
     explicit IrrigationPage(IrrigationRepository *repository = nullptr,
                             IrrigationControlService *control = nullptr,
                             AutoIrrigationPolicy *policy = nullptr,
+                            WaterShortageAlarmMonitor *alarmMonitor = nullptr,
                             QWidget *parent = nullptr);
 
     void updateDevices(const QList<DeviceState> &devices);
@@ -51,6 +53,7 @@ public:
     QString historyStatusText() const;
     QString stateText() const;
     QString autoStateText() const;
+    QString droughtAlarmText() const;
     QString deviceStatusText() const;
     QString selectedDeviceId() const;
     bool selectDevice(const QString &deviceId);
@@ -81,6 +84,7 @@ private slots:
     void onRequestRejected(const QString &deviceId, const QString &reason);
     void onPolicyStateChanged(const QString &text);
     void onPolicyEnabledChanged(bool enabled);
+    void onDroughtAlarmStatusChanged(const QString &text);
 
 private:
     void rebuildDeviceCombo();
@@ -94,9 +98,11 @@ private:
     IrrigationRepository *m_repository = nullptr;
     IrrigationControlService *m_control = nullptr;
     AutoIrrigationPolicy *m_policy = nullptr;
+    WaterShortageAlarmMonitor *m_alarmMonitor = nullptr;
 
     QLabel *m_soilValue = nullptr;
     QLabel *m_soilSource = nullptr;
+    QLabel *m_droughtAlarmLabel = nullptr;
     QComboBox *m_deviceCombo = nullptr;
     QSpinBox *m_durationSpin = nullptr;
     QPushButton *m_startButton = nullptr;

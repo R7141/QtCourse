@@ -17,7 +17,7 @@ class DatabaseManager : public QObject
 {
     Q_OBJECT
 public:
-    static const int kSchemaVersion = 2;
+    static const int kSchemaVersion = 3;
 
     // databasePath: empty means the default per-user application data path.
     // connectionName: empty generates a unique connection name for this object.
@@ -53,8 +53,10 @@ private:
     bool migrateOrInitialize(QString *error);
     bool migrateToV1(QString *error);
     bool migrateToV2(QString *error);
+    bool migrateToV3(QString *error);
     bool validateSchemaV1(QString *error);
     bool validateSchemaV2(QString *error);
+    bool validateSchemaV3(QString *error);
     bool readUserVersion(int *version, QString *error);
     bool tableColumns(const QString &table, QSet<QString> *columns, QString *error);
     bool tableIndexes(const QString &table, QSet<QString> *indexes, QString *error);

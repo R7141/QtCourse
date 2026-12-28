@@ -239,7 +239,10 @@ ACK payload 字段（由 `MqttProtocol::validateIrrigationAckPayload` 严格校�
 }
 ```
 
-### 4.5 灌溉命令（command，桌面端 → 独立模拟灌溉设备）
+- 当前阶段桌面端会把收到的外部 `alarm` 消息持久化到 SQLite `alarm_records`（`alarm_type=mqtt_alarm`、`event=triggered`，`level` 归一化为 `info/warning/critical`，无法识别时记为 `warning`；`message` 取自 `payload.message`），并在首页近期告警显示、重启后恢复。
+- **本地缺水告警**：桌面端依据模拟设备 `soil_moisture` 与已保存的土壤湿度上下限在本地计算（低于下限触发、达到上限恢复，迟滞控制；缺失/过期/离线/硬件设备不判定缺水），通过灌溉页标签与 `[告警]` 日志展示，并写入本地 SQLite `alarm_records`（`alarm_type=water_shortage`、`source=simulation`，事件 `triggered/recovered`），首页近期告警与活动告警状态重启后恢复；**不会向 `plantcare/v1/system/alarm` 发布**，避免桌面端自发自收重复告警。
+
+## 4.5 灌溉命令（command，桌面端 → 独立模拟灌溉设备）
 
 Topic：`plantcare/v1/device/{device_id}/command`，使用统一 JSON 信封，`msg_type="command"`，`source` 仅允许 `simulation`（本阶段只允许对模拟设备执行自动/手动灌溉）：
 

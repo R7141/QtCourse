@@ -65,6 +65,9 @@ public:
     int cooldownSec() const { return m_cooldownSec; }
     void setSoilMaxAgeSec(int seconds);
     int soilMaxAgeSec() const { return m_soilMaxAgeSec; }
+    // MQTT/Broker connection gate set by MainWindow from MqttClient state.
+    void setBrokerConnected(bool connected);
+    bool isBrokerConnected() const { return m_brokerConnected; }
 
     QString stateText() const { return m_stateText; }
     qint64 cooldownUntilSec() const { return m_cooldownUntilSec; }
@@ -104,6 +107,7 @@ private:
     int m_maxDurationSec = 30;
     int m_cooldownSec = 10;
     int m_soilMaxAgeSec = 15;
+    bool m_brokerConnected = true;
     qint64 m_cooldownUntilSec = 0;
     QSet<QString> m_handledTerminalCommands;
     QTimer *m_timer = nullptr;

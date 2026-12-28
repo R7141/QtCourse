@@ -7,11 +7,13 @@
 #include "irrigationpage.h"
 #include "plantpage.h"
 #include "settingspage.h"
+#include "../database/alarmrepository.h"
 #include "../database/databasemanager.h"
 #include "../database/irrigationrepository.h"
 #include "../database/plantrepository.h"
 #include "../database/telemetryrepository.h"
 #include "../database/thresholdrepository.h"
+#include "../models/alarmrecord.h"
 #include "../models/irrigationrecord.h"
 #include "../models/plantprofilemodel.h"
 #include "../models/telemetryrecord.h"
@@ -19,6 +21,7 @@
 #include "../services/autoirrigationpolicy.h"
 #include "../services/irrigationcontrolservice.h"
 #include "../services/irrigationpublisher.h"
+#include "../services/watershortagealarmmonitor.h"
 
 #include <QAbstractItemModel>
 #include <QButtonGroup>
@@ -267,6 +270,7 @@ MainWindow::MainWindow(const QString &databasePath, QWidget *parent)
     m_thresholdRepository = new ThresholdRepository(m_database, this);
     m_telemetryRepository = new TelemetryRepository(m_database, this);
     m_irrigationRepository = new IrrigationRepository(m_database, this);
+    m_alarmRepository = new AlarmRepository(m_database, this);
 
     // MQTT client, device state and irrigation control service exist before
     // buildUi() so the irrigation page can be wired to them.
@@ -276,6 +280,7 @@ MainWindow::MainWindow(const QString &databasePath, QWidget *parent)
     m_irrigationService = new IrrigationControlService(m_irrigationPublisher, m_deviceManager,
                                                        m_irrigationRepository, this);
     m_autoPolicy = new AutoIrrigationPolicy(m_irrigationService, m_deviceManager, this);
+    m_alarmMonitor = new WaterShortageAlarmMonitor(m_deviceManager, this);
 
     buildUi();
 
@@ -310,6 +315,7 @@ MainWindow::MainWindow(const QString &databasePath, QWidget *parent)
         bool initializedDefaults = false;
         if (m_settingsPage->loadThresholds(&loadError, &initializedDefaults)) {
             appendLog(QStringLiteral("数据库"), m_settingsPage->databaseStatusMessage());
+            m_alarmMonitor->setThresholds(m_settingsPage->thresholds());
         } else {
             appendLog(QStringLiteral("数据库"),
                       QStringLiteral("养护阈值加载失败：%1").arg(loadError));
@@ -330,6 +336,18 @@ MainWindow::MainWindow(const QString &databasePath, QWidget *parent)
         } else {
             appendLog(QStringLiteral("数据库"),
                       QStringLiteral("首页灌溉记录加载失败：%1").arg(homeHistoryError));
+        }
+
+        QVector<AlarmRecord> persistedAlarms;
+        QString alarmHistoryError;
+        if (m_alarmRepository->loadRecent(50, &persistedAlarms, &alarmHistoryError)) {
+            m_homePage->setAlarmHistory(persistedAlarms);
+            m_alarmMonitor->restoreFromHistory(persistedAlarms);
+            appendLog(QStringLiteral("数据库"),
+                      QStringLiteral("已加载告警记录 %1 条").arg(persistedAlarms.size()));
+        } else {
+            appendLog(QStringLiteral("数据库"),
+                      QStringLiteral("告警记录加载失败：%1").arg(alarmHistoryError));
         }
 
         if (m_environmentPage->reloadHistory()) {
@@ -354,6 +372,7 @@ MainWindow::MainWindow(const QString &databasePath, QWidget *parent)
 
     if (m_databaseReady) {
         m_autoPolicy->setThresholds(m_settingsPage->thresholds());
+        m_alarmMonitor->setThresholds(m_settingsPage->thresholds());
         m_irrigationPage->refreshPolicyDisplay();
     }
 
@@ -365,6 +384,12 @@ MainWindow::MainWindow(const QString &databasePath, QWidget *parent)
             this, [this](const QString &level, const QString &text) {
                 appendLog(level, text);
             });
+    connect(m_alarmMonitor, &WaterShortageAlarmMonitor::logMessage,
+            this, [this](const QString &level, const QString &text) {
+                appendLog(level, text);
+            });
+    connect(m_alarmMonitor, &WaterShortageAlarmMonitor::alarmRecordCreated,
+            this, &MainWindow::handleAlarmRecord);
     connect(m_irrigationService, &IrrigationControlService::databaseError,
             this, [this](const QString &message) {
                 appendLog(QStringLiteral("数据库"), message);
@@ -539,7 +564,7 @@ void MainWindow::buildUi()
     m_homePage = new HomePage(m_stacked);
     m_environmentPage = new EnvironmentPage(m_telemetryRepository, m_stacked);
     m_irrigationPage = new IrrigationPage(m_irrigationRepository, m_irrigationService,
-                                          m_autoPolicy, m_stacked);
+                                          m_autoPolicy, m_alarmMonitor, m_stacked);
     m_devicePage = new DevicePage(m_stacked);
     m_plantPage = new PlantPage(m_plantModel, m_stacked);
     m_settingsPage = new SettingsPage(m_thresholdRepository, m_stacked);
@@ -578,6 +603,8 @@ void MainWindow::buildUi()
     });
     connect(m_irrigationPage, &IrrigationPage::selectedDeviceChanged,
             m_autoPolicy, &AutoIrrigationPolicy::setTargetDeviceId);
+    connect(m_irrigationPage, &IrrigationPage::selectedDeviceChanged,
+            m_alarmMonitor, &WaterShortageAlarmMonitor::setTargetDeviceId);
     connect(m_settingsPage, &SettingsPage::connectRequested,
             this, &MainWindow::onConnectRequested);
     connect(m_settingsPage, &SettingsPage::disconnectRequested,
@@ -589,6 +616,7 @@ void MainWindow::buildUi()
     connect(m_settingsPage, &SettingsPage::thresholdsSaved,
             this, [this](const CareThresholds &thresholds) {
                 m_autoPolicy->setThresholds(thresholds);
+                m_alarmMonitor->setThresholds(thresholds);
                 m_irrigationPage->refreshPolicyDisplay();
                 appendLog(QStringLiteral("设置"),
                           QStringLiteral("基础养护阈值已更新并保存到本地数据库（自动灌溉仅依据 soil_moisture）"));
@@ -783,8 +811,15 @@ void MainWindow::applyConnectionState(MqttClient::ConnectionState state, const Q
     m_topMqttLabel->setText(QStringLiteral("MQTT：%1").arg(label));
     m_topMqttDot->setStyleSheet(
         QStringLiteral("background-color:%1; border-radius:5px;").arg(connectionColor(state)));
+    const bool connected = state == MqttClient::ConnectionState::Connected;
     if (m_irrigationPage != nullptr) {
-        m_irrigationPage->setBrokerConnected(state == MqttClient::ConnectionState::Connected);
+        m_irrigationPage->setBrokerConnected(connected);
+    }
+    if (m_autoPolicy != nullptr) {
+        m_autoPolicy->setBrokerConnected(connected);
+    }
+    if (m_alarmMonitor != nullptr) {
+        m_alarmMonitor->setBrokerConnected(connected);
     }
 }
 
@@ -830,14 +865,23 @@ void MainWindow::onMessageParsed(const MqttMessage &message)
     // staleMessageIgnored (logged as [忽略]) without changing stored state.
     const bool accepted = m_deviceManager->applyMessage(message);
     if (accepted && message.type == MqttMessageType::Alarm) {
-        const QString level = message.payload.value(QStringLiteral("level"))
-                                  .toString(QStringLiteral("未分级"));
+        const QString rawLevel = message.payload.value(QStringLiteral("level"))
+                                     .toString().trimmed().toLower();
         const QString content = message.payload.value(QStringLiteral("message"))
                                     .toString(QStringLiteral("（无告警内容）"));
-        m_homePage->addAlarm(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss")),
-                             message.deviceId,
-                             level.isEmpty() ? QStringLiteral("未分级") : level,
-                             content.isEmpty() ? QStringLiteral("（无告警内容）") : content);
+        AlarmRecord record;
+        const QDateTime now = QDateTime::currentDateTime();
+        record.timestamp = now.toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+        record.deviceId = message.deviceId;
+        record.alarmType = QStringLiteral("mqtt_alarm");
+        record.event = QStringLiteral("triggered");
+        record.level = (rawLevel == QLatin1String("critical")
+                        || rawLevel == QLatin1String("info"))
+            ? rawLevel : QStringLiteral("warning");
+        record.source = sourceToString(message.source);
+        record.message = content.trimmed().isEmpty() ? QStringLiteral("（无告警内容）") : content;
+        record.createdAt = now.toString(Qt::ISODateWithMs);
+        handleAlarmRecord(record);
     }
 }
 
@@ -910,6 +954,32 @@ void MainWindow::onDeviceStateChanged(const DeviceState &state, const QString &r
     if (m_autoPolicy != nullptr) {
         m_autoPolicy->evaluate();
     }
+    if (m_alarmMonitor != nullptr) {
+        m_alarmMonitor->evaluate();
+    }
+}
+
+void MainWindow::handleAlarmRecord(const AlarmRecord &record)
+{
+    if (record.alarmType == QLatin1String("mqtt_alarm")) {
+        appendLog(QStringLiteral("告警"),
+                  QStringLiteral("外部 MQTT 告警 device=%1 level=%2 message=%3")
+                      .arg(record.deviceId, record.level, record.message));
+    }
+    AlarmRecord stored = record;
+    if (m_alarmRepository != nullptr) {
+        QString error;
+        if (m_alarmRepository->insert(&stored, &error)) {
+            appendLog(QStringLiteral("数据库"),
+                      QStringLiteral("告警记录已写入 SQLite：id=%1 type=%2 event=%3 device=%4 level=%5")
+                          .arg(stored.id)
+                          .arg(stored.alarmType, stored.event, stored.deviceId, stored.level));
+        } else {
+            appendLog(QStringLiteral("数据库"),
+                      QStringLiteral("告警记录写入数据库失败：%1").arg(error));
+        }
+    }
+    m_homePage->addAlarm(record.timestamp, record.deviceId, record.level, record.message);
 }
 
 void MainWindow::refreshDeviceViews()

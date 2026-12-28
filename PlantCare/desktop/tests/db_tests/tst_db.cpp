@@ -1,10 +1,12 @@
 #include <QtTest>
 
+#include "../../database/alarmrepository.h"
 #include "../../database/databasemanager.h"
 #include "../../database/irrigationrepository.h"
 #include "../../database/plantrepository.h"
 #include "../../database/telemetryrepository.h"
 #include "../../database/thresholdrepository.h"
+#include "../../models/alarmrecord.h"
 #include "../../models/irrigationrecord.h"
 #include "../../models/plantprofile.h"
 #include "../../models/telemetryrecord.h"
@@ -77,6 +79,30 @@ TelemetryRecord hardwareRecord(const QString &deviceId, qint64 seq, qint64 times
     return record;
 }
 
+AlarmRecord waterShortageAlarm(const QString &deviceId, const QString &event,
+                               double soilMoisture, double threshold, const QString &timestamp)
+{
+    AlarmRecord record;
+    record.timestamp = timestamp;
+    record.deviceId = deviceId;
+    record.alarmType = QStringLiteral("water_shortage");
+    record.event = event;
+    record.level = event == QLatin1String("recovered") ? QStringLiteral("info")
+                                                        : QStringLiteral("warning");
+    record.source = QStringLiteral("simulation");
+    record.hasSoilMoisture = true;
+    record.soilMoisture = soilMoisture;
+    record.hasThreshold = true;
+    record.threshold = threshold;
+    record.message = event == QLatin1String("recovered")
+        ? QStringLiteral("缺水告警恢复：土壤湿度 %1% 已达到上限 %2%（设备 %3，仅模拟土壤湿度）")
+              .arg(soilMoisture, 0, 'f', 1).arg(threshold, 0, 'f', 1).arg(deviceId)
+        : QStringLiteral("缺水告警：土壤湿度 %1% 低于下限 %2%（设备 %3，仅模拟土壤湿度；达到上限 70.0% 后恢复）")
+              .arg(soilMoisture, 0, 'f', 1).arg(threshold, 0, 'f', 1).arg(deviceId);
+    record.createdAt = QStringLiteral("2026-12-28T10:00:00.000");
+    return record;
+}
+
 QStringList queryStrings(const QSqlDatabase &db, const QString &sql)
 {
     QStringList values;
@@ -138,6 +164,8 @@ private slots:
     void telemetryRepositoryQueryFiltersSortPagination();
     void irrigationRepositorySimulationPersistence();
     void migrationV1ToV2PreservesData();
+    void migrationV2ToV3PreservesData();
+    void alarmRepositoryPersistenceAndRestart();
     void walDataSurvivesAbnormalRestart();
 };
 
@@ -181,13 +209,14 @@ void TestDb::initSchemaIdempotentAndIndexes()
         QVERIFY(db.isOpen());
         QVERIFY(QFileInfo::exists(path));
         QCOMPARE(db.schemaVersion(), DatabaseManager::kSchemaVersion);
-        QCOMPARE(db.schemaVersion(), 2);
+        QCOMPARE(db.schemaVersion(), 3);
 
         QSqlDatabase raw = db.database();
         const QStringList tables = queryStrings(raw,
             QStringLiteral("SELECT name FROM sqlite_master WHERE type='table'"
                            " AND name NOT LIKE 'sqlite_%' ORDER BY name"));
-        QCOMPARE(tables, QStringList() << QStringLiteral("irrigation_records")
+        QCOMPARE(tables, QStringList() << QStringLiteral("alarm_records")
+                                       << QStringLiteral("irrigation_records")
                                        << QStringLiteral("plants")
                                        << QStringLiteral("telemetry_records")
                                        << QStringLiteral("threshold_config"));
@@ -203,7 +232,9 @@ void TestDb::initSchemaIdempotentAndIndexes()
         const QStringList indexes = queryStrings(raw,
             QStringLiteral("SELECT name FROM sqlite_master WHERE type='index'"
                            " AND name LIKE 'idx_%' ORDER BY name"));
-        QCOMPARE(indexes, QStringList() << QStringLiteral("idx_irrigation_command_id")
+        QCOMPARE(indexes, QStringList() << QStringLiteral("idx_alarm_device_timestamp")
+                                        << QStringLiteral("idx_alarm_timestamp")
+                                        << QStringLiteral("idx_irrigation_command_id")
                                         << QStringLiteral("idx_irrigation_device_timestamp")
                                         << QStringLiteral("idx_irrigation_timestamp")
                                         << QStringLiteral("idx_plants_name")
@@ -211,7 +242,7 @@ void TestDb::initSchemaIdempotentAndIndexes()
                                         << QStringLiteral("idx_telemetry_source_timestamp")
                                         << QStringLiteral("idx_telemetry_timestamp"));
 
-        QCOMPARE(scalarInt(raw, QStringLiteral("PRAGMA user_version")), 2);
+        QCOMPARE(scalarInt(raw, QStringLiteral("PRAGMA user_version")), 3);
         QCOMPARE(scalarInt(raw, QStringLiteral("PRAGMA foreign_keys")), 1);
         QCOMPARE(queryStrings(raw, QStringLiteral("PRAGMA journal_mode")).value(0).toLower(),
                  QStringLiteral("wal"));
@@ -274,7 +305,7 @@ void TestDb::initSchemaIdempotentAndIndexes()
         DatabaseManager db2(path);
         QString error;
         QVERIFY2(db2.open(&error), qPrintable(error));
-        QCOMPARE(db2.schemaVersion(), 2);
+        QCOMPARE(db2.schemaVersion(), 3);
         PlantRepository plants(&db2);
         QVector<PlantProfile> loadedPlants;
         QVERIFY2(plants.loadAll(&loadedPlants, &error), qPrintable(error));
@@ -317,7 +348,7 @@ void TestDb::databaseOpenAndSchemaExceptions()
         QString error;
         QVERIFY2(db.open(&error), qPrintable(error));
         QVERIFY(QFileInfo::exists(missing));
-        QCOMPARE(db.schemaVersion(), 2);
+        QCOMPARE(db.schemaVersion(), 3);
     }
 
     // 2) Unwritable/uncreatable directory: an existing regular file blocks mkpath.
@@ -1430,10 +1461,14 @@ void TestDb::migrationV1ToV2PreservesData()
         DatabaseManager db(path);
         QString error;
         QVERIFY2(db.open(&error), qPrintable(error));
-        QCOMPARE(db.schemaVersion(), 2);
-        QCOMPARE(scalarInt(db.database(), QStringLiteral("PRAGMA user_version")), 2);
+        QCOMPARE(db.schemaVersion(), 3);
+        QCOMPARE(scalarInt(db.database(), QStringLiteral("PRAGMA user_version")), 3);
 
-        // v2 columns and indexes exist after the in-place ALTER TABLE migration.
+        // v2 columns and indexes exist after the in-place ALTER TABLE migration;
+        // the v3 alarm_records table is added by the same upgrade chain.
+        QVERIFY(queryStrings(db.database(),
+                    QStringLiteral("SELECT name FROM sqlite_master WHERE type='table'"
+                                   " AND name='alarm_records'")).contains(QStringLiteral("alarm_records")));
         const QStringList columns = queryStrings(db.database(),
             QStringLiteral("SELECT name FROM pragma_table_info('irrigation_records')"));
         QVERIFY(columns.contains(QStringLiteral("device_id")));
@@ -1516,13 +1551,284 @@ void TestDb::migrationV1ToV2PreservesData()
         DatabaseManager db2(path);
         QString error;
         QVERIFY2(db2.open(&error), qPrintable(error));
-        QCOMPARE(db2.schemaVersion(), 2);
+        QCOMPARE(db2.schemaVersion(), 3);
         IrrigationRepository repo(&db2);
         QVector<IrrigationRecord> loaded;
         QVERIFY2(repo.loadRecent(10, &loaded, &error), qPrintable(error));
         QCOMPARE(loaded.size(), 2);
         QCOMPARE(loaded.at(0).mode, QStringLiteral("automatic"));
         QCOMPARE(loaded.at(1).timestamp, QStringLiteral("2026-12-28 09:00:00"));
+    }
+}
+
+void TestDb::migrationV2ToV3PreservesData()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("legacy-v2.db"));
+
+    // Real schema-v2 layout (v1 tables + v2 irrigation columns/indexes) with
+    // one existing control-loop irrigation row, then upgrade in place to v3.
+    createRawDatabase(path, QStringList()
+        << QStringLiteral("CREATE TABLE plants (id INTEGER PRIMARY KEY, name TEXT, type TEXT,"
+                          " temperature_min REAL, temperature_max REAL, air_humidity_min REAL,"
+                          " air_humidity_max REAL, soil_moisture_min REAL, soil_moisture_max REAL,"
+                          " light_requirement TEXT, remark TEXT, created_at TEXT, updated_at TEXT)")
+        << QStringLiteral("CREATE TABLE threshold_config (id INTEGER PRIMARY KEY,"
+                          " temperature_min REAL, temperature_max REAL, air_humidity_min REAL,"
+                          " air_humidity_max REAL, soil_moisture_min REAL, soil_moisture_max REAL,"
+                          " light_min REAL, light_max REAL, updated_at TEXT)")
+        << QStringLiteral("CREATE TABLE telemetry_records (id INTEGER PRIMARY KEY,"
+                          " device_id TEXT, source TEXT, timestamp INTEGER, seq INTEGER,"
+                          " temperature REAL, air_humidity REAL, light REAL, soil_moisture REAL,"
+                          " has_temperature INTEGER, has_air_humidity INTEGER, has_light INTEGER,"
+                          " has_soil_moisture INTEGER, received_at TEXT)")
+        << QStringLiteral("CREATE TABLE irrigation_records (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                          " timestamp TEXT NOT NULL, trigger_type TEXT NOT NULL, duration INTEGER,"
+                          " result TEXT NOT NULL, source TEXT NOT NULL,"
+                          " remark TEXT NOT NULL DEFAULT '', device_id TEXT NOT NULL DEFAULT '',"
+                          " command_id TEXT NOT NULL DEFAULT '', mode TEXT NOT NULL DEFAULT 'manual',"
+                          " ack_result TEXT NOT NULL DEFAULT '',"
+                          " failure_reason TEXT NOT NULL DEFAULT '')")
+        << QStringLiteral("CREATE INDEX idx_plants_name ON plants(name)")
+        << QStringLiteral("CREATE INDEX idx_telemetry_device_timestamp"
+                          " ON telemetry_records(device_id, timestamp)")
+        << QStringLiteral("CREATE INDEX idx_telemetry_timestamp ON telemetry_records(timestamp)")
+        << QStringLiteral("CREATE INDEX idx_telemetry_source_timestamp"
+                          " ON telemetry_records(source, timestamp)")
+        << QStringLiteral("CREATE INDEX idx_irrigation_timestamp ON irrigation_records(timestamp)")
+        << QStringLiteral("CREATE INDEX idx_irrigation_device_timestamp"
+                          " ON irrigation_records(device_id, timestamp)")
+        << QStringLiteral("CREATE INDEX idx_irrigation_command_id"
+                          " ON irrigation_records(command_id)")
+        << QStringLiteral("INSERT INTO irrigation_records (timestamp, trigger_type, duration,"
+                          " result, source, remark, device_id, command_id, mode, ack_result,"
+                          " failure_reason) VALUES ('2026-12-28 11:00:00',"
+                          " '手动灌溉（模拟设备）', 2,"
+                          " '执行成功（仅模拟，灌溉时长 2 秒，不代表真实硬件执行）', 'simulation',"
+                          " 'legacy-v2-row', 'PLANT_SIM_IRR_001', 'irr-1798276000000-1',"
+                          " 'manual', 'success', '')")
+        << QStringLiteral("PRAGMA user_version = 2"));
+
+    {
+        DatabaseManager db(path);
+        QString error;
+        QVERIFY2(db.open(&error), qPrintable(error));
+        QCOMPARE(db.schemaVersion(), 3);
+        QCOMPARE(scalarInt(db.database(), QStringLiteral("PRAGMA user_version")), 3);
+
+        // Existing irrigation row is untouched.
+        IrrigationRepository irrigation(&db);
+        QVector<IrrigationRecord> rows;
+        QVERIFY2(irrigation.loadRecent(10, &rows, &error), qPrintable(error));
+        QCOMPARE(rows.size(), 1);
+        QCOMPARE(rows.at(0).deviceId, QStringLiteral("PLANT_SIM_IRR_001"));
+        QCOMPARE(rows.at(0).commandId, QStringLiteral("irr-1798276000000-1"));
+        QCOMPARE(rows.at(0).ackResult, QStringLiteral("success"));
+        QCOMPARE(rows.at(0).remark, QStringLiteral("legacy-v2-row"));
+
+        // alarm_records table + indexes created by v3 migration.
+        QVERIFY(queryStrings(db.database(),
+                    QStringLiteral("SELECT name FROM sqlite_master WHERE type='table'"
+                                   " AND name='alarm_records'")).contains(QStringLiteral("alarm_records")));
+        const QStringList alarmIndexes = queryStrings(db.database(),
+            QStringLiteral("SELECT name FROM sqlite_master WHERE type='index'"
+                           " AND tbl_name='alarm_records' AND name LIKE 'idx_%' ORDER BY name"));
+        QCOMPARE(alarmIndexes, QStringList() << QStringLiteral("idx_alarm_device_timestamp")
+                                             << QStringLiteral("idx_alarm_timestamp"));
+
+        AlarmRepository alarms(&db);
+        AlarmRecord alarm = waterShortageAlarm(QStringLiteral("PLANT_SIM_IRR_001"),
+                                               QStringLiteral("triggered"), 20.0, 25.0,
+                                               QStringLiteral("2026-12-28 11:05:00"));
+        QVERIFY2(alarms.insert(&alarm, &error), qPrintable(error));
+        QVERIFY(alarm.id > 0);
+        QVector<AlarmRecord> loadedAlarms;
+        QVERIFY2(alarms.loadRecent(10, &loadedAlarms, &error), qPrintable(error));
+        QCOMPARE(loadedAlarms.size(), 1);
+        QCOMPARE(loadedAlarms.at(0).alarmType, QStringLiteral("water_shortage"));
+        QCOMPARE(loadedAlarms.at(0).event, QStringLiteral("triggered"));
+        QCOMPARE(loadedAlarms.at(0).soilMoisture, 20.0);
+        QCOMPARE(loadedAlarms.at(0).threshold, 25.0);
+    }
+
+    // Reopen: v3 schema validation passes, both tables persist.
+    {
+        DatabaseManager db2(path);
+        QString error;
+        QVERIFY2(db2.open(&error), qPrintable(error));
+        QCOMPARE(db2.schemaVersion(), 3);
+        AlarmRepository alarms(&db2);
+        QVector<AlarmRecord> loadedAlarms;
+        QVERIFY2(alarms.loadRecent(10, &loadedAlarms, &error), qPrintable(error));
+        QCOMPARE(loadedAlarms.size(), 1);
+        IrrigationRepository irrigation(&db2);
+        QVector<IrrigationRecord> rows;
+        QVERIFY2(irrigation.loadRecent(10, &rows, &error), qPrintable(error));
+        QCOMPARE(rows.size(), 1);
+        QCOMPARE(rows.at(0).deviceId, QStringLiteral("PLANT_SIM_IRR_001"));
+    }
+}
+
+void TestDb::alarmRepositoryPersistenceAndRestart()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("alarms.db"));
+    qint64 firstId = -1;
+
+    {
+        DatabaseManager db(path);
+        QString error;
+        QVERIFY2(db.open(&error), qPrintable(error));
+        AlarmRepository repo(&db);
+        QVector<AlarmRecord> loaded;
+        QVERIFY2(repo.loadRecent(10, &loaded, &error), qPrintable(error));
+        QCOMPARE(loaded.size(), 0);
+
+        // Water shortage trigger.
+        AlarmRecord triggered = waterShortageAlarm(QStringLiteral("PLANT_SIM_IRR_001"),
+                                                    QStringLiteral("triggered"), 20.0, 25.0,
+                                                    QStringLiteral("2026-12-28 10:00:00"));
+        QVERIFY2(repo.insert(&triggered, &error), qPrintable(error));
+        QVERIFY(triggered.id > 0);
+        firstId = triggered.id;
+
+        // External MQTT alarm (nullable soil moisture/threshold, hardware source).
+        AlarmRecord mqttAlarm;
+        mqttAlarm.timestamp = QStringLiteral("2026-12-28 10:01:00");
+        mqttAlarm.deviceId = QStringLiteral("PLANT_HW_001");
+        mqttAlarm.alarmType = QStringLiteral("mqtt_alarm");
+        mqttAlarm.event = QStringLiteral("triggered");
+        mqttAlarm.level = QStringLiteral("critical");
+        mqttAlarm.source = QStringLiteral("hardware");
+        mqttAlarm.message = QStringLiteral("设备温度过高");
+        mqttAlarm.createdAt = QStringLiteral("2026-12-28T10:01:00.000");
+        QVERIFY2(repo.insert(&mqttAlarm, &error), qPrintable(error));
+
+        // Water shortage recovery at the same second as another record: id DESC tie-break.
+        AlarmRecord recovered = waterShortageAlarm(QStringLiteral("PLANT_SIM_IRR_001"),
+                                                    QStringLiteral("recovered"), 75.0, 70.0,
+                                                    QStringLiteral("2026-12-28 10:00:00"));
+        QVERIFY2(repo.insert(&recovered, &error), qPrintable(error));
+
+        QVERIFY2(repo.loadRecent(10, &loaded, &error), qPrintable(error));
+        QCOMPARE(loaded.size(), 3);
+        // Newest first: 10:01 MQTT alarm, then 10:00 recovery (higher id) then trigger.
+        QCOMPARE(loaded.at(0).alarmType, QStringLiteral("mqtt_alarm"));
+        QCOMPARE(loaded.at(0).deviceId, QStringLiteral("PLANT_HW_001"));
+        QCOMPARE(loaded.at(0).level, QStringLiteral("critical"));
+        QCOMPARE(loaded.at(0).source, QStringLiteral("hardware"));
+        QVERIFY(!loaded.at(0).hasSoilMoisture);
+        QVERIFY(!loaded.at(0).hasThreshold);
+        QCOMPARE(loaded.at(0).soilMoisture, 0.0);
+        QCOMPARE(loaded.at(0).threshold, 0.0);
+        QCOMPARE(loaded.at(0).message, QStringLiteral("设备温度过高"));
+        QCOMPARE(loaded.at(1).id, recovered.id);
+        QCOMPARE(loaded.at(1).event, QStringLiteral("recovered"));
+        QCOMPARE(loaded.at(1).level, QStringLiteral("info"));
+        QCOMPARE(loaded.at(1).threshold, 70.0);
+        QCOMPARE(loaded.at(2).id, firstId);
+        QCOMPARE(loaded.at(2).alarmType, QStringLiteral("water_shortage"));
+        QCOMPARE(loaded.at(2).soilMoisture, 20.0);
+        QVERIFY(loaded.at(2).hasSoilMoisture && loaded.at(2).hasThreshold);
+
+        QVector<AlarmRecord> limited;
+        QVERIFY2(repo.loadRecent(2, &limited, &error), qPrintable(error));
+        QCOMPARE(limited.size(), 2);
+        QCOMPARE(limited.at(0).alarmType, QStringLiteral("mqtt_alarm"));
+        QCOMPARE(limited.at(1).id, recovered.id);
+
+        // Invalid alarms are rejected and not stored.
+        auto expectRejected = [&](AlarmRecord bad, const QString &expected) {
+            bad.id = -1;
+            const int before = scalarInt(db.database(),
+                                         QStringLiteral("SELECT COUNT(*) FROM alarm_records"));
+            QString rejectError;
+            QVERIFY(!repo.insert(&bad, &rejectError));
+            QVERIFY2(rejectError.contains(QStringLiteral("告警记录数据非法")),
+                     qPrintable(rejectError));
+            QVERIFY2(rejectError.contains(expected), qPrintable(rejectError));
+            QCOMPARE(scalarInt(db.database(),
+                               QStringLiteral("SELECT COUNT(*) FROM alarm_records")), before);
+        };
+        AlarmRecord bad = triggered;
+        bad.alarmType = QStringLiteral("unknown");
+        expectRejected(bad, QStringLiteral("water_shortage 或 mqtt_alarm"));
+        bad = triggered;
+        bad.event = QStringLiteral("ack");
+        expectRejected(bad, QStringLiteral("triggered 或 recovered"));
+        bad = triggered;
+        bad.level = QStringLiteral("debug");
+        expectRejected(bad, QStringLiteral("info、warning 或 critical"));
+        bad = triggered;
+        bad.source = QStringLiteral("hardware");
+        expectRejected(bad, QStringLiteral("仅允许来自 simulation"));
+        bad = triggered;
+        bad.hasSoilMoisture = false;
+        bad.soilMoisture = 0.0;
+        expectRejected(bad, QStringLiteral("必须包含土壤湿度与阈值"));
+        bad = triggered;
+        bad.soilMoisture = 101.0;
+        expectRejected(bad, QStringLiteral("0~100"));
+        bad = triggered;
+        bad.message = QStringLiteral("soil low");
+        expectRejected(bad, QStringLiteral("明确标注“模拟”"));
+        bad = triggered;
+        bad.message = QStringLiteral("   ");
+        expectRejected(bad, QStringLiteral("告警内容不能为空"));
+        bad = triggered;
+        bad.deviceId = QStringLiteral("bad id!");
+        expectRejected(bad, QStringLiteral("设备 ID 无效"));
+        bad = triggered;
+        bad.timestamp = QStringLiteral("2026/12/28 10:00:00");
+        expectRejected(bad, QStringLiteral("时间格式无效"));
+        bad = mqttAlarm;
+        bad.event = QStringLiteral("recovered");
+        expectRejected(bad, QStringLiteral("只能为 triggered"));
+
+        // Invalid load arguments and closed database fail explicitly.
+        QVERIFY(!repo.loadRecent(0, &loaded, &error));
+        QVERIFY2(error.contains(QStringLiteral("1~1000")), qPrintable(error));
+        QVERIFY(!repo.loadRecent(10, nullptr, &error));
+        QVERIFY2(error.contains(QStringLiteral("输出参数为空")), qPrintable(error));
+        db.close();
+        AlarmRecord offline = triggered;
+        offline.id = -1;
+        QVERIFY(!repo.insert(&offline, &error));
+        QVERIFY2(error.contains(QStringLiteral("数据库尚未打开")), qPrintable(error));
+        QVERIFY(!repo.loadRecent(10, &loaded, &error));
+        QVERIFY2(error.contains(QStringLiteral("数据库尚未打开")), qPrintable(error));
+    }
+
+    // Restart: all three alarm records persist with full fields.
+    {
+        DatabaseManager db2(path);
+        QString error;
+        QVERIFY2(db2.open(&error), qPrintable(error));
+        QCOMPARE(db2.schemaVersion(), 3);
+        AlarmRepository repo(&db2);
+        QVector<AlarmRecord> loaded;
+        QVERIFY2(repo.loadRecent(10, &loaded, &error), qPrintable(error));
+        QCOMPARE(loaded.size(), 3);
+        QCOMPARE(loaded.at(0).alarmType, QStringLiteral("mqtt_alarm"));
+        bool sawTriggered = false;
+        bool sawRecovered = false;
+        for (const AlarmRecord &record : loaded) {
+            QVERIFY(validateAlarmRecord(record).isEmpty());
+            if (record.alarmType == QLatin1String("water_shortage")) {
+                if (record.event == QLatin1String("triggered")) {
+                    sawTriggered = true;
+                    QCOMPARE(record.soilMoisture, 20.0);
+                    QCOMPARE(record.threshold, 25.0);
+                } else {
+                    sawRecovered = true;
+                    QCOMPARE(record.soilMoisture, 75.0);
+                    QCOMPARE(record.threshold, 70.0);
+                }
+            }
+        }
+        QVERIFY(sawTriggered && sawRecovered);
     }
 }
 
@@ -1575,7 +1881,7 @@ void TestDb::walDataSurvivesAbnormalRestart()
     {
         DatabaseManager recovered(copyPath);
         QVERIFY2(recovered.open(&error), qPrintable(error));
-        QCOMPARE(recovered.schemaVersion(), 2);
+        QCOMPARE(recovered.schemaVersion(), 3);
 
         PlantRepository recoveredPlants(&recovered);
         QVector<PlantProfile> loadedPlants;

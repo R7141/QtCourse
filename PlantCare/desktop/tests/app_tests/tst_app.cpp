@@ -1,10 +1,12 @@
 #include <QtTest>
 
+#include "../../database/alarmrepository.h"
 #include "../../database/databasemanager.h"
 #include "../../database/irrigationrepository.h"
 #include "../../database/plantrepository.h"
 #include "../../database/telemetryrepository.h"
 #include "../../database/thresholdrepository.h"
+#include "../../models/alarmrecord.h"
 #include "../../models/devicestatusmanager.h"
 #include "../../models/irrigationrecord.h"
 #include "../../models/plantprofile.h"
@@ -16,6 +18,7 @@
 #include "../../mqtt/mqttprotocol.h"
 #include "../../services/autoirrigationpolicy.h"
 #include "../../services/irrigationcontrolservice.h"
+#include "../../services/watershortagealarmmonitor.h"
 #include "../../services/irrigationpublisher.h"
 #include "../../ui/environmentpage.h"
 #include "../../ui/homepage.h"
@@ -304,6 +307,7 @@ private slots:
     void mainWindowDeviceUpdatesAndSimulation();
     void mainWindowRestartRecovery();
     void irrigationAutoPolicyUiDefaults();
+    void waterShortageAlarmUiPersistenceAndRecovery();
     void mainWindowDatabaseFailureVisible();
 };
 
@@ -1155,7 +1159,7 @@ void TestApp::mainWindowNavigation()
     logFile.close();
     QVERIFY2(logText.contains(QStringLiteral("数据库已就绪")), qPrintable(logText.left(400)));
     QVERIFY(logText.contains(QFileInfo(dbPath).fileName()));
-    QVERIFY(logText.contains(QStringLiteral("schema v2")));
+    QVERIFY(logText.contains(QStringLiteral("schema v3")));
     QVERIFY(logText.contains(QStringLiteral("已加载植物档案 0 份")));
 }
 
@@ -1343,6 +1347,28 @@ void TestApp::mainWindowDeviceUpdatesAndSimulation()
     QCOMPARE(cellText(alarmTable, 0, 3), QStringLiteral("模拟土壤湿度过低"));
     QVERIFY(window.findChild<QLabel *>(QStringLiteral("homeAlarmEmptyLabel"))->isHidden());
     QCOMPARE(cellText(deviceTable, 1, 10), QStringLiteral("alarm"));
+    QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                ->toPlainText().contains(QStringLiteral("外部 MQTT 告警")));
+    QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                ->toPlainText().contains(QStringLiteral("模拟土壤湿度过低")));
+    QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                ->toPlainText().contains(QStringLiteral("告警记录已写入 SQLite")));
+    {
+        QVector<AlarmRecord> persistedAlarms;
+        QString alarmError;
+        QVERIFY2(window.alarmRepository()->loadRecent(10, &persistedAlarms, &alarmError),
+                 qPrintable(alarmError));
+        QCOMPARE(persistedAlarms.size(), 1);
+        const AlarmRecord &persisted = persistedAlarms.at(0);
+        QCOMPARE(persisted.alarmType, QStringLiteral("mqtt_alarm"));
+        QCOMPARE(persisted.event, QStringLiteral("triggered"));
+        QCOMPARE(persisted.deviceId, QStringLiteral("PLANT_SIM_001"));
+        QCOMPARE(persisted.level, QStringLiteral("warning"));
+        QCOMPARE(persisted.source, QStringLiteral("simulation"));
+        QCOMPARE(persisted.message, QStringLiteral("模拟土壤湿度过低"));
+        QVERIFY(!persisted.hasSoilMoisture);
+        QVERIFY(!persisted.hasThreshold);
+    }
 
     // Stale sequence numbers and invalid field values are never persisted:
     // stale messages never reach deviceStateChanged, and records rejected by
@@ -1979,9 +2005,10 @@ void TestApp::mainWindowRestartRecovery()
         QVERIFY(!irrigationHistory.at(0).commandId.isEmpty());
         QCOMPARE(irrigationHistory.at(0).durationSeconds, 1);
         QVERIFY(irrigationHistory.at(0).result.contains(QStringLiteral("执行成功（仅模拟")));
-        // Database reopened as schema v2 and the irrigation history was loaded
+        // Database reopened as schema v3 and the irrigation history was loaded
         // at startup by the fresh window.
-        QCOMPARE(window.databaseManager()->schemaVersion(), 2);
+        QCOMPARE(window.databaseManager()->schemaVersion(), 3);
+        QVERIFY(labelText(&window, QStringLiteral("irrigationDroughtAlarmLabel")).size() > 0);
     }
 }
 
@@ -2036,9 +2063,49 @@ void TestApp::irrigationAutoPolicyUiDefaults()
     deviceCombo->setCurrentIndex(index);
     QCoreApplication::processEvents();
     QTRY_COMPARE(window.autoIrrigationPolicy()->targetDeviceId(), device);
+    QTRY_COMPARE(window.alarmMonitor()->targetDeviceId(), device);
 
-    // Still off: no automatic command was issued.
+    // Still off: no automatic command was issued and no drought alarm was
+    // evaluated while MQTT was disconnected.
     QVERIFY(fakePublisher.published.isEmpty());
+    QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("MQTT 未连接")));
+    QCOMPARE(window.findChild<QTableWidget *>(QStringLiteral("homeAlarmTable"))->rowCount(), 0);
+
+    // Simulate an established MQTT connection (fake publisher seam): the local
+    // drought alarm monitor evaluates the fresh simulated soil_moisture 20%
+    // (< 25%) independently of the still-disabled automatic irrigation.
+    window.autoIrrigationPolicy()->setBrokerConnected(true);
+    window.alarmMonitor()->setBrokerConnected(true);
+    QCoreApplication::processEvents();
+    QVERIFY(window.alarmMonitor()->isAlarmActive());
+    QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("缺水告警")));
+    QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("仅模拟土壤湿度")));
+    QTableWidget *autoAlarmTable = window.findChild<QTableWidget *>(
+        QStringLiteral("homeAlarmTable"));
+    QCOMPARE(autoAlarmTable->rowCount(), 1);
+    QCOMPARE(cellText(autoAlarmTable, 0, 1), device);
+    QCOMPARE(cellText(autoAlarmTable, 0, 2), QStringLiteral("warning"));
+    QVERIFY(cellText(autoAlarmTable, 0, 3).contains(QStringLiteral("缺水告警")));
+    QVERIFY(cellText(autoAlarmTable, 0, 3).contains(QStringLiteral("模拟")));
+    QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                ->toPlainText().contains(QStringLiteral("缺水告警")));
+    QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                ->toPlainText().contains(QStringLiteral("仅模拟土壤湿度")));
+    QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                ->toPlainText().contains(QStringLiteral("告警记录已写入 SQLite")));
+    {
+        QVector<AlarmRecord> persistedAlarms;
+        QString alarmError;
+        QVERIFY2(window.alarmRepository()->loadRecent(10, &persistedAlarms, &alarmError),
+                 qPrintable(alarmError));
+        QCOMPARE(persistedAlarms.size(), 1);
+        QCOMPARE(persistedAlarms.at(0).alarmType, QStringLiteral("water_shortage"));
+        QCOMPARE(persistedAlarms.at(0).event, QStringLiteral("triggered"));
+        QCOMPARE(persistedAlarms.at(0).soilMoisture, 20.0);
+        QCOMPARE(persistedAlarms.at(0).threshold, 25.0);
+        QCOMPARE(persistedAlarms.at(0).source, QStringLiteral("simulation"));
+    }
+    QVERIFY(fakePublisher.published.isEmpty()); // alarm alone does not start irrigation
     window.autoIrrigationPolicy()->setAutoDurationSec(2);
     window.irrigationPage()->refreshPolicyDisplay();
     QVERIFY(labelText(&window, QStringLiteral("autoIrrigationConfigLabel"))
@@ -2071,6 +2138,152 @@ void TestApp::irrigationAutoPolicyUiDefaults()
     QVERIFY(labelText(&window, QStringLiteral("autoIrrigationStateLabel"))
                 .contains(QStringLiteral("已停用")));
     QCOMPARE(fakePublisher.published.size(), 1);
+}
+
+void TestApp::waterShortageAlarmUiPersistenceAndRecovery()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dbPath = dir.filePath(QStringLiteral("alarm-ui.db"));
+    const QString device = QStringLiteral("PLANT_SIM_ALARM_001");
+
+    // ---- first run: real page/monitor/persistence path triggers the alarm ----
+    {
+        MainWindow window(dbPath);
+        FakeIrrigationPublisher fakePublisher;
+        window.setIrrigationPublisherForTest(&fakePublisher);
+        window.show();
+        QTest::qWait(30);
+        QVERIFY2(window.databaseReady(), qPrintable(window.databaseInitError()));
+        QCOMPARE(window.databaseManager()->schemaVersion(), 3);
+        window.autoIrrigationPolicy()->setBrokerConnected(true);
+        window.alarmMonitor()->setBrokerConnected(true);
+
+        DeviceStatusManager *manager = window.deviceStatusManager();
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        QVERIFY(manager->applyMessage(makeStatus(device, MqttSource::Simulation, 1, now, true)));
+        QVERIFY(manager->applyMessage(makeHeartbeat(device, MqttSource::Simulation, 2, now)));
+        QJsonObject soilPayload;
+        soilPayload.insert(QStringLiteral("temperature"), 25.0);
+        soilPayload.insert(QStringLiteral("air_humidity"), 62.0);
+        soilPayload.insert(QStringLiteral("light"), 480);
+        soilPayload.insert(QStringLiteral("soil_moisture"), 18.0);
+        QVERIFY(manager->applyMessage(makeTelemetry(device, MqttSource::Simulation, 3, now,
+                                                    soilPayload)));
+        QCoreApplication::processEvents();
+        QTRY_VERIFY(window.alarmMonitor()->isAlarmActive());
+        QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("缺水告警")));
+        QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("18.0%")));
+        QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("25.0%")));
+        QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("70.0%")));
+        QVERIFY(window.irrigationPage()->droughtAlarmText().contains(QStringLiteral("仅模拟土壤湿度")));
+
+        QTableWidget *alarmTable = window.findChild<QTableWidget *>(
+            QStringLiteral("homeAlarmTable"));
+        QVERIFY(alarmTable != nullptr);
+        QCOMPARE(alarmTable->rowCount(), 1);
+        QCOMPARE(cellText(alarmTable, 0, 1), device);
+        QCOMPARE(cellText(alarmTable, 0, 2), QStringLiteral("warning"));
+        QVERIFY(cellText(alarmTable, 0, 3).contains(QStringLiteral("缺水告警")));
+        QVERIFY(cellText(alarmTable, 0, 3).contains(QStringLiteral("低于下限")));
+        QVERIFY(cellText(alarmTable, 0, 3).contains(QStringLiteral("模拟")));
+        QVERIFY(window.findChild<QLabel *>(QStringLiteral("homeAlarmEmptyLabel"))->isHidden());
+        QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                    ->toPlainText().contains(QStringLiteral("缺水告警")));
+        QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                    ->toPlainText().contains(QStringLiteral("告警记录已写入 SQLite")));
+
+        QVector<AlarmRecord> persisted;
+        QString alarmError;
+        QVERIFY2(window.alarmRepository()->loadRecent(10, &persisted, &alarmError),
+                 qPrintable(alarmError));
+        QCOMPARE(persisted.size(), 1);
+        const AlarmRecord &record = persisted.at(0);
+        QVERIFY(record.id > 0);
+        QCOMPARE(record.deviceId, device);
+        QCOMPARE(record.alarmType, QStringLiteral("water_shortage"));
+        QCOMPARE(record.event, QStringLiteral("triggered"));
+        QCOMPARE(record.level, QStringLiteral("warning"));
+        QCOMPARE(record.source, QStringLiteral("simulation"));
+        QVERIFY(record.hasSoilMoisture);
+        QCOMPARE(record.soilMoisture, 18.0);
+        QVERIFY(record.hasThreshold);
+        QCOMPARE(record.threshold, 25.0);
+        QVERIFY(record.message.contains(QStringLiteral("缺水告警")));
+        QVERIFY(record.message.contains(QStringLiteral("模拟")));
+        QVERIFY(validateAlarmRecord(record).isEmpty());
+        // Alarm does not publish any MQTT irrigation command.
+        QVERIFY(fakePublisher.published.isEmpty());
+    }
+
+    // ---- second run: alarm restored from SQLite, then recovery persisted ----
+    {
+        MainWindow window(dbPath);
+        FakeIrrigationPublisher fakePublisher;
+        window.setIrrigationPublisherForTest(&fakePublisher);
+        window.show();
+        QTest::qWait(30);
+        QVERIFY2(window.databaseReady(), qPrintable(window.databaseInitError()));
+        QCOMPARE(window.databaseManager()->schemaVersion(), 3);
+
+        // Startup restored the persisted triggered alarm.
+        QTableWidget *alarmTable = window.findChild<QTableWidget *>(
+            QStringLiteral("homeAlarmTable"));
+        QVERIFY(alarmTable != nullptr);
+        QCOMPARE(alarmTable->rowCount(), 1);
+        QCOMPARE(cellText(alarmTable, 0, 1), device);
+        QCOMPARE(cellText(alarmTable, 0, 2), QStringLiteral("warning"));
+        QVERIFY(cellText(alarmTable, 0, 3).contains(QStringLiteral("缺水告警")));
+        QVERIFY(window.findChild<QLabel *>(QStringLiteral("homeAlarmEmptyLabel"))->isHidden());
+        QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                    ->toPlainText().contains(QStringLiteral("已加载告警记录 1 条")));
+        QVector<AlarmRecord> persisted;
+        QString alarmError;
+        QVERIFY2(window.alarmRepository()->loadRecent(10, &persisted, &alarmError),
+                 qPrintable(alarmError));
+        QCOMPARE(persisted.size(), 1);
+        QCOMPARE(persisted.at(0).event, QStringLiteral("triggered"));
+
+        // Fresh valid soil_moisture at the upper threshold recovers the alarm.
+        window.autoIrrigationPolicy()->setBrokerConnected(true);
+        window.alarmMonitor()->setBrokerConnected(true);
+        DeviceStatusManager *manager = window.deviceStatusManager();
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        QVERIFY(manager->applyMessage(makeStatus(device, MqttSource::Simulation, 1, now, true)));
+        QVERIFY(manager->applyMessage(makeHeartbeat(device, MqttSource::Simulation, 2, now)));
+        QJsonObject soilPayload;
+        soilPayload.insert(QStringLiteral("temperature"), 25.0);
+        soilPayload.insert(QStringLiteral("air_humidity"), 62.0);
+        soilPayload.insert(QStringLiteral("light"), 480);
+        soilPayload.insert(QStringLiteral("soil_moisture"), 75.0);
+        QVERIFY(manager->applyMessage(makeTelemetry(device, MqttSource::Simulation, 3, now,
+                                                    soilPayload)));
+        QCoreApplication::processEvents();
+        QTRY_COMPARE(alarmTable->rowCount(), 2);
+        QCOMPARE(cellText(alarmTable, 0, 1), device);
+        QCOMPARE(cellText(alarmTable, 0, 2), QStringLiteral("info"));
+        QVERIFY(cellText(alarmTable, 0, 3).contains(QStringLiteral("缺水告警恢复")));
+        QVERIFY(cellText(alarmTable, 0, 3).contains(QStringLiteral("模拟")));
+        QCOMPARE(cellText(alarmTable, 1, 2), QStringLiteral("warning"));
+        QVERIFY(cellText(alarmTable, 1, 3).contains(QStringLiteral("缺水告警")));
+        QVERIFY(window.irrigationPage()->droughtAlarmText().startsWith(QStringLiteral("正常")));
+        QVERIFY(!window.alarmMonitor()->isAlarmActive());
+        QVERIFY(window.findChild<QPlainTextEdit *>(QStringLiteral("mqttLogView"))
+                    ->toPlainText().contains(QStringLiteral("缺水告警恢复")));
+
+        QVERIFY2(window.alarmRepository()->loadRecent(10, &persisted, &alarmError),
+                 qPrintable(alarmError));
+        QCOMPARE(persisted.size(), 2);
+        QCOMPARE(persisted.at(0).event, QStringLiteral("recovered"));
+        QCOMPARE(persisted.at(0).level, QStringLiteral("info"));
+        QCOMPARE(persisted.at(0).soilMoisture, 75.0);
+        QCOMPARE(persisted.at(0).threshold, 70.0);
+        QVERIFY(persisted.at(0).message.contains(QStringLiteral("缺水告警恢复")));
+        QVERIFY(persisted.at(0).message.contains(QStringLiteral("模拟")));
+        QCOMPARE(persisted.at(1).event, QStringLiteral("triggered"));
+        QCOMPARE(persisted.at(1).soilMoisture, 18.0);
+        QVERIFY(fakePublisher.published.isEmpty());
+    }
 }
 
 void TestApp::mainWindowDatabaseFailureVisible()
