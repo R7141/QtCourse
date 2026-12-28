@@ -1,4 +1,99 @@
-# PlantCare 测试报告（MQTT 灌溉控制与自动灌溉阶段当前结果 + 历史留档）
+# PlantCare 测试报告（缺水告警与异常处理阶段当前结果 + 历史留档）
+
+- 当前测试日期：2026-12-28
+- 当前阶段：**缺水告警与异常处理（P6，应用版本 `0.5.0`）**，分支 `plantcare`，所有改动保留在工作区待确认提交
+- 环境：Windows 10 x64；Qt 5.15.2（`A:\QT\5.15.2\mingw81_64`，含 Qt MQTT 5.15.2 与 Qt SQL QSQLITE）；MinGW-W64 8.1.0 64-bit；临时 Broker `eclipse-mosquitto:2`（测试后容器已移除）；独立模拟设备 `plantcare-irrigation-simulator.exe`
+- 当前阶段证据：`docs/experiments/alert-test-artifacts/`；详细开发与验证记录见 `docs/experiments/alert-policy-report.md`
+- 历史证据：**P1 `p1-test-artifacts/`、P1-R `p1r-test-artifacts/`、UI 阶段 `ui-test-artifacts/`、SQLite 阶段 `sqlite-test-artifacts/`、灌溉闭环阶段 `irrigation-test-artifacts/` 均保持原样**；上一阶段报告原文保留在本文「历史留档四」。
+- 测试隔离：全部使用 `QTemporaryDir` 或临时目录数据库；测试后确认正式用户目录 `C:\Users\郭\AppData\Roaming\PlantCare` 未被创建，正式数据库未被打开或修改。
+- P5 实物接入：按用户确认因暂无 BearPi-HM Nano2 + E53-IA1 实物暂缓，未进行真实硬件采集/烧录/实板验证，本阶段测试数据均为模拟设备/测试夹具（明确标记）。
+
+## 1. 当前阶段测试结果总览
+
+| 测试集 | 结果 | 证据 |
+|---|---|---|
+| 桌面端 release 构建（`desktop/PlantCare.pro`，版本 `0.5.0`） | qmake 退出码 0；强制全量重建（`-B`）退出码 0；**0 error / 0 warning**；`PlantCare.exe`（817,152 bytes） | `alert-test-artifacts/release-build-app-qmake.log`、`release-build-app.log` |
+| 独立模拟设备构建（`simulator/irrigation_device`） | 强制全量重建退出码 0；**0 error / 0 warning**；`plantcare-irrigation-simulator.exe`（155,648 bytes） | `release-build-simulator*.log` |
+| 灌溉/自动策略/缺水告警测试（`irrigation_tests`，18 功能槽 + 生命周期） | **20 passed, 0 failed, 0 skipped**（8286 ms） | `alert-test-artifacts/irrigation-tests.txt` |
+| 数据库测试（`db_tests`，13 功能槽 + 生命周期，含 v1/v2→v3 迁移与告警仓储） | **15 passed, 0 failed, 0 skipped**（229 ms） | `alert-test-artifacts/db-tests.txt` |
+| 桌面端自动化测试（`app_tests`，13 功能槽 + 生命周期） | **15 passed, 0 failed, 0 skipped**（8714 ms；含 1 条不影响断言的 QPA `setGeometry` 警告） | `alert-test-artifacts/app-tests.txt` |
+| MQTT 单元测试（无 Broker） | **86 passed, 0 failed, 1 skipped**（3 ms） | `alert-test-artifacts/mqtt-unit-tests-no-broker.txt` |
+| MQTT 单元测试（临时 Broker `127.0.0.1:18884`） | **87 passed, 0 failed, 0 skipped**（395 ms） | `alert-test-artifacts/mqtt-unit-tests-with-broker.txt`、`broker-unit-tests.log` |
+| 真实进程集成回归（桌面应用 + 独立模拟设备 + 外部发布器 + 临时 Broker + 临时 SQLite） | **86 项检查全部 PASS，0 FAIL**（`TOTAL=86 PASS=86 FAIL=0`；含原灌溉阶段 81 项回归 + schema/告警新增检查） | `alert-test-artifacts/integration-summary.txt`、`integration-console.txt`、`ui-*.log`、`sim-irrigation-*.log` |
+| 联调 UI 截图 | `alert-ui-mainwindow.png`（87,468 bytes）；`sqlite-irrigation-manual.png`（140,995）；`sqlite-irrigation-stop.png`（141,610）；`sqlite-irrigation-auto.png`（144,148）；`sqlite-irrigation-restart.png`（137,528） | `alert-test-artifacts/*.png` |
+| 测试程序构建（app_tests / db_tests / irrigation_tests / unit_tests） | 强制全量重建退出码均为 0；均 **0 error / 0 warning** | `release-build-*-qmake.log`、`release-build-*.log` |
+
+补充说明：
+- 临时单元测试容器 `plantcare-alert-unit-mosquitto-test`（18884）与集成容器 `plantcare-alert-mosquitto-test`（18883）均由脚本创建并清理，未触碰宿主机 1883 与其他项目容器。
+- 桌面 UI 测试使用默认 Windows QPA（未设置 `QT_QPA_PLATFORM=offscreen`）。
+- 集成重启会话加载告警 2 条：1 条来自会话 1 外部 MQTT `alarm` 消息落库（`mqtt_alarm`），1 条来自自动灌溉会话 3c 低土壤湿度 20% 触发的缺水告警（`water_shortage`）。
+
+## 2. 当前阶段验收点对照
+
+| # | 要求 | 结果 | 关键证据 |
+|---|---|---|---|
+| 1 | 缺水告警仅依据 `soil_moisture`，使用已保存土壤湿度阈值，低于下限触发、达到上限恢复（迟滞） | PASS | `WaterShortageAlarmMonitor`（`desktop/services/watershortagealarmmonitor.*`）；`waterShortageAlarmTriggerRecoverAndHysteresis`（32.5% 正常；20% 触发一次；重复评估不重复；50% 介于上下限保持告警；70% 恢复；再次 19.5% 重新触发）；`waterShortageAlarmSafetyGating` c 段（阈值提升到 35/80 触发、调整为 20/25 恢复，空气湿度/温度/光照阈值变化不产生影响）；集成会话 3c（模拟设备 `soil_moisture=20.0` 低于下限 25 触发并写入 `alarm_records`） |
+| 2 | 缺失/过期/离线/硬件设备不误判缺水，不误清除活动告警；空气湿度/温度/光照不得替代 | PASS | `waterShortageAlarmSafetyGating`：缺失 soil_moisture（即使 air_humidity=5）、过期（16s 禁止、15s 边界允许）、离线不触发；活动告警在缺失/过期/离线时保持并显示「告警保持…无法确认恢复」；硬件设备显示「仅模拟设备」拒绝；活跃告警仅有效新鲜上限读数才恢复 |
+| 3 | 缺水告警结果写入 SQLite 并重启恢复，schema 原位迁移不删不重建 | PASS | Schema v3：`DatabaseManager::kSchemaVersion=3`、`migrateToV3` 创建 `alarm_records` + `idx_alarm_timestamp`/`idx_alarm_device_timestamp`；`AlarmRepository` insert/loadRecent；`migrationV1ToV2PreservesData`（v1→v3 链式保留旧行）；`migrationV2ToV3PreservesData`（真实 v2 布局 + 旧灌溉行升级 v3、旧数据保留、告警持久化/重启）；`alarmRepositoryPersistenceAndRestart`（3 条告警排序/NULL/非法拒绝/重启）；`waterShortageAlarmUiPersistenceAndRecovery`（第一次触发落库、第二次重启恢复告警表与 `已加载告警记录 1 条`，之后 75% 恢复记录落库并更新首页）；集成 `sqlite_drought_alarm_record_persisted`、`restart_session_restored_alarm_history`、`restart_did_not_clear_alarm_history` |
+| 4 | 外部 MQTT `alarm` 消息纳入统一告警记录并显示/持久化 | PASS | `MainWindow::onMessageParsed` → `AlarmRecord(alarm_type=mqtt_alarm,event=triggered)` → `handleAlarmRecord` 写 `alarm_records` + 首页近期告警；`mainWindowDeviceUpdatesAndSimulation` 断言告警表与数据库 `mqtt_alarm` 字段及日志「告警记录已写入 SQLite」；集成会话 1 外部 alarm 落库并在重启会话加载 |
+| 5 | 异常处理：MQTT 未连接时自动策略/缺水告警等待；离线/缺失/过期明确提示；ACK/发布/数据库失败处理与提示 | PASS | `AutoIrrigationPolicy::setBrokerConnected` 门控：`autoPolicyBrokerDisconnectedWaits`（断开等待不发布、重连触发；执行中断开暂停自动停止且无发布失败记录、重连后下发自动 stop）；`WaterShortageAlarmMonitor::setBrokerConnected`（断开不触发、活动告警保持）；`mainWindowDeviceUpdatesAndSimulation` / `waterShortageAlarmUiPersistenceAndRecovery` / `mainWindowDatabaseFailureVisible`；灌溉控制服务既有 ACK 超时/迟到/非法/重复、发布失败、停止失败/拒绝、数据库写入失败测试全部继续通过；`irrigationAutoPolicyUiDefaults` 验证 MQTT 未连接时缺水告警警告等待且不落库 |
+| 6 | 异常处理时缺水告警不触发自动灌溉、不发布 MQTT `system/alarm`；自动策略与告警可独立/联动展示 | PASS | `waterShortageAlarmUiPersistenceAndRecovery` 与 `irrigationAutoPolicyUiDefaults` 中断言告警触发期间 `fakePublisher.published` 为空；`WaterShortageAlarmMonitor` 无 MQTT 发布接口；监控/页面仅本地生成记录；自动开关关闭时告警仍触发 |
+| 7 | 界面：智能灌溉页展示缺水告警状态，首页近期告警更新，保持既有风格与页面布局 | PASS | `IrrigationPage` 新增 `irrigationDroughtAlarmLabel`（状态文本 + 正常绿色/告警红色/等待灰色）；`HomePage::setAlarmHistory` + 首页告警表同步；`waterShortageAlarmUiPersistenceAndRecovery` 断言告警标签/首页表/颜色语义文本；截图 `alert-ui-mainwindow.png`、`sqlite-irrigation-*.png`；`mainWindowNavigation` 继续验证标题/导航顺序/固定侧栏/六页切换 |
+| 8 | 测试：协议/模拟设备/控制服务/自动策略/缺水告警/异常处理/数据库/UI/集成；临时数据库与独立 Broker；历史回归不退化 | PASS | `irrigation_tests` 20 passed；`db_tests` 15 passed；`app_tests` 15 passed；MQTT 单元测试 86/87 passed；集成 `TOTAL=86 PASS=86 FAIL=0`（原灌溉阶段 81 项回归全部保留并通过，schema 断言更新为 v3/9 索引/5 表 + 告警检查）；正式 AppData 目录未创建；历史证据目录未覆盖 |
+| 9 | 范围与 Git：P5 按确认暂缓（无实物，不伪造实板验证）；不做真实水泵/云端/移动端等；提交前询问用户 | PASS | `firmware/bearpi-hm-nano2/` 仍为预留；文档明确 P5 暂缓；无真实硬件测试声明；本阶段改动保留工作区，待用户确认后再提交（见第 7 节） |
+
+## 3. 测试槽变化明细
+
+### `irrigation_tests`（20 passed，18 功能槽 + 生命周期）
+- 既有 15 个功能槽全部保持通过（命令/ACK 协议、模拟设备故障/延迟/离线恢复、控制服务闭环/发布失败/超时/错误 ACK/停止失败/取消/数据库失败、自动策略默认关闭与安全门控/迟滞/最大时长/上限停止/失败锁定/超时锁定/冷却）。
+- 新增 3 个功能槽：
+  - `autoPolicyBrokerDisconnectedWaits`：MQTT 断开时自动策略等待；重连触发；执行中断开暂停自动停止命令（不发布、不产生失败记录）；恢复后下发自动 stop。
+  - `waterShortageAlarmTriggerRecoverAndHysteresis`：正常/触发（warning、simulation、20%、阈值 25）/不重复/上下限间保持/上限恢复（info、75%、阈值 70）/再次触发。
+  - `waterShortageAlarmSafetyGating`：缺失（空气湿度 5%、温度 8、光照 50 均不触发）、过期边界（16s 禁止 / 15s 允许）、活动告警在缺失/过期/离线时保持不清除、硬件来源拒绝、MQTT 断开不触发、阈值更新重新评估、`restoreFromHistory` 恢复活动告警并可在上限恢复。
+
+### `db_tests`（15 passed，13 功能槽 + 生命周期）
+- schema 版本全部更新为 v3（`PRAGMA user_version=3`）；4 表 → 5 表（新增 `alarm_records`）；索引 7 → 9（新增 `idx_alarm_device_timestamp`、`idx_alarm_timestamp`）；新增 `alarm_records` 字段检查。
+- 原 `migrationV1ToV2PreservesData` 扩展为 v1→v3 链式迁移验证；新增 `migrationV2ToV3PreservesData`（真实 v2 数据库布局、旧灌溉控制行保留、创建 `alarm_records` 与索引、告警读写/重启保持）；新增 `alarmRepositoryPersistenceAndRestart`（触发/恢复/MQTT alarm、时间与 id 排序、NULL 语义、11 类非法记录拒绝、limit/输出参数/关闭数据库显式错误、重启持久化）。
+
+### `app_tests`（15 passed，13 功能槽 + 生命周期）
+- 原有 12 个功能槽全部保持通过并更新：schema 字符串/v3 检查；外部 MQTT 告警落库断言；`irrigationAutoPolicyUiDefaults` 增加 MQTT 断开等待、连接后缺水告警独立触发与落库、告警不触发灌溉命令断言。
+- 新增 `waterShortageAlarmUiPersistenceAndRecovery`：第一次运行 MainWindow/监控/仓储全链路触发缺水告警（页面标签、首页告警表、日志、`alarm_records` 字段与 `validateAlarmRecord`）；第二次重启恢复告警表与日志；新鲜 75% 土壤湿度触发恢复并更新首页/日志/数据库；全程不发布 MQTT 灌溉命令。
+
+### 真实进程集成（`TOTAL=86 PASS=86 FAIL=0`）
+- 原灌溉阶段 81 项回归保留（schema 版本/索引更新为 v3/9 索引/5 表，新增 `alarm_records` 列检查）。
+- 自动灌溉会话 3c 增加缺水告警检查：日志「缺水告警」「告警记录已写入 SQLite（type=water_shortage/event=triggered）」；`alarm_records` 最新记录字段（`PLANT_SIM_IRR_001 / water_shortage / triggered / warning / simulation / 20.0 / 25.0 / 含缺水告警与模拟`）。
+- 重启会话 3d 增加告警恢复检查：启动日志「已加载告警记录 2 条」（1 条外部 MQTT alarm + 1 条缺水触发）、重启后 `alarm_records` 行数 2 → 2 不清空、截图保存。
+
+## 4. 当前阶段证据文件（`docs/experiments/alert-test-artifacts/`）
+
+| 文件 | 内容 |
+|---|---|
+| `irrigation-tests.txt` | 灌溉控制/模拟设备/自动策略/缺水告警测试输出（20 passed） |
+| `db-tests.txt` | 数据库与 v1/v2→v3 迁移、告警仓储测试输出（15 passed） |
+| `app-tests.txt` | 桌面 UI/告警持久化/自动策略测试输出（15 passed） |
+| `mqtt-unit-tests-no-broker.txt` / `mqtt-unit-tests-with-broker.txt` | MQTT 回归单元测试（86 passed + 1 skipped / 87 passed） |
+| `integration-summary.txt` / `integration-console.txt` | 真实进程集成 86 项汇总与控制台输出 |
+| `ui-irrigation-manual.log` / `ui-irrigation-stop.log` / `ui-irrigation-auto.log` / `ui-irrigation-restart.log` | 手动/停止/自动/重启恢复 UI 日志（含 `[灌溉]`、`[自动灌溉]`、`[告警]`、`[数据库]`） |
+| `sim-irrigation-manual.log` / `sim-irrigation-stop.log` / `sim-irrigation-auto.log` | 独立模拟设备进程日志 |
+| `ui-messaging.log` / `ui-reconnect.log`、`publisher-*.log`、`broker*.log`、`broker-test.conf`、`broker-unit-test.conf` | P1/P1-R/SQLite/灌溉回归日志与临时 Broker 配置 |
+| `alert-ui-mainwindow.png`、`sqlite-irrigation-manual.png`、`sqlite-irrigation-stop.png`、`sqlite-irrigation-auto.png`、`sqlite-irrigation-restart.png` | 真实进程截图 |
+| `release-build-app*.log`、`release-build-simulator*.log`、`release-build-app-tests*.log`、`release-build-db-tests*.log`、`release-build-irrigation-tests*.log`、`release-build-unit-tests*.log` | 最终 qmake 与强制全量重建日志（全部 0 error / 0 warning；其中 `release-build-*.log` 被 `.gitignore` 的 `*build-*` 规则匹配，提交证据时需 `git add -f`） |
+
+## 5. 当前阶段未完成项与限制
+
+- P5 实物接入暂缓（无 BearPi-HM Nano2 / E53-IA1 实物与烧录环境）；未做固件、实板采集、LWT 实网验证；不将模拟数据冒充真实硬件。
+- 告警数据库写入失败仅日志提示并保留会话内首页显示，未实现失败重试/待写队列；外部 MQTT 告警的原始 `level` 归一化为 `info/warning/critical`，原始文本未单独保存。
+- 缺水告警当前只跟踪单个目标模拟设备（与自动灌溉一致）；多设备并行告警不在范围；告警数据年龄复用 `--auto-soil-max-age`（默认 15 秒），未在 UI 中单独配置；缺水告警不发布 MQTT `system/alarm`。
+- 其余沿用上一阶段限制：仅模拟执行灌溉、无真实水泵/真实土壤湿度传感器；数据库/服务调用在 UI 线程；未引入后台线程/连接池；P7/P8/P9 尚未进行。
+
+## 6. 分支 / 工作区与提交
+
+- 分支：`plantcare`（跟踪 `origin/plantcare`）；P6 开始前 HEAD：`9557768`（P0–P4 与部分 P6 工作已提交并推送）。
+- P6 改动目前保留在工作区，**尚未执行 git add/commit/push**；完成后先向用户汇报并询问是否提交及 commit message，经确认后按三个阶段式工作流提交并推送（不覆盖历史提交，不改写历史）。
+
+---
+
+# 历史留档四：MQTT 灌溉控制与自动灌溉阶段测试结果（原顶部报告保留；以下“当前阶段”均指该阶段）
 
 - 当前测试日期：2026-12-28
 - 当前阶段：**MQTT 灌溉控制与自动灌溉**（应用版本 `0.4.0`，分支 `plantcare`，所有改动保留在工作区未提交）
