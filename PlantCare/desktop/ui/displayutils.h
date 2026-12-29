@@ -48,8 +48,8 @@ inline QString formatUtc(qint64 epochSec, bool compact = false)
 inline QString sourceLabel(MqttSource source)
 {
     return source == MqttSource::Hardware
-        ? QStringLiteral("真实硬件（hardware）")
-        : QStringLiteral("模拟设备（simulation）");
+        ? QStringLiteral("真实硬件")
+        : QStringLiteral("模拟设备");
 }
 
 inline QString sourceShortLabel(MqttSource source)

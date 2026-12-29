@@ -12,10 +12,13 @@ PlantCare 是基于 Qt 5.15 的智能植物养护与自动灌溉系统（半实�
 > **P5 实物接入（Nano2 + E53-IA1）已按用户确认暂缓**：目前无实物/烧录环境，未进行真实硬件采集与实板验证，`firmware/bearpi-hm-nano2/` 仍为空；待有实物后补做。
 >
 > 本阶段仍不包含：真实水泵控制、真实土壤湿度传感器、开发板固件修改/烧录/实板测试、云端控制、移动端控制、多设备远程管理、复杂 AI 灌溉决策。
+>
+> **界面更新（2026-12-29）**：启用 Qt 高 DPI 自适应与统一动态缩放（默认 `--ui-scale 1.25`），未指定 `--window-size` 时默认最大化；清理界面中的重复品牌、长说明横幅、固定解释文字与卡片冗余脚注，保留页面/侧栏副标题、状态、数据来源与错误提示；详见 `docs/experiments/ui-scaling-report.md`。
 
 ## 当前阶段功能概览
 
-- **主窗口框架**：固定 200 px 左侧导航、顶部状态栏（`PlantCare`、MQTT 连接状态、在线设备数、当前时间）与右侧内容区；六个页面及顺序保持不变：首页、环境监测、智能灌溉、设备管理、植物管理、系统设置。清新自然风（白/浅绿/自然绿）与简体中文。
+- **主窗口框架**：左侧导航（基准 200 px，按 UI 缩放系数调整，默认 1.25 时为 250 px）、顶部状态栏（MQTT 连接状态、在线设备数、当前时间）与右侧内容区；六个页面及顺序保持不变：首页、环境监测、智能灌溉、设备管理、植物管理、系统设置。清新自然风（白/浅绿/自然绿）与简体中文。
+- **界面自适应**：启用 Qt 高 DPI（`AA_EnableHighDpiScaling`、`AA_UseHighDpiPixmaps`、PassThrough 取整），`UiScale` 统一缩放 QSS 字号/内边距/圆角与窗口、侧栏、顶栏、按钮、表格行高、对话框等固定尺寸；默认未指定 `--window-size` 时窗口最大化，`--ui-scale` 可调（0.75~2.5，默认 1.25，1.0 为旧基准）。
 - **智能灌溉（MQTT 闭环 + 缺水告警）**：
   - 「手动灌溉控制（MQTT 命令 + ACK）」：选择在线模拟设备、设置时长（1~3600 秒）、启动/停止按钮；命令经 `IrrigationControlService` 生成并发布（QoS 1，`plantcare/v1/device/{device_id}/command`）；页面不拼接/不发布 MQTT 协议。
   - 「当前灌溉状态」：待发送/等待应答/执行中/成功/失败/超时/已取消，显示设备/命令 ID/动作/模式/时长/ACK 与消息；发布成功不显示为执行成功，ACK 确认或模拟时长完成才标记成功。
@@ -26,6 +29,15 @@ PlantCare 是基于 Qt 5.15 的智能植物养护与自动灌溉系统（半实�
 - **独立模拟灌溉设备**：`simulator/irrigation_device/` 独立控制台程序 `plantcare-irrigation-simulator.exe`，不依赖桌面 UI；订阅 command Topic、执行模拟水泵、发布 ACK/status/heartbeat/可选模拟遥测；支持故障注入（fail/reject）、响应延迟、ACK 后断线恢复、周期心跳/遥测与退出定时。
 - **本地 SQLite 数据库（schema v3）**：启动自动打开/迁移/校验并记录路径与结果；v1/v2 数据库原位升级到 v3（新增 `alarm_records` 表与索引），不删除、不重建、不清空历史数据。
 - **环境监测 / 设备管理 / 植物管理 / 系统设置**：保留既有功能（SQLite 历史筛选/分页/数据库趋势、植物档案与养护阈值持久化等）；阈值保存后自动灌溉策略与缺水告警监控立即使用新阈值。
+
+## 界面自适应与文案精简（2026-12-29）
+
+- **高 DPI**：`main.cpp` 在创建 `QApplication` 前启用 Qt 5.15 高 DPI 缩放与高 DPI 图标，并使用 `PassThrough` 缩放取整策略。
+- **统一缩放**：`desktop/ui/uiscale.h/.cpp` 提供 `UiScale::factor()`、`setFactor()`、`px()`、`scaleStyleSheet()`；`MainWindow` 的 QSS 与各页面/对话框的边距、间距、固定宽高、表格行高、图表坐标均按系数缩放。默认 `1.25`（基准 13 px 字体放大到 16 px、侧栏 250 px、顶栏 80 px）。
+- **默认最大化**：未指定 `--window-size` 时使用 `showMaximized()`；指定后按指定尺寸显示（仍受缩放过的最小窗口尺寸与屏幕可用区域约束）。
+- **文案清理**：删除顶栏重复 `PlantCare`、侧栏底部“本地 SQLite 持久化…”三行、首页绿色“系统概况”长横幅、智能灌溉页黄色“当前能力…”提示条、自动策略长段配置说明、环境趋势长说明、设备页两段说明、阈值/植物编辑弹窗说明等；保留页面副标题、侧栏副标题、状态/来源/错误/空态提示。
+- **表格自适应**：设备表、近期告警表、灌溉记录表、环境记录表使用 `Stretch` + 关键列 `ResizeToContents`，放大后时间、设备 ID、命令 ID、内容等关键列不再截断；设备类型显示为“真实硬件/模拟设备”。
+- **验证**：新增 `uiScaleAdjustsLayoutMetrics`（缩放工具、QSS 缩放、250 px 侧栏 / 80 px 顶栏 / 53 px 导航最小高度、已删除标签不存在、副标题保留）；全部测试与真实进程集成（最大化 + 1.25 缩放）通过，证据见 `docs/experiments/ui-scale-test-artifacts/`。
 
 ## MQTT 灌溉控制协议（摘要）
 
@@ -147,7 +159,7 @@ PlantCare 是基于 Qt 5.15 的智能植物养护与自动灌溉系统（半实�
 A:\QtCourse\PlantCare\
 ├── desktop\                       # Qt Widgets 桌面端（qmake 工程）
 │   ├── PlantCare.pro
-│   ├── main.cpp                   # 入口与命令行参数（版本 0.5.0）
+│   ├── main.cpp                   # 入口与命令行参数（版本 0.5.0，高 DPI 与默认最大化）
 │   ├── database\                  # SQLite DAL（DatabaseManager + 5 仓储，schema v3）
 │   │   └── alarmrepository.h/.cpp
 │   ├── models\                    # 设备状态、植物/阈值/遥测/灌溉/告警记录模型
@@ -155,7 +167,7 @@ A:\QtCourse\PlantCare\
 │   ├── mqtt\                      # MQTT 封装与协议解析
 │   ├── services\                  # irrigationpublisher / irrigationcontrolservice /
 │   │                              # autoirrigationpolicy / watershortagealarmmonitor
-│   ├── ui\                        # 六页面（智能灌溉页含缺水告警标签）
+│   ├── ui\                        # 六页面、uiscale 缩放工具（智能灌溉页含缺水告警标签）
 │   └── tests\
 │       ├── unit_tests\            # MQTT/协议/设备状态单元测试
 │       ├── irrigation_tests\      # 协议/模拟设备/控制服务/自动策略/缺水告警测试
@@ -171,8 +183,10 @@ A:\QtCourse\PlantCare\
 │   ├── test-report.md             # 当前阶段测试结果 + 历史留档
 │   ├── ai-usage.md
 │   └── experiments\
-│       ├── alert-policy-report.md         # 本阶段 P6 开发与验证报告
-│       ├── alert-test-artifacts\          # 本阶段测试证据
+│       ├── alert-policy-report.md         # P6 开发与验证报告
+│       ├── alert-test-artifacts\          # P6 测试证据（保留）
+│       ├── ui-scaling-report.md           # 界面自适应与文案精简验证报告
+│       ├── ui-scale-test-artifacts\       # 本轮界面调整测试证据
 │       ├── irrigation-control-report.md / irrigation-test-artifacts\  # 上一阶段（保留）
 │       ├── sqlite-persistence-report.md / sqlite-test-artifacts\       # 历史（保留）
 │       ├── desktop-ui-report.md / ui-test-artifacts\                  # 历史（保留）
@@ -261,7 +275,8 @@ cd A:\QtCourse\PlantCare\desktop\build\app\release
 | `--screenshot <png>` / `--screenshot-delay-ms <ms>` | 延迟截取主窗口 |
 | `--quit-after-ms <ms>` | 定时退出 |
 | `--page <home\|environment\|irrigation\|devices\|plants\|settings>` | 启动页面，默认 `home` |
-| `--window-size <WIDTHxHEIGHT>` | 初始窗口尺寸 |
+| `--window-size <WIDTHxHEIGHT>` | 指定初始窗口尺寸并普通显示；省略时默认最大化 |
+| `--ui-scale <factor>` | UI 缩放系数，`0.75..2.5`，默认 `1.25`（`1.0` 为旧基准；非法值退出码 2） |
 
 ## 自动化测试（全部使用临时数据库）
 
@@ -291,8 +306,8 @@ cd release
 
 ### 3. 桌面端测试（`app_tests`）
 
-- 覆盖 13 个功能测试槽（含生命周期 **15 passed, 0 failed, 0 skipped**）：原有植物/阈值/环境历史/导航/恢复/数据库失败/手动与自动灌溉 UI 测试 + 新增 `waterShortageAlarmUiPersistenceAndRecovery`（第一次运行通过模拟设备低土壤湿度触发缺水告警 → 灌溉页告警标签、首页告警表、日志、`alarm_records` 字段校验；第二次重启恢复告警表与 `已加载告警记录 1 条`，随后土壤湿度 75% 达到上限产生恢复记录并更新首页/日志/数据库）；`irrigationAutoPolicyUiDefaults` 扩展验证 MQTT 未连接时告警等待、模拟连接后低土壤湿度触发缺水告警但不触发灌溉并存库、开启自动灌溉后下发自动命令；`mainWindowDeviceUpdatesAndSimulation` 增加外部 MQTT 告警持久化断言。
-- 证据 `alert-test-artifacts/app-tests.txt`。
+- 覆盖 14 个功能测试槽（含生命周期 **16 passed, 0 failed, 0 skipped**）：原有植物/阈值/环境历史/导航/恢复/数据库失败/手动与自动灌溉 UI 测试 + `waterShortageAlarmUiPersistenceAndRecovery`、`irrigationAutoPolicyUiDefaults`、`mainWindowDeviceUpdatesAndSimulation`（告警持久化与重启恢复）+ 新增 `uiScaleAdjustsLayoutMetrics`（缩放系数/QSS 缩放/侧栏 250 px/顶栏 80 px/导航最小高 53 px/已删除标签不存在/副标题保留，每个测试后 `cleanup()` 恢复 1.0）。
+- 证据 `ui-scale-test-artifacts/app-tests.txt`。
 
 ### 4. MQTT 回归单元测试（`unit_tests`，P1/P1-R 回归）
 
@@ -325,9 +340,9 @@ docker run -d --name plantcare-mosquitto --network bridge `
 
 ## 当前测试结果与文档
 
-- 当前阶段测试结果、验收点与证据索引：`docs/test-report.md`（顶部当前阶段部分）。
-- 本阶段（P6）详细开发与验证报告：`docs/experiments/alert-policy-report.md`。
-- 本阶段证据目录：`docs/experiments/alert-test-artifacts/`（构建日志、`db-tests.txt`、`irrigation-tests.txt`、`app-tests.txt`、MQTT 单元测试 86/87、集成 86 项 summary/console、UI/模拟设备/发布器/Broker 日志、5 张截图）。
+- 当前阶段测试结果、验收点与证据索引：`docs/test-report.md`（顶部当前部分）。
+- 界面自适应与文案精简报告：`docs/experiments/ui-scaling-report.md`；本轮证据目录 `docs/experiments/ui-scale-test-artifacts/`（构建日志、`db-tests.txt`、`irrigation-tests.txt`、`app-tests.txt` 16 passed、MQTT 单元测试 86/87、集成 86 项 summary/console、UI/模拟设备/发布器/Broker 日志、5 张最大化 + 1.25 缩放截图）。
+- P6 详细开发与验证报告：`docs/experiments/alert-policy-report.md`；P6 证据目录 `docs/experiments/alert-test-artifacts/`（保留未覆盖）。
 - 历史阶段报告与证据：`irrigation-control-report.md` / `irrigation-test-artifacts/`、`sqlite-persistence-report.md` / `sqlite-test-artifacts/`、`desktop-ui-report.md` / `ui-test-artifacts/`、`P1-mqtt-foundation-report.md` / `p1r-test-artifacts/`、`p1-test-artifacts/`（均保留未覆盖）。
 
 ## 本阶段未完成事项

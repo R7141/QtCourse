@@ -1,3 +1,4 @@
+#include "uiscale.h"
 #include "devicepage.h"
 
 #include "displayutils.h"
@@ -21,8 +22,8 @@ DevicePage::DevicePage(QWidget *parent)
 {
     setObjectName(QStringLiteral("devicePage"));
     QVBoxLayout *root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 20, 24, 20);
-    root->setSpacing(12);
+    root->setContentsMargins(UiScale::px(24), UiScale::px(20), UiScale::px(24), UiScale::px(20));
+    root->setSpacing(UiScale::px(12));
 
     QLabel *title = new QLabel(QStringLiteral("设备管理"), this);
     title->setObjectName(QStringLiteral("pageTitle"));
@@ -37,8 +38,8 @@ DevicePage::DevicePage(QWidget *parent)
     QFrame *card = new QFrame(this);
     card->setObjectName(QStringLiteral("card"));
     QVBoxLayout *cardLayout = new QVBoxLayout(card);
-    cardLayout->setContentsMargins(16, 12, 16, 14);
-    cardLayout->setSpacing(8);
+    cardLayout->setContentsMargins(UiScale::px(16), UiScale::px(12), UiScale::px(16), UiScale::px(14));
+    cardLayout->setSpacing(UiScale::px(8));
 
     QHBoxLayout *header = new QHBoxLayout();
     QLabel *sectionTitle = new QLabel(QStringLiteral("设备列表与最新遥测"), card);
@@ -57,49 +58,28 @@ DevicePage::DevicePage(QWidget *parent)
         << QStringLiteral("设备 ID") << QStringLiteral("设备类型") << QStringLiteral("在线状态")
         << QStringLiteral("温度") << QStringLiteral("空气湿度") << QStringLiteral("光照")
         << QStringLiteral("土壤湿度") << QStringLiteral("序号")
-        << QStringLiteral("最近消息（UTC）") << QStringLiteral("最近心跳（UTC）")
+        << QStringLiteral("最近消息") << QStringLiteral("最近心跳")
         << QStringLiteral("最近类型"));
     m_deviceTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_deviceTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_deviceTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_deviceTable->verticalHeader()->setVisible(false);
-    m_deviceTable->verticalHeader()->setDefaultSectionSize(30);
+    m_deviceTable->verticalHeader()->setDefaultSectionSize(UiScale::px(30));
     QFont tableFont = m_deviceTable->font();
-    tableFont.setPixelSize(12);
+    tableFont.setPixelSize(UiScale::px(12));
     m_deviceTable->setFont(tableFont);
     m_deviceTable->horizontalHeader()->setFont(tableFont);
-    m_deviceTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    m_deviceTable->horizontalHeader()->setStretchLastSection(false);
+    m_deviceTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_deviceTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_deviceTable->horizontalHeader()->setSectionResizeMode(7, QHeaderView::ResizeToContents);
+    m_deviceTable->horizontalHeader()->setSectionResizeMode(10, QHeaderView::ResizeToContents);
     m_deviceTable->horizontalHeader()->setDefaultAlignment(Qt::AlignCenter);
-    m_deviceTable->horizontalHeader()->setMinimumSectionSize(40);
-    // Explicit widths summed below 1000 px so all 11 columns fit at the
-    // default 1280 px window width without truncated headers; at the minimum
-    // width a horizontal scrollbar is available.
-    const int columnWidths[11] = {110, 150, 60, 76, 88, 72, 76, 44, 118, 118, 80};
-    for (int col = 0; col < 11; ++col) {
-        m_deviceTable->setColumnWidth(col, columnWidths[col]);
-    }
+    m_deviceTable->horizontalHeader()->setMinimumSectionSize(UiScale::px(40));
     m_deviceTable->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     m_deviceTable->setAlternatingRowColors(true);
     m_deviceTable->setShowGrid(false);
-    m_deviceTable->setMinimumHeight(240);
+    m_deviceTable->setMinimumHeight(UiScale::px(240));
     cardLayout->addWidget(m_deviceTable, 1);
-
-    QLabel *commNote = new QLabel(
-        QStringLiteral("通信信息说明：最近消息与最近心跳时间来自消息信封 timestamp（UTC）；"
-                       "最近类型为 telemetry / status / heartbeat / ack / alarm。"
-                       "在线状态由 status 与 heartbeat 及心跳超时规则共同决定。"), card);
-    commNote->setWordWrap(true);
-    commNote->setObjectName(QStringLiteral("mutedLabel"));
-    cardLayout->addWidget(commNote);
-
-    QLabel *sensorNote = new QLabel(
-        QStringLiteral("数据来源说明：SHT30 实测环境温度与空气湿度（air_humidity），BH1750 实测环境光照（light）；"
-                       "当前无真实土壤湿度传感器，土壤湿度（soil_moisture）仅来自独立模拟数据（source=simulation）。"
-                       "缺失字段显示「暂无数据」，不以 0% 或空气湿度替代。"), card);
-    sensorNote->setWordWrap(true);
-    sensorNote->setObjectName(QStringLiteral("mutedLabel"));
-    cardLayout->addWidget(sensorNote);
 
     root->addWidget(card, 1);
 }
@@ -148,7 +128,9 @@ void DevicePage::updateDevices(const QList<DeviceState> &devices)
                                                ? QStringLiteral("#7c3aed")
                                                : QStringLiteral("#6b7280")));
             }
-            if (col == 3) {
+            if (col == 0) {
+                item->setToolTip(state.deviceId);
+            } else if (col == 3) {
                 item->setToolTip(QStringLiteral("环境温度（temperature），来自最新遥测"));
             } else if (col == 4) {
                 item->setToolTip(QStringLiteral("空气相对湿度（air_humidity），与土壤湿度 soil_moisture 独立"));

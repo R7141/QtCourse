@@ -1,9 +1,11 @@
 #include "ui/mainwindow.h"
+#include "ui/uiscale.h"
 #include "mqtt/mqttmessage.h"
 #include "services/autoirrigationpolicy.h"
 
 #include <QApplication>
 #include <QCommandLineOption>
+#include <QGuiApplication>
 #include <QCommandLineParser>
 #include <QPixmap>
 #include <QRegularExpression>
@@ -11,6 +13,12 @@
 
 int main(int argc, char *argv[])
 {
+    // Qt 5.15 high-DPI support must be configured before QApplication exists.
+    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
+        Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("PlantCare"));
     QCoreApplication::setApplicationVersion(QStringLiteral("0.5.0"));
@@ -65,6 +73,10 @@ int main(int argc, char *argv[])
         QStringList() << QStringLiteral("window-size"),
         QStringLiteral("Initial window size as WIDTHxHEIGHT (optional, for layout checks)."),
         QStringLiteral("size")));
+    parser.addOption(QCommandLineOption(
+        QStringList() << QStringLiteral("ui-scale"),
+        QStringLiteral("UI density factor for fonts/spacing/controls, 0.75..2.5 (default 1.25)."),
+        QStringLiteral("factor"), QStringLiteral("1.25")));
     parser.addOption(QCommandLineOption(
         QStringList() << QStringLiteral("database"),
         QStringLiteral("SQLite database file path (optional; defaults to the per-user AppDataLocation/plantcare.db)."),
@@ -155,6 +167,14 @@ int main(int argc, char *argv[])
         }
     }
 
+    bool uiScaleOk = false;
+    const double uiScale = parser.value(QStringLiteral("ui-scale")).toDouble(&uiScaleOk);
+    if (!uiScaleOk || uiScale < PlantCare::UiScale::kMinFactor
+        || uiScale > PlantCare::UiScale::kMaxFactor) {
+        qCritical("Invalid --ui-scale value: must be between 0.75 and 2.5");
+        return 2;
+    }
+
     const QString autoState = parser.value(QStringLiteral("auto-irrigation")).trimmed().toLower();
     if (autoState != QLatin1String("on") && autoState != QLatin1String("off")) {
         qCritical("Invalid --auto-irrigation value: expected on or off");
@@ -208,6 +228,7 @@ int main(int argc, char *argv[])
         qCritical("Invalid --database value: path must not be empty");
         return 2;
     }
+    PlantCare::UiScale::setFactor(uiScale);
     PlantCare::MainWindow window(databasePath);
     window.setBrokerDefaults(parser.value(QStringLiteral("host")),
                              static_cast<quint16>(portValue),
@@ -233,7 +254,11 @@ int main(int argc, char *argv[])
     if (parser.isSet(QStringLiteral("log-file"))) {
         window.setLogFilePath(parser.value(QStringLiteral("log-file")));
     }
-    window.show();
+    if (requestedSize.isValid()) {
+        window.show();
+    } else {
+        window.showMaximized();
+    }
 
     if (parser.isSet(QStringLiteral("screenshot"))) {
         const QString screenshotPath = parser.value(QStringLiteral("screenshot"));

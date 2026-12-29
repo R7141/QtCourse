@@ -1,3 +1,4 @@
+#include "uiscale.h"
 #include "plantpage.h"
 
 #include "planteditordialog.h"
@@ -20,8 +21,8 @@ PlantPage::PlantPage(PlantProfileModel *model, QWidget *parent)
 {
     setObjectName(QStringLiteral("plantPage"));
     QVBoxLayout *root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 20, 24, 20);
-    root->setSpacing(12);
+    root->setContentsMargins(UiScale::px(24), UiScale::px(20), UiScale::px(24), UiScale::px(20));
+    root->setSpacing(UiScale::px(12));
 
     QLabel *title = new QLabel(QStringLiteral("植物管理"), this);
     title->setObjectName(QStringLiteral("pageTitle"));
@@ -36,11 +37,11 @@ PlantPage::PlantPage(PlantProfileModel *model, QWidget *parent)
     QFrame *card = new QFrame(this);
     card->setObjectName(QStringLiteral("card"));
     QVBoxLayout *cardLayout = new QVBoxLayout(card);
-    cardLayout->setContentsMargins(16, 12, 16, 14);
-    cardLayout->setSpacing(10);
+    cardLayout->setContentsMargins(UiScale::px(16), UiScale::px(12), UiScale::px(16), UiScale::px(14));
+    cardLayout->setSpacing(UiScale::px(10));
 
     QHBoxLayout *toolbar = new QHBoxLayout();
-    toolbar->setSpacing(8);
+    toolbar->setSpacing(UiScale::px(8));
     m_addButton = new QPushButton(QStringLiteral("新增植物"), card);
     m_addButton->setObjectName(QStringLiteral("addPlantButton"));
     m_addButton->setProperty("primary", true);
@@ -71,7 +72,7 @@ PlantPage::PlantPage(PlantProfileModel *model, QWidget *parent)
     m_emptyLabel->setObjectName(QStringLiteral("plantEmptyLabel"));
     m_emptyLabel->setProperty("role", QStringLiteral("emptyHint"));
     m_emptyLabel->setAlignment(Qt::AlignCenter);
-    m_emptyLabel->setMinimumHeight(80);
+    m_emptyLabel->setMinimumHeight(UiScale::px(80));
     cardLayout->addWidget(m_emptyLabel);
 
     m_tableView = new QTableView(card);
@@ -82,11 +83,11 @@ PlantPage::PlantPage(PlantProfileModel *model, QWidget *parent)
     m_tableView->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_tableView->setAlternatingRowColors(true);
     m_tableView->verticalHeader()->setVisible(false);
-    m_tableView->verticalHeader()->setDefaultSectionSize(34);
+    m_tableView->verticalHeader()->setDefaultSectionSize(UiScale::px(34));
     m_tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     m_tableView->horizontalHeader()->setHighlightSections(false);
     m_tableView->setShowGrid(false);
-    m_tableView->setMinimumHeight(220);
+    m_tableView->setMinimumHeight(UiScale::px(220));
     cardLayout->addWidget(m_tableView, 1);
 
     QLabel *boundaryNote = new QLabel(

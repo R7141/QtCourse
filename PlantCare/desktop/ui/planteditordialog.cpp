@@ -1,3 +1,4 @@
+#include "uiscale.h"
 #include "planteditordialog.h"
 
 #include <QComboBox>
@@ -25,7 +26,7 @@ QDoubleSpinBox *createSpin(const QString &objectName, double minimum, double max
     spin->setSingleStep(decimals > 0.0 ? 0.5 : 100.0);
     spin->setSuffix(suffix);
     spin->setValue(value);
-    spin->setMinimumWidth(110);
+    spin->setMinimumWidth(UiScale::px(110));
     return spin;
 }
 
@@ -44,20 +45,12 @@ PlantEditorDialog::PlantEditorDialog(Mode mode, const PlantProfile &profile, QWi
         setWindowTitle(QStringLiteral("查看植物档案"));
     }
     setModal(true);
-    setMinimumWidth(560);
+    setMinimumWidth(UiScale::px(560));
 
     QVBoxLayout *root = new QVBoxLayout(this);
-    root->setContentsMargins(20, 18, 20, 16);
-    root->setSpacing(12);
+    root->setContentsMargins(UiScale::px(20), UiScale::px(18), UiScale::px(20), UiScale::px(16));
+    root->setSpacing(UiScale::px(12));
 
-    QLabel *hint = new QLabel(
-        mode == Mode::View
-            ? QStringLiteral("只读查看植物档案信息。")
-            : QStringLiteral("请填写植物档案。所有范围会在保存时检查上下限与合法范围；保存后写入本地 SQLite 数据库。"),
-        this);
-    hint->setWordWrap(true);
-    hint->setObjectName(QStringLiteral("mutedLabel"));
-    root->addWidget(hint);
 
     QFormLayout *form = new QFormLayout();
     form->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -108,7 +101,7 @@ PlantEditorDialog::PlantEditorDialog(Mode mode, const PlantProfile &profile, QWi
     m_notesEdit->setObjectName(QStringLiteral("plantNotesEdit"));
     m_notesEdit->setPlaceholderText(QStringLiteral("可选：浇水习惯、摆放位置等"));
     m_notesEdit->setPlainText(profile.notes);
-    m_notesEdit->setFixedHeight(86);
+    m_notesEdit->setFixedHeight(UiScale::px(86));
     form->addRow(QStringLiteral("备注"), m_notesEdit);
 
     root->addLayout(form);
@@ -154,8 +147,8 @@ QWidget *PlantEditorDialog::createRangeEditor(const QString &minObjectName,
 {
     QWidget *container = new QWidget(this);
     QHBoxLayout *layout = new QHBoxLayout(container);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(8);
+    layout->setContentsMargins(UiScale::px(0), UiScale::px(0), UiScale::px(0), UiScale::px(0));
+    layout->setSpacing(UiScale::px(8));
     *minSpin = createSpin(minObjectName, minimum, maximum, decimals, suffix, defaultMin, container);
     *maxSpin = createSpin(maxObjectName, minimum, maximum, decimals, suffix, defaultMax, container);
     layout->addWidget(*minSpin);

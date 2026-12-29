@@ -1,3 +1,4 @@
+#include "uiscale.h"
 #include "settingspage.h"
 
 #include "displayutils.h"
@@ -36,8 +37,8 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
 {
     setObjectName(QStringLiteral("settingsPage"));
     QVBoxLayout *root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 20, 24, 20);
-    root->setSpacing(12);
+    root->setContentsMargins(UiScale::px(24), UiScale::px(20), UiScale::px(24), UiScale::px(20));
+    root->setSpacing(UiScale::px(12));
 
     QLabel *title = new QLabel(QStringLiteral("系统设置"), this);
     title->setObjectName(QStringLiteral("pageTitle"));
@@ -53,20 +54,14 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
     QFrame *thresholdCard = new QFrame(this);
     thresholdCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *thresholdLayout = new QVBoxLayout(thresholdCard);
-    thresholdLayout->setContentsMargins(16, 12, 16, 12);
-    thresholdLayout->setSpacing(8);
+    thresholdLayout->setContentsMargins(UiScale::px(16), UiScale::px(12), UiScale::px(16), UiScale::px(12));
+    thresholdLayout->setSpacing(UiScale::px(8));
 
     QHBoxLayout *thresholdHeader = new QHBoxLayout();
     QLabel *thresholdTitle = new QLabel(QStringLiteral("基础养护阈值"), thresholdCard);
     thresholdTitle->setObjectName(QStringLiteral("sectionTitle"));
-    QLabel *thresholdHint = new QLabel(
-        QStringLiteral("保存前检查上下限与合法范围。自动灌溉判断依据只能是 soil_moisture；"
-                       "air_humidity 仅表示空气相对湿度，不能当作土壤湿度。"), thresholdCard);
-    thresholdHint->setObjectName(QStringLiteral("mutedLabel"));
-    thresholdHint->setWordWrap(true);
     thresholdHeader->addWidget(thresholdTitle);
-    thresholdHeader->addSpacing(10);
-    thresholdHeader->addWidget(thresholdHint, 1);
+    thresholdHeader->addStretch();
     thresholdLayout->addLayout(thresholdHeader);
 
     QGridLayout *thresholdGrid = new QGridLayout();
@@ -77,7 +72,7 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
         << QStringLiteral("土壤湿度") << QStringLiteral("光照");
     for (int row = 0; row < metricNames.size(); ++row) {
         QLabel *metricLabel = new QLabel(metricNames.at(row), thresholdCard);
-        metricLabel->setMinimumWidth(70);
+        metricLabel->setMinimumWidth(UiScale::px(70));
         thresholdGrid->addWidget(metricLabel, row, 0);
         QLabel *minLabel = new QLabel(QStringLiteral("下限"), thresholdCard);
         minLabel->setObjectName(QStringLiteral("mutedLabel"));
@@ -141,7 +136,7 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
     m_thresholdStatusLabel->setStyleSheet(thresholdStatusColor(false));
     thresholdActions->addWidget(resetButton);
     thresholdActions->addWidget(saveButton);
-    thresholdActions->addSpacing(8);
+    thresholdActions->addSpacing(UiScale::px(8));
     thresholdActions->addWidget(m_thresholdStatusLabel, 1);
     thresholdLayout->addLayout(thresholdActions);
     root->addWidget(thresholdCard);
@@ -150,28 +145,28 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
     QFrame *mqttCard = new QFrame(this);
     mqttCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *mqttLayout = new QVBoxLayout(mqttCard);
-    mqttLayout->setContentsMargins(16, 12, 16, 12);
-    mqttLayout->setSpacing(8);
+    mqttLayout->setContentsMargins(UiScale::px(16), UiScale::px(12), UiScale::px(16), UiScale::px(12));
+    mqttLayout->setSpacing(UiScale::px(8));
 
     QLabel *mqttTitle = new QLabel(QStringLiteral("MQTT 配置与消息日志"), mqttCard);
     mqttTitle->setObjectName(QStringLiteral("sectionTitle"));
     mqttLayout->addWidget(mqttTitle);
 
     QHBoxLayout *fieldsRow = new QHBoxLayout();
-    fieldsRow->setSpacing(8);
+    fieldsRow->setSpacing(UiScale::px(8));
     m_hostEdit = new QLineEdit(QStringLiteral("127.0.0.1"), mqttCard);
     m_hostEdit->setObjectName(QStringLiteral("mqttHostEdit"));
     m_hostEdit->setPlaceholderText(QStringLiteral("Broker 地址，例如 127.0.0.1"));
-    m_hostEdit->setMinimumWidth(140);
+    m_hostEdit->setMinimumWidth(UiScale::px(140));
     m_portSpin = new QSpinBox(mqttCard);
     m_portSpin->setObjectName(QStringLiteral("mqttPortSpin"));
     m_portSpin->setRange(1, 65535);
     m_portSpin->setValue(1883);
-    m_portSpin->setMinimumWidth(80);
+    m_portSpin->setMinimumWidth(UiScale::px(80));
     m_clientIdEdit = new QLineEdit(mqttCard);
     m_clientIdEdit->setObjectName(QStringLiteral("mqttClientIdEdit"));
     m_clientIdEdit->setPlaceholderText(QStringLiteral("Client ID"));
-    m_clientIdEdit->setMinimumWidth(180);
+    m_clientIdEdit->setMinimumWidth(UiScale::px(180));
     m_clientIdEdit->setText(
         QStringLiteral("plantcare-desktop-%1").arg(QCoreApplication::applicationPid()));
     fieldsRow->addWidget(new QLabel(QStringLiteral("Broker 地址"), mqttCard));
@@ -183,7 +178,7 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
     mqttLayout->addLayout(fieldsRow);
 
     QHBoxLayout *actionRow = new QHBoxLayout();
-    actionRow->setSpacing(8);
+    actionRow->setSpacing(UiScale::px(8));
     m_connectButton = new QPushButton(QStringLiteral("连接"), mqttCard);
     m_connectButton->setObjectName(QStringLiteral("mqttConnectButton"));
     m_connectButton->setProperty("primary", true);
@@ -194,7 +189,7 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
     m_disconnectButton->setEnabled(false);
     m_statusDot = new QLabel(mqttCard);
     m_statusDot->setObjectName(QStringLiteral("mqttStatusDot"));
-    m_statusDot->setFixedSize(12, 12);
+    m_statusDot->setFixedSize(UiScale::px(12), UiScale::px(12));
     m_statusLabel = new QLabel(QStringLiteral("MQTT 状态：未连接"), mqttCard);
     m_statusLabel->setObjectName(QStringLiteral("mqttStatusLabel"));
     QFont statusFont = m_statusLabel->font();
@@ -209,10 +204,10 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
     m_subscriptionLabel->setStyleSheet(QStringLiteral("color:#374151;"));
     actionRow->addWidget(m_connectButton);
     actionRow->addWidget(m_disconnectButton);
-    actionRow->addSpacing(6);
+    actionRow->addSpacing(UiScale::px(6));
     actionRow->addWidget(m_statusDot);
     actionRow->addWidget(m_statusLabel);
-    actionRow->addSpacing(4);
+    actionRow->addSpacing(UiScale::px(4));
     actionRow->addWidget(m_statusDetailLabel, 1);
     actionRow->addWidget(m_subscriptionLabel);
     mqttLayout->addLayout(actionRow);
@@ -223,11 +218,11 @@ SettingsPage::SettingsPage(ThresholdRepository *repository, QWidget *parent)
     m_logView->setMaximumBlockCount(3000);
     m_logView->setPlaceholderText(QStringLiteral("MQTT 连接状态与消息日志将显示在这里…"));
     QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    mono.setPointSize(9);
+    mono.setPointSizeF(9.0 * UiScale::factor());
     m_logView->setFont(mono);
     m_logView->setStyleSheet(
         QStringLiteral("QPlainTextEdit { background:#0f2a1b; color:#e6f4ea; border:1px solid #cfe5d5; }"));
-    m_logView->setMinimumHeight(120);
+    m_logView->setMinimumHeight(UiScale::px(120));
     mqttLayout->addWidget(m_logView, 1);
     root->addWidget(mqttCard, 1);
 

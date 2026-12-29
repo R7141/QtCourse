@@ -1,3 +1,4 @@
+#include "uiscale.h"
 #include "irrigationpage.h"
 
 #include "displayutils.h"
@@ -62,8 +63,8 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
 {
     setObjectName(QStringLiteral("irrigationPage"));
     QVBoxLayout *root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 20, 24, 20);
-    root->setSpacing(12);
+    root->setContentsMargins(UiScale::px(24), UiScale::px(20), UiScale::px(24), UiScale::px(20));
+    root->setSpacing(UiScale::px(12));
 
     QLabel *title = new QLabel(QStringLiteral("智能灌溉"), this);
     title->setObjectName(QStringLiteral("pageTitle"));
@@ -76,41 +77,21 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     root->addWidget(title);
     root->addWidget(subtitle);
 
-    QFrame *notice = new QFrame(this);
-    notice->setObjectName(QStringLiteral("simNotice"));
-    QVBoxLayout *noticeLayout = new QVBoxLayout(notice);
-    noticeLayout->setContentsMargins(16, 12, 16, 12);
-    noticeLayout->setSpacing(4);
-    QLabel *noticeTitle = new QLabel(
-        QStringLiteral("当前能力：MQTT 命令 + ACK 闭环控制模拟灌溉设备（不代表真实硬件执行）"), notice);
-    noticeTitle->setObjectName(QStringLiteral("noticeTitle"));
-    QLabel *noticeBody = new QLabel(
-        QStringLiteral("桌面端通过 plantcare/v1/device/{device_id}/command 下发 start/stop 命令（QoS 1），"
-                       "由独立模拟灌溉设备（source=simulation）校验执行并通过 ACK Topic 返回结果；"
-                       "仅允许模拟设备，不连接真实水泵。自动灌溉默认关闭，仅依据土壤湿度 soil_moisture 触发；"
-                       "空气湿度 air_humidity 仅是空气相对湿度，不能当作土壤湿度使用。"), notice);
-    noticeBody->setWordWrap(true);
-    noticeBody->setObjectName(QStringLiteral("noticeBody"));
-    noticeLayout->addWidget(noticeTitle);
-    noticeLayout->addWidget(noticeBody);
-    root->addWidget(notice);
 
     // ---- Row 1: soil moisture + manual control ----
     QHBoxLayout *topRow = new QHBoxLayout();
-    topRow->setSpacing(12);
+    topRow->setSpacing(UiScale::px(12));
 
     QFrame *soilCard = new QFrame(this);
     soilCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *soilLayout = new QVBoxLayout(soilCard);
-    soilLayout->setContentsMargins(18, 14, 18, 14);
-    soilLayout->setSpacing(6);
+    soilLayout->setContentsMargins(UiScale::px(18), UiScale::px(14), UiScale::px(18), UiScale::px(14));
+    soilLayout->setSpacing(UiScale::px(6));
     QLabel *soilTitle = new QLabel(QStringLiteral("当前土壤湿度（仅模拟数据）"), soilCard);
     soilTitle->setObjectName(QStringLiteral("sectionTitle"));
     m_soilValue = new QLabel(QStringLiteral("暂无数据"), soilCard);
     m_soilValue->setObjectName(QStringLiteral("cardValue"));
-    m_soilSource = new QLabel(
-        QStringLiteral("当前无真实土壤湿度传感器；缺少 soil_moisture 时显示暂无数据，不用空气湿度替代。"),
-        soilCard);
+    m_soilSource = new QLabel(QStringLiteral("等待遥测数据"), soilCard);
     m_soilSource->setObjectName(QStringLiteral("cardSource"));
     m_soilSource->setWordWrap(true);
     m_soilValue->setObjectName(QStringLiteral("irrigationSoilValue"));
@@ -121,7 +102,7 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     m_droughtAlarmLabel->setObjectName(QStringLiteral("irrigationDroughtAlarmLabel"));
     m_droughtAlarmLabel->setWordWrap(true);
     m_droughtAlarmLabel->setStyleSheet(QString::fromLatin1(kStatusMuted));
-    m_droughtAlarmLabel->setText(QStringLiteral("缺水告警：等待：尚未评估（仅依据 soil_moisture，迟滞：低于下限触发，达到上限恢复）"));
+    m_droughtAlarmLabel->setText(QStringLiteral("等待评估"));
     soilLayout->addWidget(soilTitle);
     soilLayout->addWidget(m_soilValue);
     soilLayout->addWidget(m_soilSource);
@@ -132,8 +113,8 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     QFrame *controlCard = new QFrame(this);
     controlCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *controlLayout = new QVBoxLayout(controlCard);
-    controlLayout->setContentsMargins(18, 14, 18, 14);
-    controlLayout->setSpacing(8);
+    controlLayout->setContentsMargins(UiScale::px(18), UiScale::px(14), UiScale::px(18), UiScale::px(14));
+    controlLayout->setSpacing(UiScale::px(8));
     QHBoxLayout *controlHeader = new QHBoxLayout();
     QLabel *controlTitle = new QLabel(QStringLiteral("手动灌溉控制（MQTT 命令 + ACK）"), controlCard);
     controlTitle->setObjectName(QStringLiteral("sectionTitle"));
@@ -146,35 +127,35 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     controlLayout->addLayout(controlHeader);
 
     QHBoxLayout *formRow = new QHBoxLayout();
-    formRow->setSpacing(8);
+    formRow->setSpacing(UiScale::px(8));
     formRow->addWidget(new QLabel(QStringLiteral("模拟设备"), controlCard));
     m_deviceCombo = new QComboBox(controlCard);
     m_deviceCombo->setObjectName(QStringLiteral("irrigationDeviceCombo"));
-    m_deviceCombo->setMinimumWidth(240);
+    m_deviceCombo->setMinimumWidth(UiScale::px(240));
     m_deviceCombo->addItem(QStringLiteral("暂无可用模拟设备"), QString());
     formRow->addWidget(m_deviceCombo, 1);
-    formRow->addSpacing(8);
+    formRow->addSpacing(UiScale::px(8));
     formRow->addWidget(new QLabel(QStringLiteral("灌溉时长"), controlCard));
     m_durationSpin = new QSpinBox(controlCard);
     m_durationSpin->setObjectName(QStringLiteral("irrigationDurationSpin"));
     m_durationSpin->setRange(1, 3600);
     m_durationSpin->setValue(5);
     m_durationSpin->setSuffix(QStringLiteral(" 秒"));
-    m_durationSpin->setMinimumWidth(96);
+    m_durationSpin->setMinimumWidth(UiScale::px(96));
     formRow->addWidget(m_durationSpin);
     controlLayout->addLayout(formRow);
 
     QHBoxLayout *buttonRow = new QHBoxLayout();
-    buttonRow->setSpacing(10);
+    buttonRow->setSpacing(UiScale::px(10));
     m_startButton = new QPushButton(QStringLiteral("启动模拟灌溉（MQTT）"), controlCard);
     m_startButton->setObjectName(QStringLiteral("irrigationStartButton"));
     m_startButton->setProperty("primary", true);
     m_startButton->setCursor(Qt::PointingHandCursor);
-    m_startButton->setMinimumHeight(36);
+    m_startButton->setMinimumHeight(UiScale::px(36));
     m_stopButton = new QPushButton(QStringLiteral("停止模拟灌溉（MQTT）"), controlCard);
     m_stopButton->setObjectName(QStringLiteral("irrigationStopButton"));
     m_stopButton->setCursor(Qt::PointingHandCursor);
-    m_stopButton->setMinimumHeight(36);
+    m_stopButton->setMinimumHeight(UiScale::px(36));
     m_stopButton->setEnabled(false);
     buttonRow->addWidget(m_startButton);
     buttonRow->addWidget(m_stopButton);
@@ -192,13 +173,13 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
 
     // ---- Row 2: current state + auto irrigation policy ----
     QHBoxLayout *middleRow = new QHBoxLayout();
-    middleRow->setSpacing(12);
+    middleRow->setSpacing(UiScale::px(12));
 
     QFrame *stateCard = new QFrame(this);
     stateCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *stateLayout = new QVBoxLayout(stateCard);
-    stateLayout->setContentsMargins(18, 14, 18, 14);
-    stateLayout->setSpacing(6);
+    stateLayout->setContentsMargins(UiScale::px(18), UiScale::px(14), UiScale::px(18), UiScale::px(14));
+    stateLayout->setSpacing(UiScale::px(6));
     QLabel *stateTitle = new QLabel(QStringLiteral("当前灌溉状态"), stateCard);
     stateTitle->setObjectName(QStringLiteral("sectionTitle"));
     m_stateLabel = new QLabel(QStringLiteral("当前状态：空闲"), stateCard);
@@ -223,12 +204,12 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     QFrame *autoCard = new QFrame(this);
     autoCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *autoLayout = new QVBoxLayout(autoCard);
-    autoLayout->setContentsMargins(18, 14, 18, 14);
-    autoLayout->setSpacing(6);
+    autoLayout->setContentsMargins(UiScale::px(18), UiScale::px(14), UiScale::px(18), UiScale::px(14));
+    autoLayout->setSpacing(UiScale::px(6));
     QLabel *autoTitle = new QLabel(QStringLiteral("自动灌溉策略（默认关闭）"), autoCard);
     autoTitle->setObjectName(QStringLiteral("sectionTitle"));
     m_autoCheck = new QCheckBox(
-        QStringLiteral("启用自动灌溉（仅模拟设备，依据 soil_moisture）"), autoCard);
+        QStringLiteral("启用自动灌溉"), autoCard);
     m_autoCheck->setObjectName(QStringLiteral("autoIrrigationCheck"));
     m_autoCheck->setChecked(false);
     m_autoStateLabel = new QLabel(QStringLiteral("已停用（自动灌溉默认关闭）"), autoCard);
@@ -251,10 +232,10 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     QFrame *recordsCard = new QFrame(this);
     recordsCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *recordsLayout = new QVBoxLayout(recordsCard);
-    recordsLayout->setContentsMargins(16, 12, 16, 14);
-    recordsLayout->setSpacing(8);
+    recordsLayout->setContentsMargins(UiScale::px(16), UiScale::px(12), UiScale::px(16), UiScale::px(14));
+    recordsLayout->setSpacing(UiScale::px(8));
     QHBoxLayout *recordsHeader = new QHBoxLayout();
-    QLabel *recordsTitle = new QLabel(QStringLiteral("灌溉执行记录（本地 SQLite 持久化）"), recordsCard);
+    QLabel *recordsTitle = new QLabel(QStringLiteral("灌溉执行记录"), recordsCard);
     recordsTitle->setObjectName(QStringLiteral("sectionTitle"));
     m_recordCountLabel = new QLabel(QStringLiteral("已加载 0 条"), recordsCard);
     m_recordCountLabel->setObjectName(QStringLiteral("irrigationRecordCountLabel"));
@@ -264,7 +245,7 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     recordsHeader->addWidget(m_recordCountLabel);
     recordsLayout->addLayout(recordsHeader);
 
-    m_historyStatusLabel = new QLabel(QStringLiteral("尚未从数据库加载灌溉记录"), recordsCard);
+    m_historyStatusLabel = new QLabel(QStringLiteral(" "), recordsCard);
     m_historyStatusLabel->setObjectName(QStringLiteral("irrigationHistoryStatusLabel"));
     m_historyStatusLabel->setProperty("role", QStringLiteral("mutedLabel"));
     m_historyStatusLabel->setWordWrap(true);
@@ -284,8 +265,11 @@ IrrigationPage::IrrigationPage(IrrigationRepository *repository,
     m_recordTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_recordTable->setAlternatingRowColors(true);
     m_recordTable->verticalHeader()->setVisible(false);
-    m_recordTable->verticalHeader()->setDefaultSectionSize(30);
+    m_recordTable->verticalHeader()->setDefaultSectionSize(UiScale::px(30));
     m_recordTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_recordTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_recordTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_recordTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_recordTable->setShowGrid(false);
     recordsLayout->addWidget(m_recordTable, 1);
     root->addWidget(recordsCard, 1);
@@ -328,14 +312,10 @@ void IrrigationPage::updateDevices(const QList<DeviceState> &devices)
     if (soil.available && soil.source == MqttSource::Simulation) {
         m_soilValue->setText(formatSoilMoisture(true, soil.value));
         m_soilSource->setText(
-            QStringLiteral("模拟数据（source=simulation）· 设备 %1；当前无真实土壤湿度传感器，"
-                           "该值不来自空气湿度。")
-                .arg(soil.deviceId));
+            QStringLiteral("%1 · %2").arg(sourceShortLabel(soil.source), soil.deviceId));
     } else {
         m_soilValue->setText(QStringLiteral("暂无数据"));
-        m_soilSource->setText(
-            QStringLiteral("等待模拟设备提供 soil_moisture；硬件设备不提供土壤湿度，"
-                           "不会用 air_humidity 填充。"));
+        m_soilSource->setText(QStringLiteral("等待遥测数据"));
     }
 
     m_devices = devices;
@@ -399,18 +379,17 @@ void IrrigationPage::refreshDeviceStatusLabel()
 {
     const QString deviceId = selectedDeviceId();
     if (deviceId.isEmpty()) {
-        m_deviceStatusLabel->setText(
-            QStringLiteral("当前设备：未选择（等待 source=simulation 的模拟灌溉设备上线）"));
+        m_deviceStatusLabel->setText(QStringLiteral("当前设备：未选择"));
         return;
     }
     const auto it = m_deviceStates.constFind(deviceId);
     if (it == m_deviceStates.constEnd()) {
         m_deviceStatusLabel->setText(
-            QStringLiteral("当前设备：%1（模拟设备 simulation，暂无状态）").arg(deviceId));
+            QStringLiteral("当前设备：%1（模拟设备 simulation）").arg(deviceId));
         return;
     }
     m_deviceStatusLabel->setText(
-        QStringLiteral("当前设备：%1（模拟设备 simulation，%2；支持模拟灌溉：是，仅模拟）")
+        QStringLiteral("当前设备：%1（模拟设备 simulation · %2）")
             .arg(deviceId, deviceOnlineLabel(it.value())));
 }
 
@@ -438,9 +417,7 @@ void IrrigationPage::refreshAutoConfigLabel()
         return;
     }
     m_autoConfigLabel->setText(
-        QStringLiteral("迟滞控制：soil_moisture < 下限触发，≥ 上限恢复；单次自动时长 %1 秒"
-                       "（单次最大 %2 秒）；冷却 %3 秒；数据过期阈值 %4 秒；"
-                       "仅模拟设备；仅使用 soil_moisture（不使用空气湿度/温度/光照）")
+        QStringLiteral("单次自动时长 %1 秒（单次最大 %2 秒）· 冷却 %3 秒 · 数据有效期 %4 秒 · 仅使用 soil_moisture")
             .arg(m_policy->autoDurationSec())
             .arg(m_policy->maxDurationSec())
             .arg(m_policy->cooldownSec())
@@ -684,8 +661,7 @@ void IrrigationPage::onRecordPersisted(const IrrigationRecord &record, bool ok, 
         ++m_totalPersisted;
         refreshCounts();
         m_historyStatusLabel->setStyleSheet(QString::fromLatin1(kStatusNormal));
-        m_historyStatusLabel->setText(
-            QStringLiteral("最近一次灌溉记录已写入本地 SQLite（仅模拟执行，source=simulation）"));
+        m_historyStatusLabel->setText(QStringLiteral("最近一次灌溉记录已写入本地 SQLite"));
     } else {
         refreshCounts();
         m_historyStatusLabel->setStyleSheet(QString::fromLatin1(kStatusError));
@@ -731,8 +707,7 @@ void IrrigationPage::appendRecordRow(const IrrigationRecord &record)
     if (!record.failureReason.isEmpty()) {
         result += QStringLiteral("；原因：%1").arg(record.failureReason);
     }
-    const QString source = record.source == QLatin1String("simulation")
-        ? QStringLiteral("simulation（仅模拟）") : record.source;
+    const QString source = record.source;
     m_recordTable->setItem(0, 0, makeItem(record.timestamp));
     m_recordTable->setItem(0, 1, makeItem(record.deviceId.isEmpty()
                                               ? QStringLiteral("—") : record.deviceId));
@@ -757,8 +732,7 @@ void IrrigationPage::appendRecordRow(const IrrigationRecord &record)
 void IrrigationPage::refreshCounts()
 {
     if (m_recordCountLabel != nullptr) {
-        m_recordCountLabel->setText(QStringLiteral("已持久化 %1 条（本页显示最近 %2 条）")
-            .arg(m_totalPersisted).arg(m_recordTable->rowCount()));
+        m_recordCountLabel->setText(QStringLiteral("已持久化 %1 条").arg(m_totalPersisted));
     }
 }
 
@@ -796,8 +770,8 @@ bool IrrigationPage::loadHistory(QString *error)
     refreshCounts();
     m_historyStatusLabel->setStyleSheet(QString::fromLatin1(kStatusNormal));
     m_historyStatusLabel->setText(records.isEmpty()
-        ? QStringLiteral("本地数据库中暂无灌溉记录（仅模拟执行，不控制真实水泵）")
-        : QStringLiteral("已从本地数据库加载 %1 条灌溉记录（source=simulation，仅模拟执行，不代表真实水泵执行）")
+        ? QString()
+        : QStringLiteral("已从本地数据库加载 %1 条灌溉记录")
               .arg(records.size()));
     if (error != nullptr) {
         error->clear();

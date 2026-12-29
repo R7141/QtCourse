@@ -10,6 +10,7 @@ INCLUDEPATH += ../.. ../../ui ../../models ../../mqtt ../../database ../../servi
 SOURCES += \
     tst_app.cpp \
     ../../ui/mainwindow.cpp \
+    ../../ui/uiscale.cpp \
     ../../ui/homepage.cpp \
     ../../ui/environmentpage.cpp \
     ../../ui/irrigationpage.cpp \
@@ -40,6 +41,7 @@ SOURCES += \
 
 HEADERS += \
     ../../ui/mainwindow.h \
+    ../../ui/uiscale.h \
     ../../ui/displayutils.h \
     ../../ui/homepage.h \
     ../../ui/environmentpage.h \

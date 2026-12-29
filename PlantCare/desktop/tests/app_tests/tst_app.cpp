@@ -27,6 +27,7 @@
 #include "../../ui/planteditordialog.h"
 #include "../../ui/plantpage.h"
 #include "../../ui/settingspage.h"
+#include "../../ui/uiscale.h"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -288,6 +289,8 @@ private slots:
     void initTestCase();
 
     // ---- plant management: business layer ----
+    void cleanup();
+    void uiScaleAdjustsLayoutMetrics();
     void plantProfileValidation();
     void plantModelCrud();
     void plantEditorDialogModes();
@@ -317,6 +320,57 @@ void TestApp::initTestCase()
     qRegisterMetaType<PlantCare::MqttClient::ConnectionState>(
         "PlantCare::MqttClient::ConnectionState");
     qRegisterMetaType<PlantCare::DeviceState>("PlantCare::DeviceState");
+}
+
+void TestApp::cleanup()
+{
+    UiScale::reset();
+}
+
+void TestApp::uiScaleAdjustsLayoutMetrics()
+{
+    QCOMPARE(UiScale::factor(), 1.0);
+    QCOMPARE(UiScale::px(200), 200);
+    QCOMPARE(UiScale::scaleStyleSheet(QStringLiteral("font-size: 13px;")),
+             QStringLiteral("font-size: 13px;"));
+
+    UiScale::setFactor(1.0);
+    QCOMPARE(UiScale::factor(), 1.0);
+    UiScale::setFactor(9.0); // rejected, stays 1.0
+    QCOMPARE(UiScale::factor(), 1.0);
+
+    UiScale::setFactor(1.25);
+    QCOMPARE(UiScale::factor(), 1.25);
+    QCOMPARE(UiScale::px(200), 250);
+    const QString scaled = UiScale::scaleStyleSheet(
+        QStringLiteral("QWidget { font-size: 13px; padding: 10px 14px; }"));
+    QVERIFY(scaled.contains(QStringLiteral("font-size: 16px;")));
+    QVERIFY(scaled.contains(QStringLiteral("padding: 13px 18px;")));
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    MainWindow window(dir.filePath(QStringLiteral("ui-scale.db")));
+    window.show();
+    QTest::qWait(30);
+    QVERIFY2(window.databaseReady(), qPrintable(window.databaseInitError()));
+
+    // Scaled chrome and QSS, and removed redundant chrome labels.
+    QWidget *sidebar = window.findChild<QWidget *>(QStringLiteral("sideBar"));
+    QVERIFY(sidebar != nullptr);
+    QCOMPARE(sidebar->minimumWidth(), 250);
+    QCOMPARE(sidebar->maximumWidth(), 250);
+    QWidget *topBar = window.findChild<QWidget *>(QStringLiteral("topBar"));
+    QVERIFY(topBar != nullptr);
+    QCOMPARE(topBar->maximumHeight(), 80);
+    QPushButton *homeNav = window.findChild<QPushButton *>(QStringLiteral("navHome"));
+    QVERIFY(homeNav != nullptr);
+    QCOMPARE(homeNav->minimumHeight(), 53); // qRound(42 * 1.25)
+    QVERIFY(window.styleSheet().contains(QStringLiteral("font-size: 16px;")));
+    QVERIFY(window.findChild<QLabel *>(QStringLiteral("topBrand")) == nullptr);
+    QVERIFY(window.findChild<QLabel *>(QStringLiteral("brandFooter")) == nullptr);
+    QVERIFY(window.findChild<QLabel *>(QStringLiteral("homeOverviewLabel")) == nullptr);
+    QVERIFY(window.findChild<QLabel *>(QStringLiteral("brandTitle")) != nullptr);
+    QVERIFY(window.findChild<QLabel *>(QStringLiteral("pageSubtitle")) != nullptr);
 }
 
 void TestApp::plantProfileValidation()
@@ -1096,13 +1150,13 @@ void TestApp::mainWindowNavigation()
         QCOMPARE(window.pageTitle(static_cast<MainWindow::Page>(i)), navNames.at(i));
     }
 
-    // Top status bar: product name, MQTT status, online device count, clock.
-    QLabel *topBrand = window.findChild<QLabel *>(QStringLiteral("topBrand"));
+    // Top status bar: MQTT status, online device count, clock. The product
+    // name lives in the sidebar only (duplicate top-bar brand was removed).
     QLabel *topMqtt = window.findChild<QLabel *>(QStringLiteral("topMqttLabel"));
     QLabel *topOnline = window.findChild<QLabel *>(QStringLiteral("topOnlineLabel"));
     QLabel *topTime = window.findChild<QLabel *>(QStringLiteral("topTimeLabel"));
-    QVERIFY(topBrand != nullptr && topMqtt != nullptr && topOnline != nullptr && topTime != nullptr);
-    QCOMPARE(topBrand->text(), QStringLiteral("PlantCare"));
+    QVERIFY(topMqtt != nullptr && topOnline != nullptr && topTime != nullptr);
+    QVERIFY(window.findChild<QLabel *>(QStringLiteral("topBrand")) == nullptr);
     QCOMPARE(topMqtt->text(), QStringLiteral("MQTT：未连接"));
     QCOMPARE(topOnline->text(), QStringLiteral("在线设备：0"));
     const QRegularExpression timePattern(QStringLiteral("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$"));
@@ -1195,7 +1249,8 @@ void TestApp::mainWindowDeviceUpdatesAndSimulation()
     QCOMPARE(labelText(&window, QStringLiteral("homeLightValue")), QStringLiteral("500 lx"));
     QCOMPARE(labelText(&window, QStringLiteral("homeSoilValue")), QStringLiteral("32.5 %"));
     QVERIFY(labelText(&window, QStringLiteral("homeSoilSource")).contains(QStringLiteral("模拟数据")));
-    QVERIFY(labelText(&window, QStringLiteral("homeSoilSource")).contains(QStringLiteral("无真实土壤湿度传感器")));
+    QVERIFY(labelText(&window, QStringLiteral("homeSoilSource")).contains(QStringLiteral("PLANT_SIM_001")));
+    QVERIFY(!labelText(&window, QStringLiteral("homeSoilSource")).contains(QStringLiteral("无真实土壤湿度传感器")));
     QVERIFY(labelText(&window, QStringLiteral("homeTempSource")).contains(QStringLiteral("模拟数据")));
 
     QCOMPARE(labelText(&window, QStringLiteral("envTempValue")), QStringLiteral("25.0 ℃"));
@@ -1301,7 +1356,7 @@ void TestApp::mainWindowDeviceUpdatesAndSimulation()
     QCOMPARE(deviceTable->rowCount(), 2);
     // Sorted by device_id: PLANT_HW_001 first.
     QCOMPARE(cellText(deviceTable, 0, 0), QStringLiteral("PLANT_HW_001"));
-    QCOMPARE(cellText(deviceTable, 0, 1), QStringLiteral("真实硬件（hardware）"));
+    QCOMPARE(cellText(deviceTable, 0, 1), QStringLiteral("真实硬件"));
     QCOMPARE(cellText(deviceTable, 0, 2), QStringLiteral("在线"));
     QCOMPARE(cellText(deviceTable, 0, 3), QStringLiteral("26.5 ℃"));
     QCOMPARE(cellText(deviceTable, 0, 4), QStringLiteral("65.2 %RH"));
@@ -1311,7 +1366,7 @@ void TestApp::mainWindowDeviceUpdatesAndSimulation()
     QCOMPARE(cellText(deviceTable, 0, 7), QStringLiteral("2"));
     QCOMPARE(cellText(deviceTable, 0, 10), QStringLiteral("heartbeat"));
     QCOMPARE(cellText(deviceTable, 1, 0), QStringLiteral("PLANT_SIM_001"));
-    QCOMPARE(cellText(deviceTable, 1, 1), QStringLiteral("模拟设备（simulation）"));
+    QCOMPARE(cellText(deviceTable, 1, 1), QStringLiteral("模拟设备"));
     QCOMPARE(cellText(deviceTable, 1, 2), QStringLiteral("在线"));
     QCOMPARE(cellText(deviceTable, 1, 6), QStringLiteral("32.5 %"));
     QCOMPARE(cellText(deviceTable, 1, 10), QStringLiteral("status"));
@@ -1614,8 +1669,8 @@ void TestApp::mainWindowDeviceUpdatesAndSimulation()
     QVERIFY(plantModel->addPlant(validPlant(), &error));
     QCoreApplication::processEvents();
     QCOMPARE(labelText(&window, QStringLiteral("homePlantValue")), QStringLiteral("1"));
-    QVERIFY(labelText(&window, QStringLiteral("homePlantSource")).contains(QStringLiteral("本地 SQLite 数据库")));
-    QVERIFY(labelText(&window, QStringLiteral("homeOverviewLabel")).contains(QStringLiteral("已登记植物档案 1 份")));
+    QVERIFY(labelText(&window, QStringLiteral("homePlantSource")).contains(QStringLiteral("已登记")));
+    QVERIFY(window.findChild<QLabel *>(QStringLiteral("homeOverviewLabel")) == nullptr);
     QVERIFY(labelText(&window, QStringLiteral("plantCountLabel")) == QStringLiteral("共 1 份植物档案"));
 
     // Thresholds edited in System Settings are reflected by MainWindow.
@@ -1934,7 +1989,7 @@ void TestApp::mainWindowRestartRecovery()
         QCOMPARE(window.plantModel()->plantAt(1).name, QStringLiteral("虎尾兰"));
         QCOMPARE(labelText(&window, QStringLiteral("homePlantValue")), QStringLiteral("2"));
         QVERIFY(labelText(&window, QStringLiteral("homePlantSource"))
-                    .contains(QStringLiteral("本地 SQLite 数据库")));
+                    .contains(QStringLiteral("已登记")));
         QCOMPARE(labelText(&window, QStringLiteral("plantCountLabel")),
                  QStringLiteral("共 2 份植物档案"));
         QCOMPARE(window.findChild<QTableView *>(QStringLiteral("plantTableView"))

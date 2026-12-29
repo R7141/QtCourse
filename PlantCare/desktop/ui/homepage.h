@@ -38,7 +38,6 @@ private:
     void refreshDeviceTable(const QList<DeviceState> &devices);
     void updateMetricCard(const QString &field, const QList<DeviceState> &devices);
 
-    QLabel *m_overviewLabel = nullptr;
     QLabel *m_plantValue = nullptr;
     QLabel *m_plantSource = nullptr;
     QLabel *m_onlineValue = nullptr;

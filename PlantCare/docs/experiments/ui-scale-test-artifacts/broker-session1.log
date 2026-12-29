@@ -1,0 +1,218 @@
+1798508588: mosquitto version 2.1.4 starting
+1798508588: Config loaded from /mosquitto/config/mosquitto.conf.
+1798508588: Bridge support available.
+1798508588: Persistence support available.
+1798508588: TLS support available.
+1798508588: TLS-PSK support available.
+1798508588: Websockets support available.
+1798508588: Opening ipv4 listen socket on port 1883.
+1798508588: mosquitto version 2.1.4 running
+1798508589: New connection from 172.17.0.1:58100 on port 1883.
+1798508589: Client 172.17.0.1 [172.17.0.1:58100] disconnected: connection closed by client.
+1798508589: New connection from 172.17.0.1:58114 on port 1883.
+1798508589: New client connected from 172.17.0.1:58114 as plantcare-p1-ui-messaging (p4, c1, k30).
+1798508589: No will message specified.
+1798508589: Sending CONNACK to plantcare-p1-ui-messaging (0, 0)
+1798508589: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798508589: 	plantcare/v1/device/+/ack (QoS 1)
+1798508589: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/ack
+1798508589: Sending SUBACK to plantcare-p1-ui-messaging
+1798508589: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798508589: 	plantcare/v1/device/+/heartbeat (QoS 1)
+1798508589: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/heartbeat
+1798508589: Sending SUBACK to plantcare-p1-ui-messaging
+1798508589: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798508589: 	plantcare/v1/device/+/status (QoS 1)
+1798508589: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/status
+1798508589: Sending SUBACK to plantcare-p1-ui-messaging
+1798508589: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798508589: 	plantcare/v1/device/+/telemetry (QoS 1)
+1798508589: plantcare-p1-ui-messaging 1 plantcare/v1/device/+/telemetry
+1798508589: Sending SUBACK to plantcare-p1-ui-messaging
+1798508589: Received SUBSCRIBE from plantcare-p1-ui-messaging
+1798508589: 	plantcare/v1/system/alarm (QoS 1)
+1798508589: plantcare-p1-ui-messaging 1 plantcare/v1/system/alarm
+1798508589: Sending SUBACK to plantcare-p1-ui-messaging
+1798508589: New connection from 172.17.0.1:58124 on port 1883.
+1798508589: New client connected from 172.17.0.1:58124 as plantcare-test-pub-16660 (p4, c1, k15).
+1798508589: No will message specified.
+1798508589: Sending CONNACK to plantcare-test-pub-16660 (0, 0)
+1798508589: Received PUBLISH from plantcare-test-pub-16660 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (167 bytes))
+1798508589: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m1, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (167 bytes))
+1798508589: Sending PUBACK to plantcare-test-pub-16660 (m2, rc0)
+1798508589: Received PUBACK from plantcare-p1-ui-messaging (Mid: 1, RC:0)
+1798508590: Received DISCONNECT from plantcare-test-pub-16660
+1798508590: Client plantcare-test-pub-16660 [172.17.0.1:58124] disconnected.
+1798508590: New connection from 172.17.0.1:58126 on port 1883.
+1798508590: New client connected from 172.17.0.1:58126 as plantcare-test-pub-94060 (p4, c1, k15).
+1798508590: No will message specified.
+1798508590: Sending CONNACK to plantcare-test-pub-94060 (0, 0)
+1798508590: Received PUBLISH from plantcare-test-pub-94060 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (191 bytes))
+1798508590: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (191 bytes))
+1798508590: Sending PUBACK to plantcare-test-pub-94060 (m2, rc0)
+1798508590: Received PUBACK from plantcare-p1-ui-messaging (Mid: 2, RC:0)
+1798508590: Received DISCONNECT from plantcare-test-pub-94060
+1798508590: Client plantcare-test-pub-94060 [172.17.0.1:58126] disconnected.
+1798508590: New connection from 172.17.0.1:58130 on port 1883.
+1798508590: New client connected from 172.17.0.1:58130 as plantcare-test-pub-6540 (p4, c1, k15).
+1798508590: No will message specified.
+1798508590: Sending CONNACK to plantcare-test-pub-6540 (0, 0)
+1798508590: Received PUBLISH from plantcare-test-pub-6540 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/status', ... (130 bytes))
+1798508590: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m3, 'plantcare/v1/device/PLANT_SIM_001/status', ... (130 bytes))
+1798508590: Sending PUBACK to plantcare-test-pub-6540 (m2, rc0)
+1798508590: Received PUBACK from plantcare-p1-ui-messaging (Mid: 3, RC:0)
+1798508590: Received DISCONNECT from plantcare-test-pub-6540
+1798508590: Client plantcare-test-pub-6540 [172.17.0.1:58130] disconnected.
+1798508590: New connection from 172.17.0.1:58146 on port 1883.
+1798508590: New client connected from 172.17.0.1:58146 as plantcare-test-pub-4632 (p4, c1, k15).
+1798508590: No will message specified.
+1798508590: Sending CONNACK to plantcare-test-pub-4632 (0, 0)
+1798508590: Received PUBLISH from plantcare-test-pub-4632 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/heartbeat', ... (134 bytes))
+1798508590: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m4, 'plantcare/v1/device/PLANT_SIM_001/heartbeat', ... (134 bytes))
+1798508590: Sending PUBACK to plantcare-test-pub-4632 (m2, rc0)
+1798508590: Received PUBACK from plantcare-p1-ui-messaging (Mid: 4, RC:0)
+1798508590: Received DISCONNECT from plantcare-test-pub-4632
+1798508590: Client plantcare-test-pub-4632 [172.17.0.1:58146] disconnected.
+1798508590: New connection from 172.17.0.1:58158 on port 1883.
+1798508590: New client connected from 172.17.0.1:58158 as plantcare-test-pub-3508 (p4, c1, k15).
+1798508590: No will message specified.
+1798508590: Sending CONNACK to plantcare-test-pub-3508 (0, 0)
+1798508590: Received PUBLISH from plantcare-test-pub-3508 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_HW_001/heartbeat', ... (130 bytes))
+1798508590: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m5, 'plantcare/v1/device/PLANT_HW_001/heartbeat', ... (130 bytes))
+1798508590: Sending PUBACK to plantcare-test-pub-3508 (m2, rc0)
+1798508590: Received PUBACK from plantcare-p1-ui-messaging (Mid: 5, RC:0)
+1798508590: Received DISCONNECT from plantcare-test-pub-3508
+1798508590: Client plantcare-test-pub-3508 [172.17.0.1:58158] disconnected.
+1798508590: New connection from 172.17.0.1:58170 on port 1883.
+1798508590: New client connected from 172.17.0.1:58170 as plantcare-test-pub-104492 (p4, c1, k15).
+1798508590: No will message specified.
+1798508590: Sending CONNACK to plantcare-test-pub-104492 (0, 0)
+1798508590: Received PUBLISH from plantcare-test-pub-104492 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798508590: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m6, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798508590: Sending PUBACK to plantcare-test-pub-104492 (m2, rc0)
+1798508590: Received PUBACK from plantcare-p1-ui-messaging (Mid: 6, RC:0)
+1798508590: Received DISCONNECT from plantcare-test-pub-104492
+1798508590: Client plantcare-test-pub-104492 [172.17.0.1:58170] disconnected.
+1798508590: New connection from 172.17.0.1:58184 on port 1883.
+1798508590: New client connected from 172.17.0.1:58184 as plantcare-test-pub-17280 (p4, c1, k15).
+1798508590: No will message specified.
+1798508590: Sending CONNACK to plantcare-test-pub-17280 (0, 0)
+1798508590: Received PUBLISH from plantcare-test-pub-17280 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (29 bytes))
+1798508590: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m7, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (29 bytes))
+1798508590: Sending PUBACK to plantcare-test-pub-17280 (m2, rc0)
+1798508590: Received PUBACK from plantcare-p1-ui-messaging (Mid: 7, RC:0)
+1798508591: Received DISCONNECT from plantcare-test-pub-17280
+1798508591: Client plantcare-test-pub-17280 [172.17.0.1:58184] disconnected.
+1798508591: New connection from 172.17.0.1:58200 on port 1883.
+1798508591: New client connected from 172.17.0.1:58200 as plantcare-test-pub-105124 (p4, c1, k15).
+1798508591: No will message specified.
+1798508591: Sending CONNACK to plantcare-test-pub-105124 (0, 0)
+1798508591: Received PUBLISH from plantcare-test-pub-105124 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (148 bytes))
+1798508591: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m8, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (148 bytes))
+1798508591: Sending PUBACK to plantcare-test-pub-105124 (m2, rc0)
+1798508591: Received PUBACK from plantcare-p1-ui-messaging (Mid: 8, RC:0)
+1798508591: Received DISCONNECT from plantcare-test-pub-105124
+1798508591: Client plantcare-test-pub-105124 [172.17.0.1:58200] disconnected.
+1798508591: New connection from 172.17.0.1:58208 on port 1883.
+1798508591: New client connected from 172.17.0.1:58208 as plantcare-test-pub-104752 (p4, c1, k15).
+1798508591: No will message specified.
+1798508591: Sending CONNACK to plantcare-test-pub-104752 (0, 0)
+1798508591: Received PUBLISH from plantcare-test-pub-104752 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (154 bytes))
+1798508591: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m9, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (154 bytes))
+1798508591: Sending PUBACK to plantcare-test-pub-104752 (m2, rc0)
+1798508591: Received PUBACK from plantcare-p1-ui-messaging (Mid: 9, RC:0)
+1798508591: Received DISCONNECT from plantcare-test-pub-104752
+1798508591: Client plantcare-test-pub-104752 [172.17.0.1:58208] disconnected.
+1798508591: New connection from 172.17.0.1:58216 on port 1883.
+1798508591: New client connected from 172.17.0.1:58216 as plantcare-test-pub-15280 (p4, c1, k15).
+1798508591: No will message specified.
+1798508591: Sending CONNACK to plantcare-test-pub-15280 (0, 0)
+1798508591: Received PUBLISH from plantcare-test-pub-15280 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798508591: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m10, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (158 bytes))
+1798508591: Sending PUBACK to plantcare-test-pub-15280 (m2, rc0)
+1798508591: Received PUBACK from plantcare-p1-ui-messaging (Mid: 10, RC:0)
+1798508591: Received DISCONNECT from plantcare-test-pub-15280
+1798508591: Client plantcare-test-pub-15280 [172.17.0.1:58216] disconnected.
+1798508591: New connection from 172.17.0.1:58224 on port 1883.
+1798508591: New client connected from 172.17.0.1:58224 as plantcare-test-pub-29944 (p4, c1, k15).
+1798508591: No will message specified.
+1798508591: Sending CONNACK to plantcare-test-pub-29944 (0, 0)
+1798508591: Received PUBLISH from plantcare-test-pub-29944 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (130 bytes))
+1798508591: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m11, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (130 bytes))
+1798508591: Sending PUBACK to plantcare-test-pub-29944 (m2, rc0)
+1798508591: Received PUBACK from plantcare-p1-ui-messaging (Mid: 11, RC:0)
+1798508591: Received DISCONNECT from plantcare-test-pub-29944
+1798508591: Client plantcare-test-pub-29944 [172.17.0.1:58224] disconnected.
+1798508591: New connection from 172.17.0.1:58232 on port 1883.
+1798508591: New client connected from 172.17.0.1:58232 as plantcare-test-pub-89016 (p4, c1, k15).
+1798508591: No will message specified.
+1798508591: Sending CONNACK to plantcare-test-pub-89016 (0, 0)
+1798508591: Received PUBLISH from plantcare-test-pub-89016 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (133 bytes))
+1798508591: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m12, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (133 bytes))
+1798508591: Sending PUBACK to plantcare-test-pub-89016 (m2, rc0)
+1798508591: Received PUBACK from plantcare-p1-ui-messaging (Mid: 12, RC:0)
+1798508591: Received DISCONNECT from plantcare-test-pub-89016
+1798508591: Client plantcare-test-pub-89016 [172.17.0.1:58232] disconnected.
+1798508591: New connection from 172.17.0.1:58234 on port 1883.
+1798508591: New client connected from 172.17.0.1:58234 as plantcare-test-pub-29532 (p4, c1, k15).
+1798508591: No will message specified.
+1798508591: Sending CONNACK to plantcare-test-pub-29532 (0, 0)
+1798508591: Received PUBLISH from plantcare-test-pub-29532 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798508591: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m13, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798508591: Sending PUBACK to plantcare-test-pub-29532 (m2, rc0)
+1798508591: Received PUBACK from plantcare-p1-ui-messaging (Mid: 13, RC:0)
+1798508592: Received DISCONNECT from plantcare-test-pub-29532
+1798508592: Client plantcare-test-pub-29532 [172.17.0.1:58234] disconnected.
+1798508592: New connection from 172.17.0.1:58236 on port 1883.
+1798508592: New client connected from 172.17.0.1:58236 as plantcare-test-pub-19820 (p4, c1, k15).
+1798508592: No will message specified.
+1798508592: Sending CONNACK to plantcare-test-pub-19820 (0, 0)
+1798508592: Received PUBLISH from plantcare-test-pub-19820 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798508592: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m14, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (193 bytes))
+1798508592: Sending PUBACK to plantcare-test-pub-19820 (m2, rc0)
+1798508592: Received PUBACK from plantcare-p1-ui-messaging (Mid: 14, RC:0)
+1798508592: Received DISCONNECT from plantcare-test-pub-19820
+1798508592: Client plantcare-test-pub-19820 [172.17.0.1:58236] disconnected.
+1798508592: New connection from 172.17.0.1:58240 on port 1883.
+1798508592: New client connected from 172.17.0.1:58240 as plantcare-test-pub-60232 (p4, c1, k15).
+1798508592: No will message specified.
+1798508592: Sending CONNACK to plantcare-test-pub-60232 (0, 0)
+1798508592: Received PUBLISH from plantcare-test-pub-60232 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (187 bytes))
+1798508592: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m15, 'plantcare/v1/device/PLANT_SIM_001/telemetry', ... (187 bytes))
+1798508592: Sending PUBACK to plantcare-test-pub-60232 (m2, rc0)
+1798508592: Received PUBACK from plantcare-p1-ui-messaging (Mid: 15, RC:0)
+1798508592: Received DISCONNECT from plantcare-test-pub-60232
+1798508592: Client plantcare-test-pub-60232 [172.17.0.1:58240] disconnected.
+1798508592: New connection from 172.17.0.1:58246 on port 1883.
+1798508592: New client connected from 172.17.0.1:58246 as plantcare-test-pub-106684 (p4, c1, k15).
+1798508592: No will message specified.
+1798508592: Sending CONNACK to plantcare-test-pub-106684 (0, 0)
+1798508592: Received PUBLISH from plantcare-test-pub-106684 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (188 bytes))
+1798508592: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m16, 'plantcare/v1/device/PLANT_HW_001/telemetry', ... (188 bytes))
+1798508592: Sending PUBACK to plantcare-test-pub-106684 (m2, rc0)
+1798508592: Received PUBACK from plantcare-p1-ui-messaging (Mid: 16, RC:0)
+1798508592: Received DISCONNECT from plantcare-test-pub-106684
+1798508592: Client plantcare-test-pub-106684 [172.17.0.1:58246] disconnected.
+1798508592: New connection from 172.17.0.1:58248 on port 1883.
+1798508592: New client connected from 172.17.0.1:58248 as plantcare-test-pub-26940 (p4, c1, k15).
+1798508592: No will message specified.
+1798508592: Sending CONNACK to plantcare-test-pub-26940 (0, 0)
+1798508592: Received PUBLISH from plantcare-test-pub-26940 (d0, q1, r0, m2, 'plantcare/v1/device/PLANT_SIM_001/ack', ... (157 bytes))
+1798508592: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m17, 'plantcare/v1/device/PLANT_SIM_001/ack', ... (157 bytes))
+1798508592: Sending PUBACK to plantcare-test-pub-26940 (m2, rc0)
+1798508592: Received PUBACK from plantcare-p1-ui-messaging (Mid: 17, RC:0)
+1798508592: Received DISCONNECT from plantcare-test-pub-26940
+1798508592: Client plantcare-test-pub-26940 [172.17.0.1:58248] disconnected.
+1798508592: New connection from 172.17.0.1:58250 on port 1883.
+1798508592: New client connected from 172.17.0.1:58250 as plantcare-test-pub-104716 (p4, c1, k15).
+1798508592: No will message specified.
+1798508592: Sending CONNACK to plantcare-test-pub-104716 (0, 0)
+1798508592: Received PUBLISH from plantcare-test-pub-104716 (d0, q1, r0, m2, 'plantcare/v1/system/alarm', ... (163 bytes))
+1798508592: Sending PUBLISH to plantcare-p1-ui-messaging (d0, q1, r0, m18, 'plantcare/v1/system/alarm', ... (163 bytes))
+1798508592: Sending PUBACK to plantcare-test-pub-104716 (m2, rc0)
+1798508592: Received PUBACK from plantcare-p1-ui-messaging (Mid: 18, RC:0)
+1798508592: Received DISCONNECT from plantcare-test-pub-104716
+1798508592: Client plantcare-test-pub-104716 [172.17.0.1:58250] disconnected.
+1798508602: Received DISCONNECT from plantcare-p1-ui-messaging
+1798508602: Client plantcare-p1-ui-messaging [172.17.0.1:58114] disconnected.
+1798508588: Info: running mosquitto as user: mosquitto.

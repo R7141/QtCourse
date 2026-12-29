@@ -1,0 +1,13 @@
+1798508414: Info: running mosquitto as user: mosquitto.
+1798508414: mosquitto version 2.1.4 starting
+1798508414: Config loaded from /mosquitto/config/mosquitto.conf.
+1798508414: Bridge support available.
+1798508414: Persistence support available.
+1798508414: TLS support available.
+1798508414: TLS-PSK support available.
+1798508414: Websockets support available.
+1798508414: Opening ipv4 listen socket on port 1883.
+1798508414: mosquitto version 2.1.4 running
+1798508416: New connection from 172.17.0.1:49908 on port 1883.
+1798508416: New client connected from 172.17.0.1:49908 as plantcare-unit-client-103028 (p4, c1, k30).
+1798508416: Client plantcare-unit-client-103028 [172.17.0.1:49908] disconnected.

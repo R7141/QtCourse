@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "uiscale.h"
 
 #include "devicepage.h"
 #include "displayutils.h"
@@ -28,6 +29,8 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QJsonDocument>
@@ -73,7 +76,7 @@ QLabel#brandTitle {
     font-size: 24px;
     font-weight: 700;
 }
-QLabel#brandSubtitle, QLabel#brandFooter {
+QLabel#brandSubtitle {
     color: #6b7280;
     font-size: 12px;
 }
@@ -99,11 +102,6 @@ QPushButton[nav="true"]:checked {
 QWidget#topBar {
     background: #ffffff;
     border-bottom: 1px solid #dcece1;
-}
-QLabel#topBrand {
-    color: #1f7a3f;
-    font-size: 20px;
-    font-weight: 700;
 }
 QFrame#statusPill {
     background: #f0f9f3;
@@ -149,19 +147,6 @@ QFrame#card {
     border: 1px solid #dcece1;
     border-radius: 12px;
 }
-QFrame#simNotice {
-    background: #fff8e6;
-    border: 1px solid #f0d58a;
-    border-radius: 12px;
-}
-QLabel#noticeTitle {
-    color: #8a5a00;
-    font-weight: 700;
-    font-size: 14px;
-}
-QLabel#noticeBody {
-    color: #6b4b00;
-}
 QLabel#sectionTitle {
     font-size: 15px;
     font-weight: 700;
@@ -187,13 +172,6 @@ QLabel#mutedLabel, QLabel[role="mutedLabel"] {
 QLabel#emptyHint, QLabel[role="emptyHint"] {
     color: #8a9a90;
     padding: 8px;
-}
-QLabel#overviewBanner, QLabel[role="overviewBanner"] {
-    background: #eaf7ee;
-    border: 1px solid #d3ebdb;
-    border-radius: 10px;
-    padding: 10px 12px;
-    color: #245236;
 }
 QPushButton {
     background: #ffffff;
@@ -467,8 +445,15 @@ MainWindow::~MainWindow()
 void MainWindow::buildUi()
 {
     setWindowTitle(QStringLiteral("PlantCare"));
-    resize(1280, 840);
-    setMinimumSize(1120, 720);
+    resize(UiScale::px(1280), UiScale::px(840));
+    int minWidth = UiScale::px(1120);
+    int minHeight = UiScale::px(720);
+    if (QScreen *screen = QGuiApplication::primaryScreen()) {
+        const QRect available = screen->availableGeometry();
+        minWidth = qMin(minWidth, qMax(640, available.width()));
+        minHeight = qMin(minHeight, qMax(480, available.height()));
+    }
+    setMinimumSize(minWidth, minHeight);
 
     QHBoxLayout *root = new QHBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
@@ -477,10 +462,10 @@ void MainWindow::buildUi()
     // ---- Fixed left navigation ----
     QWidget *sidebar = new QWidget(this);
     sidebar->setObjectName(QStringLiteral("sideBar"));
-    sidebar->setFixedWidth(200);
+    sidebar->setFixedWidth(UiScale::px(200));
     QVBoxLayout *sideLayout = new QVBoxLayout(sidebar);
-    sideLayout->setContentsMargins(14, 20, 14, 18);
-    sideLayout->setSpacing(6);
+    sideLayout->setContentsMargins(UiScale::px(14), UiScale::px(20), UiScale::px(14), UiScale::px(18));
+    sideLayout->setSpacing(UiScale::px(6));
 
     QLabel *brand = new QLabel(QStringLiteral("PlantCare"), sidebar);
     brand->setObjectName(QStringLiteral("brandTitle"));
@@ -488,7 +473,7 @@ void MainWindow::buildUi()
     brandSubtitle->setObjectName(QStringLiteral("brandSubtitle"));
     sideLayout->addWidget(brand);
     sideLayout->addWidget(brandSubtitle);
-    sideLayout->addSpacing(18);
+    sideLayout->addSpacing(UiScale::px(18));
 
     QButtonGroup *navGroup = new QButtonGroup(this);
     navGroup->setExclusive(true);
@@ -498,7 +483,7 @@ void MainWindow::buildUi()
         button->setProperty("nav", true);
         button->setCheckable(true);
         button->setCursor(Qt::PointingHandCursor);
-        button->setMinimumHeight(42);
+        button->setMinimumHeight(UiScale::px(42));
         navGroup->addButton(button, i);
         sideLayout->addWidget(button);
         m_navButtons[i] = button;
@@ -507,11 +492,6 @@ void MainWindow::buildUi()
         });
     }
     sideLayout->addStretch();
-    QLabel *footer = new QLabel(
-        QStringLiteral("本地 SQLite 持久化\n植物档案 · 养护阈值 · 遥测历史 · 灌溉记录"), sidebar);
-    footer->setObjectName(QStringLiteral("brandFooter"));
-    footer->setWordWrap(true);
-    sideLayout->addWidget(footer);
     root->addWidget(sidebar);
 
     // ---- Right side: top status bar + page stack ----
@@ -523,24 +503,20 @@ void MainWindow::buildUi()
 
     QWidget *topBar = new QWidget(rightPane);
     topBar->setObjectName(QStringLiteral("topBar"));
-    topBar->setFixedHeight(64);
+    topBar->setFixedHeight(UiScale::px(64));
     QHBoxLayout *topLayout = new QHBoxLayout(topBar);
-    topLayout->setContentsMargins(24, 0, 24, 0);
-    topLayout->setSpacing(14);
-
-    QLabel *topBrand = new QLabel(QStringLiteral("PlantCare"), topBar);
-    topBrand->setObjectName(QStringLiteral("topBrand"));
-    topLayout->addWidget(topBrand);
+    topLayout->setContentsMargins(UiScale::px(24), 0, UiScale::px(24), 0);
+    topLayout->setSpacing(UiScale::px(14));
     topLayout->addStretch();
 
     QFrame *statusPill = new QFrame(topBar);
     statusPill->setObjectName(QStringLiteral("statusPill"));
     QHBoxLayout *pillLayout = new QHBoxLayout(statusPill);
-    pillLayout->setContentsMargins(10, 6, 12, 6);
-    pillLayout->setSpacing(7);
+    pillLayout->setContentsMargins(UiScale::px(10), UiScale::px(6), UiScale::px(12), UiScale::px(6));
+    pillLayout->setSpacing(UiScale::px(7));
     m_topMqttDot = new QLabel(statusPill);
     m_topMqttDot->setObjectName(QStringLiteral("topMqttDot"));
-    m_topMqttDot->setFixedSize(10, 10);
+    m_topMqttDot->setFixedSize(UiScale::px(10), UiScale::px(10));
     m_topMqttLabel = new QLabel(QStringLiteral("MQTT：未连接"), statusPill);
     m_topMqttLabel->setObjectName(QStringLiteral("topMqttLabel"));
     pillLayout->addWidget(m_topMqttDot);
@@ -588,7 +564,7 @@ void MainWindow::buildUi()
     rightLayout->addWidget(m_stacked, 1);
     root->addWidget(rightPane, 1);
 
-    setStyleSheet(appStyleSheet());
+    setStyleSheet(UiScale::scaleStyleSheet(appStyleSheet()));
 
     connect(m_plantPage, &PlantPage::plantCountChanged,
             m_homePage, &HomePage::setPlantCount);

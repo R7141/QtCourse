@@ -1,0 +1,21 @@
+********* Start testing of TestApp *********
+Config: Using QtTest library 5.15.2, Qt 5.15.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 8.1.0), windows 10
+PASS   : TestApp::initTestCase()
+PASS   : TestApp::uiScaleAdjustsLayoutMetrics()
+PASS   : TestApp::plantProfileValidation()
+PASS   : TestApp::plantModelCrud()
+PASS   : TestApp::plantEditorDialogModes()
+QWARN  : TestApp::plantPageAddEditViewDelete() setGeometry: Unable to set geometry 632x524+1120+522 (frame: 658x595+1107+464) on QWidgetWindow/"plantPageWindow" on "\\.\DISPLAY1". Resulting geometry: 632x713+1120+522 (frame: 658x784+1107+464) margins: 13, 58, 13, 13 minimum size: 632x524 MINMAXINFO maxSize=0,0 maxpos=0,0 mintrack=658,595 maxtrack=0,0)
+PASS   : TestApp::plantPageAddEditViewDelete()
+PASS   : TestApp::thresholdValidation()
+PASS   : TestApp::settingsPageThresholdsAndMqttDisplay()
+PASS   : TestApp::environmentPageFiltersAndPaging()
+PASS   : TestApp::mainWindowNavigation()
+PASS   : TestApp::mainWindowDeviceUpdatesAndSimulation()
+PASS   : TestApp::mainWindowRestartRecovery()
+PASS   : TestApp::irrigationAutoPolicyUiDefaults()
+PASS   : TestApp::waterShortageAlarmUiPersistenceAndRecovery()
+PASS   : TestApp::mainWindowDatabaseFailureVisible()
+PASS   : TestApp::cleanupTestCase()
+Totals: 16 passed, 0 failed, 0 skipped, 0 blacklisted, 8116ms
+********* Finished testing of TestApp *********

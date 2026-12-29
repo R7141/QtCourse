@@ -1,3 +1,4 @@
+#include "uiscale.h"
 #include "homepage.h"
 
 #include "displayutils.h"
@@ -27,7 +28,7 @@ QTableWidget *createTable(const QStringList &headers, QWidget *parent)
     table->setSelectionMode(QAbstractItemView::SingleSelection);
     table->setAlternatingRowColors(true);
     table->verticalHeader()->setVisible(false);
-    table->verticalHeader()->setDefaultSectionSize(30);
+    table->verticalHeader()->setDefaultSectionSize(UiScale::px(30));
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     table->setShowGrid(false);
     return table;
@@ -47,8 +48,8 @@ HomePage::HomePage(QWidget *parent)
 {
     setObjectName(QStringLiteral("homePage"));
     QVBoxLayout *root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 12, 24, 12);
-    root->setSpacing(8);
+    root->setContentsMargins(UiScale::px(24), UiScale::px(12), UiScale::px(24), UiScale::px(12));
+    root->setSpacing(UiScale::px(8));
 
     QLabel *title = new QLabel(QStringLiteral("首页"), this);
     title->setObjectName(QStringLiteral("pageTitle"));
@@ -58,12 +59,6 @@ HomePage::HomePage(QWidget *parent)
     subtitle->setWordWrap(true);
     root->addWidget(title);
     root->addWidget(subtitle);
-
-    m_overviewLabel = new QLabel(this);
-    m_overviewLabel->setObjectName(QStringLiteral("homeOverviewLabel"));
-    m_overviewLabel->setProperty("role", QStringLiteral("overviewBanner"));
-    m_overviewLabel->setWordWrap(true);
-    root->addWidget(m_overviewLabel);
 
     // Metric cards: plants / devices / temperature / air humidity / light / soil moisture.
     QGridLayout *cardsGrid = new QGridLayout();
@@ -108,8 +103,8 @@ HomePage::HomePage(QWidget *parent)
     QFrame *deviceCard = new QFrame(this);
     deviceCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *deviceLayout = new QVBoxLayout(deviceCard);
-    deviceLayout->setContentsMargins(16, 10, 16, 12);
-    deviceLayout->setSpacing(8);
+    deviceLayout->setContentsMargins(UiScale::px(16), UiScale::px(10), UiScale::px(16), UiScale::px(12));
+    deviceLayout->setSpacing(UiScale::px(8));
     QHBoxLayout *deviceHeader = new QHBoxLayout();
     QLabel *deviceTitle = new QLabel(QStringLiteral("设备状态"), deviceCard);
     deviceTitle->setObjectName(QStringLiteral("sectionTitle"));
@@ -125,20 +120,23 @@ HomePage::HomePage(QWidget *parent)
         << QStringLiteral("温度") << QStringLiteral("空气湿度") << QStringLiteral("光照")
         << QStringLiteral("土壤湿度") << QStringLiteral("最近消息"), deviceCard);
     m_deviceTable->setObjectName(QStringLiteral("homeDeviceTable"));
-    m_deviceTable->setMinimumHeight(120);
-    m_deviceTable->setMaximumHeight(160);
+    m_deviceTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_deviceTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_deviceTable->horizontalHeader()->setSectionResizeMode(7, QHeaderView::ResizeToContents);
+    m_deviceTable->setMinimumHeight(UiScale::px(120));
+    m_deviceTable->setMaximumHeight(UiScale::px(160));
     deviceLayout->addWidget(m_deviceTable);
     root->addWidget(deviceCard);
 
     // Recent alarms + irrigation records.
     QHBoxLayout *bottomRow = new QHBoxLayout();
-    bottomRow->setSpacing(12);
+    bottomRow->setSpacing(UiScale::px(12));
 
     QFrame *alarmCard = new QFrame(this);
     alarmCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *alarmLayout = new QVBoxLayout(alarmCard);
-    alarmLayout->setContentsMargins(16, 10, 16, 12);
-    alarmLayout->setSpacing(8);
+    alarmLayout->setContentsMargins(UiScale::px(16), UiScale::px(10), UiScale::px(16), UiScale::px(12));
+    alarmLayout->setSpacing(UiScale::px(8));
     QLabel *alarmTitle = new QLabel(QStringLiteral("近期告警"), alarmCard);
     alarmTitle->setObjectName(QStringLiteral("sectionTitle"));
     alarmLayout->addWidget(alarmTitle);
@@ -150,8 +148,11 @@ HomePage::HomePage(QWidget *parent)
         << QStringLiteral("时间") << QStringLiteral("设备") << QStringLiteral("级别")
         << QStringLiteral("内容"), alarmCard);
     m_alarmTable->setObjectName(QStringLiteral("homeAlarmTable"));
-    m_alarmTable->setMinimumHeight(84);
-    m_alarmTable->setMaximumHeight(150);
+    m_alarmTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_alarmTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_alarmTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    m_alarmTable->setMinimumHeight(UiScale::px(84));
+    m_alarmTable->setMaximumHeight(UiScale::px(150));
     alarmLayout->addWidget(m_alarmTable);
     alarmLayout->addStretch(1);
     bottomRow->addWidget(alarmCard, 1);
@@ -159,13 +160,13 @@ HomePage::HomePage(QWidget *parent)
     QFrame *irrigationCard = new QFrame(this);
     irrigationCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *irrigationLayout = new QVBoxLayout(irrigationCard);
-    irrigationLayout->setContentsMargins(16, 10, 16, 12);
-    irrigationLayout->setSpacing(8);
+    irrigationLayout->setContentsMargins(UiScale::px(16), UiScale::px(10), UiScale::px(16), UiScale::px(12));
+    irrigationLayout->setSpacing(UiScale::px(8));
     QLabel *irrigationTitle = new QLabel(QStringLiteral("灌溉记录"), irrigationCard);
     irrigationTitle->setObjectName(QStringLiteral("sectionTitle"));
     irrigationLayout->addWidget(irrigationTitle);
     m_irrigationEmptyLabel = new QLabel(
-        QStringLiteral("暂无灌溉记录（本阶段仅支持模拟执行，不控制真实水泵）"), irrigationCard);
+        QStringLiteral("暂无灌溉记录"), irrigationCard);
     m_irrigationEmptyLabel->setObjectName(QStringLiteral("homeIrrigationEmptyLabel"));
     m_irrigationEmptyLabel->setProperty("role", QStringLiteral("emptyHint"));
     m_irrigationEmptyLabel->setWordWrap(true);
@@ -174,8 +175,11 @@ HomePage::HomePage(QWidget *parent)
         << QStringLiteral("时间") << QStringLiteral("设备") << QStringLiteral("方式")
         << QStringLiteral("状态"), irrigationCard);
     m_irrigationTable->setObjectName(QStringLiteral("homeIrrigationTable"));
-    m_irrigationTable->setMinimumHeight(84);
-    m_irrigationTable->setMaximumHeight(150);
+    m_irrigationTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_irrigationTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_irrigationTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    m_irrigationTable->setMinimumHeight(UiScale::px(84));
+    m_irrigationTable->setMaximumHeight(UiScale::px(150));
     irrigationLayout->addWidget(m_irrigationTable);
     irrigationLayout->addStretch(1);
     bottomRow->addWidget(irrigationCard, 1);
@@ -194,14 +198,14 @@ QFrame *HomePage::createMetricCard(const QString &title, QLabel **valueLabel, QL
     QFrame *card = new QFrame(this);
     card->setObjectName(QStringLiteral("card"));
     QVBoxLayout *layout = new QVBoxLayout(card);
-    layout->setContentsMargins(14, 10, 14, 10);
-    layout->setSpacing(4);
+    layout->setContentsMargins(UiScale::px(14), UiScale::px(10), UiScale::px(14), UiScale::px(10));
+    layout->setSpacing(UiScale::px(4));
 
     QLabel *titleLabel = new QLabel(title, card);
     titleLabel->setObjectName(QStringLiteral("cardTitle"));
     QLabel *value = new QLabel(QStringLiteral("—"), card);
     value->setObjectName(QStringLiteral("cardValue"));
-    value->setMinimumHeight(32);
+    value->setMinimumHeight(UiScale::px(32));
     QLabel *source = new QLabel(QStringLiteral("等待数据"), card);
     source->setObjectName(QStringLiteral("cardSource"));
     source->setWordWrap(true);
@@ -238,26 +242,19 @@ void HomePage::setPlantCount(int count)
     m_plantCount = count;
     refreshOverview();
     m_plantValue->setText(QString::number(count));
-    m_plantSource->setText(count == 0 ? QStringLiteral("尚未新增植物档案")
-                                      : QStringLiteral("已保存到本地 SQLite 数据库"));
+    m_plantSource->setText(count == 0 ? QStringLiteral("暂无档案")
+                                      : QStringLiteral("已登记"));
 }
 
 void HomePage::refreshOverview()
 {
-    m_overviewLabel->setText(
-        QStringLiteral("系统概况：当前接入 %1 台设备，在线 %2 台；已登记植物档案 %3 份。"
-                       "SHT30 / BH1750 为实测环境数据；当前无真实土壤湿度传感器，土壤湿度仅来自独立模拟数据，"
-                       "自动灌溉判断不得使用空气湿度替代。")
-            .arg(m_deviceCount)
-            .arg(m_onlineCount)
-            .arg(m_plantCount));
     m_onlineValue->setText(QString::number(m_onlineCount));
     m_onlineSource->setText(m_deviceCount == 0
                                 ? QStringLiteral("等待设备接入")
-                                : QStringLiteral("共 %1 台设备").arg(m_deviceCount));
+                                : QStringLiteral("共 %1 台").arg(m_deviceCount));
     m_plantValue->setText(QString::number(m_plantCount));
-    m_plantSource->setText(m_plantCount == 0 ? QStringLiteral("尚未新增植物档案")
-                                             : QStringLiteral("已保存到本地 SQLite 数据库"));
+    m_plantSource->setText(m_plantCount == 0 ? QStringLiteral("暂无档案")
+                                             : QStringLiteral("已登记"));
 }
 
 void HomePage::updateMetricCard(const QString &field, const QList<DeviceState> &devices)
@@ -291,8 +288,8 @@ void HomePage::updateMetricCard(const QString &field, const QList<DeviceState> &
         text = formatSoilMoisture(snapshot.available, snapshot.value);
         m_soilValue->setText(text);
         m_soilSource->setText(snapshot.available
-            ? QStringLiteral("模拟数据（当前无真实土壤湿度传感器）· %1").arg(snapshot.deviceId)
-            : QStringLiteral("暂无数据（当前无真实土壤湿度传感器）"));
+            ? QStringLiteral("%1 · %2").arg(sourceShortLabel(snapshot.source), snapshot.deviceId)
+            : QStringLiteral("等待遥测数据"));
     }
     Q_UNUSED(title)
 }

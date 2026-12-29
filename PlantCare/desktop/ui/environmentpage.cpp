@@ -1,3 +1,4 @@
+#include "uiscale.h"
 #include "environmentpage.h"
 
 #include "displayutils.h"
@@ -77,7 +78,7 @@ double recordMetricValue(const TelemetryRecord &record, int metricIndex)
 TrendChartWidget::TrendChartWidget(QWidget *parent)
     : QWidget(parent)
 {
-    setMinimumHeight(180);
+    setMinimumHeight(UiScale::px(180));
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 }
 
@@ -92,7 +93,7 @@ void TrendChartWidget::setSeries(const QVector<double> &values, const QString &t
 
 QSize TrendChartWidget::sizeHint() const
 {
-    return QSize(640, 200);
+    return QSize(UiScale::px(640), UiScale::px(200));
 }
 
 void TrendChartWidget::paintEvent(QPaintEvent *event)
@@ -106,10 +107,10 @@ void TrendChartWidget::paintEvent(QPaintEvent *event)
     painter.setBrush(QColor(QStringLiteral("#fbfefc")));
     painter.drawRoundedRect(area, 10, 10);
 
-    const int left = 52;
-    const int right = 18;
-    const int top = 30;
-    const int bottom = 28;
+    const int left = UiScale::px(52);
+    const int right = UiScale::px(18);
+    const int top = UiScale::px(30);
+    const int bottom = UiScale::px(28);
     const QRectF plot(left, top, qMax(10, width() - left - right),
                       qMax(10, height() - top - bottom));
 
@@ -119,14 +120,15 @@ void TrendChartWidget::paintEvent(QPaintEvent *event)
     painter.setPen(QColor(QStringLiteral("#1f2937")));
     const QString heading = m_title.isEmpty() ? QStringLiteral("历史趋势")
                                                : QStringLiteral("%1趋势（%2）").arg(m_title, m_unit);
-    painter.drawText(QRectF(14, 6, width() - 28, 18),
+    painter.drawText(QRectF(UiScale::px(14), UiScale::px(6),
+                            width() - UiScale::px(28), UiScale::px(18)),
                      Qt::AlignLeft | Qt::AlignVCenter, heading);
 
     if (m_values.isEmpty()) {
         painter.setFont(font());
         painter.setPen(QColor(QStringLiteral("#6b7280")));
         painter.drawText(plot, Qt::AlignCenter,
-                         QStringLiteral("暂无历史数据\n满足筛选条件的遥测写入后将显示历史趋势（不补 0、不跨字段替代）"));
+                         QStringLiteral("暂无历史数据"));
         return;
     }
 
@@ -222,8 +224,8 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
 {
     setObjectName(QStringLiteral("environmentPage"));
     QVBoxLayout *root = new QVBoxLayout(this);
-    root->setContentsMargins(24, 20, 24, 20);
-    root->setSpacing(12);
+    root->setContentsMargins(UiScale::px(24), UiScale::px(20), UiScale::px(24), UiScale::px(20));
+    root->setSpacing(UiScale::px(12));
 
     QLabel *title = new QLabel(QStringLiteral("环境监测"), this);
     title->setObjectName(QStringLiteral("pageTitle"));
@@ -269,16 +271,11 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
     QFrame *trendCard = new QFrame(this);
     trendCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *trendLayout = new QVBoxLayout(trendCard);
-    trendLayout->setContentsMargins(16, 12, 16, 12);
-    trendLayout->setSpacing(8);
+    trendLayout->setContentsMargins(UiScale::px(16), UiScale::px(12), UiScale::px(16), UiScale::px(12));
+    trendLayout->setSpacing(UiScale::px(8));
     QHBoxLayout *trendHeader = new QHBoxLayout();
     QLabel *trendTitle = new QLabel(QStringLiteral("历史趋势"), trendCard);
     trendTitle->setObjectName(QStringLiteral("sectionTitle"));
-    QLabel *trendNote = new QLabel(
-        QStringLiteral("数据来自本地 SQLite 历史（受下方筛选条件约束，最多最近 200 个有效点）；缺失字段不补 0"),
-        trendCard);
-    trendNote->setObjectName(QStringLiteral("envTrendNote"));
-    trendNote->setProperty("role", QStringLiteral("mutedLabel"));
     m_metricCombo = new QComboBox(trendCard);
     m_metricCombo->setObjectName(QStringLiteral("envMetricCombo"));
     m_metricCombo->addItem(QStringLiteral("温度（℃）"));
@@ -286,8 +283,6 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
     m_metricCombo->addItem(QStringLiteral("光照（lx）"));
     m_metricCombo->addItem(QStringLiteral("土壤湿度（%）"));
     trendHeader->addWidget(trendTitle);
-    trendHeader->addSpacing(10);
-    trendHeader->addWidget(trendNote);
     trendHeader->addStretch();
     trendHeader->addWidget(new QLabel(QStringLiteral("指标"), trendCard));
     trendHeader->addWidget(m_metricCombo);
@@ -301,12 +296,12 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
     QFrame *recordsCard = new QFrame(this);
     recordsCard->setObjectName(QStringLiteral("card"));
     QVBoxLayout *recordsLayout = new QVBoxLayout(recordsCard);
-    recordsLayout->setContentsMargins(16, 12, 16, 12);
-    recordsLayout->setSpacing(8);
+    recordsLayout->setContentsMargins(UiScale::px(16), UiScale::px(12), UiScale::px(16), UiScale::px(12));
+    recordsLayout->setSpacing(UiScale::px(8));
     QHBoxLayout *recordsHeader = new QHBoxLayout();
-    QLabel *recordsTitle = new QLabel(QStringLiteral("数据记录（本地 SQLite 历史）"), recordsCard);
+    QLabel *recordsTitle = new QLabel(QStringLiteral("数据记录"), recordsCard);
     recordsTitle->setObjectName(QStringLiteral("sectionTitle"));
-    m_recordCountLabel = new QLabel(QStringLiteral("共 0 条遥测记录（本地 SQLite，当前筛选）"), recordsCard);
+    m_recordCountLabel = new QLabel(QStringLiteral("共 0 条"), recordsCard);
     m_recordCountLabel->setObjectName(QStringLiteral("environmentRecordCount"));
     m_recordCountLabel->setProperty("role", QStringLiteral("mutedLabel"));
     recordsHeader->addWidget(recordsTitle);
@@ -316,14 +311,14 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
 
     // Filter row 1: device, source, sort order.
     QHBoxLayout *filterRow1 = new QHBoxLayout();
-    filterRow1->setSpacing(8);
+    filterRow1->setSpacing(UiScale::px(8));
     filterRow1->addWidget(new QLabel(QStringLiteral("设备"), recordsCard));
     m_deviceCombo = new QComboBox(recordsCard);
     m_deviceCombo->setObjectName(QStringLiteral("envDeviceFilterCombo"));
-    m_deviceCombo->setMinimumWidth(170);
+    m_deviceCombo->setMinimumWidth(UiScale::px(170));
     m_deviceCombo->addItem(QStringLiteral("全部设备"), QString());
     filterRow1->addWidget(m_deviceCombo);
-    filterRow1->addSpacing(8);
+    filterRow1->addSpacing(UiScale::px(8));
     filterRow1->addWidget(new QLabel(QStringLiteral("来源"), recordsCard));
     m_sourceCombo = new QComboBox(recordsCard);
     m_sourceCombo->setObjectName(QStringLiteral("envSourceFilterCombo"));
@@ -334,7 +329,7 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
     m_sourceCombo->addItem(QStringLiteral("simulation（模拟）"),
                            static_cast<int>(TelemetrySourceFilter::Simulation));
     filterRow1->addWidget(m_sourceCombo);
-    filterRow1->addSpacing(8);
+    filterRow1->addSpacing(UiScale::px(8));
     filterRow1->addWidget(new QLabel(QStringLiteral("排序"), recordsCard));
     m_sortCombo = new QComboBox(recordsCard);
     m_sortCombo->setObjectName(QStringLiteral("envSortCombo"));
@@ -346,7 +341,7 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
 
     // Filter row 2: time range, query, pagination.
     QHBoxLayout *filterRow2 = new QHBoxLayout();
-    filterRow2->setSpacing(8);
+    filterRow2->setSpacing(UiScale::px(8));
     m_startCheck = new QCheckBox(QStringLiteral("开始时间"), recordsCard);
     m_startCheck->setObjectName(QStringLiteral("envStartCheck"));
     m_startEdit = new QDateTimeEdit(recordsCard);
@@ -394,9 +389,7 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
     m_historyStatusLabel->setWordWrap(true);
     recordsLayout->addWidget(m_historyStatusLabel);
 
-    m_emptyLabel = new QLabel(
-        QStringLiteral("当前筛选条件下暂无遥测历史记录（仅保存通过校验且序号有效的遥测消息）"),
-        recordsCard);
+    m_emptyLabel = new QLabel(QStringLiteral("暂无遥测历史记录"), recordsCard);
     m_emptyLabel->setObjectName(QStringLiteral("envHistoryEmptyLabel"));
     m_emptyLabel->setProperty("role", QStringLiteral("emptyHint"));
     m_emptyLabel->setWordWrap(true);
@@ -412,10 +405,12 @@ EnvironmentPage::EnvironmentPage(TelemetryRepository *repository, QWidget *paren
     m_recordTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_recordTable->setAlternatingRowColors(true);
     m_recordTable->verticalHeader()->setVisible(false);
-    m_recordTable->verticalHeader()->setDefaultSectionSize(28);
+    m_recordTable->verticalHeader()->setDefaultSectionSize(UiScale::px(28));
     m_recordTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_recordTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_recordTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_recordTable->setShowGrid(false);
-    m_recordTable->setMinimumHeight(140);
+    m_recordTable->setMinimumHeight(UiScale::px(140));
     recordsLayout->addWidget(m_recordTable, 1);
     root->addWidget(recordsCard, 1);
 
@@ -452,14 +447,14 @@ QFrame *EnvironmentPage::createMetricCard(const QString &title, const QString &f
     card->setObjectName(QStringLiteral("card"));
     card->setProperty("metricField", fieldName);
     QVBoxLayout *layout = new QVBoxLayout(card);
-    layout->setContentsMargins(14, 12, 14, 12);
-    layout->setSpacing(4);
+    layout->setContentsMargins(UiScale::px(14), UiScale::px(12), UiScale::px(14), UiScale::px(12));
+    layout->setSpacing(UiScale::px(4));
 
     QLabel *titleLabel = new QLabel(title, card);
     titleLabel->setObjectName(QStringLiteral("cardTitle"));
     QLabel *value = new QLabel(QStringLiteral("暂无数据"), card);
     value->setObjectName(QStringLiteral("cardValue"));
-    value->setMinimumHeight(32);
+    value->setMinimumHeight(UiScale::px(32));
     QLabel *source = new QLabel(QStringLiteral("等待遥测数据"), card);
     source->setObjectName(QStringLiteral("cardSource"));
     source->setWordWrap(true);
@@ -494,8 +489,8 @@ void EnvironmentPage::updateLatestDevices(const QList<DeviceState> &devices)
     MetricSnapshot soil = latestMetric(devices, SensorField::SoilMoisture);
     m_soilValue->setText(formatSoilMoisture(soil.available, soil.value));
     m_soilSource->setText(soil.available
-        ? QStringLiteral("模拟数据（当前无真实土壤湿度传感器）· %1").arg(soil.deviceId)
-        : QStringLiteral("暂无数据（当前无真实土壤湿度传感器）"));
+        ? QStringLiteral("%1 · %2").arg(sourceShortLabel(soil.source), soil.deviceId)
+        : QStringLiteral("等待遥测数据"));
 }
 
 TelemetryQuery EnvironmentPage::currentQuery(int limit, bool ascending, int offset) const
@@ -617,16 +612,16 @@ bool EnvironmentPage::populateFromResult(const TelemetryQueryResult &result)
     m_prevButton->setEnabled(m_page > 0);
     m_nextButton->setEnabled(m_page + 1 < pageCount);
     m_recordCountLabel->setText(
-        QStringLiteral("共 %1 条遥测记录（本地 SQLite，当前筛选）").arg(m_totalCount));
+        QStringLiteral("共 %1 条").arg(m_totalCount));
 
     const bool empty = result.records.isEmpty();
     m_emptyLabel->setVisible(empty);
     m_emptyLabel->setText(m_totalCount == 0
-        ? QStringLiteral("当前筛选条件下暂无遥测历史记录（仅保存通过校验且序号有效的遥测消息）")
+        ? QStringLiteral("暂无遥测历史记录")
         : QStringLiteral("本页暂无记录"));
     m_historyStatusLabel->setStyleSheet(QString::fromLatin1(kStatusNormal));
     m_historyStatusLabel->setText(
-        QStringLiteral("查询成功：本页 %1 条，共 %2 条；历史记录不会自动清理")
+        QStringLiteral("查询成功：本页 %1 条，共 %2 条")
             .arg(result.records.size()).arg(m_totalCount));
 
     updateTrendFromDatabase();

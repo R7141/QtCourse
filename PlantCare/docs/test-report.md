@@ -1,14 +1,46 @@
-# PlantCare 测试报告（缺水告警与异常处理阶段当前结果 + 历史留档）
+# PlantCare 测试报告（界面自适应与文案精简当前结果 + 历史留档）
 
-- 当前测试日期：2026-12-28
-- 当前阶段：**缺水告警与异常处理（P6，应用版本 `0.5.0`）**，分支 `plantcare`，所有改动保留在工作区待确认提交
+- 当前测试日期：2026-12-29
+- 当前阶段：**界面自适应与文案精简（应用版本 `0.5.0`）**，分支 `plantcare`，基于 P6 提交 `1d6c567`，所有改动保留在工作区待确认提交
 - 环境：Windows 10 x64；Qt 5.15.2（`A:\QT\5.15.2\mingw81_64`，含 Qt MQTT 5.15.2 与 Qt SQL QSQLITE）；MinGW-W64 8.1.0 64-bit；临时 Broker `eclipse-mosquitto:2`（测试后容器已移除）；独立模拟设备 `plantcare-irrigation-simulator.exe`
-- 当前阶段证据：`docs/experiments/alert-test-artifacts/`；详细开发与验证记录见 `docs/experiments/alert-policy-report.md`
-- 历史证据：**P1 `p1-test-artifacts/`、P1-R `p1r-test-artifacts/`、UI 阶段 `ui-test-artifacts/`、SQLite 阶段 `sqlite-test-artifacts/`、灌溉闭环阶段 `irrigation-test-artifacts/` 均保持原样**；上一阶段报告原文保留在本文「历史留档四」。
-- 测试隔离：全部使用 `QTemporaryDir` 或临时目录数据库；测试后确认正式用户目录 `C:\Users\郭\AppData\Roaming\PlantCare` 未被创建，正式数据库未被打开或修改。
-- P5 实物接入：按用户确认因暂无 BearPi-HM Nano2 + E53-IA1 实物暂缓，未进行真实硬件采集/烧录/实板验证，本阶段测试数据均为模拟设备/测试夹具（明确标记）。
+- 当前阶段证据：`docs/experiments/ui-scale-test-artifacts/`；详细记录见 `docs/experiments/ui-scaling-report.md`
+- 历史证据：**P6 `alert-test-artifacts/`、P1 `p1-test-artifacts/`、P1-R `p1r-test-artifacts/`、UI 阶段 `ui-test-artifacts/`、SQLite 阶段 `sqlite-test-artifacts/`、灌溉闭环阶段 `irrigation-test-artifacts/` 均保持原样**；P6 测试结果保留在本文后续章节。
+- 测试隔离：本轮全部使用 `QTemporaryDir` 或临时目录数据库；正式用户目录 `C:\Users\郭\AppData\Roaming\PlantCare` 在本轮开始前已存在（手工运行产生），本轮未打开或修改其正式数据库。
+- P5 实物接入：按用户确认因暂无 BearPi-HM Nano2 + E53-IA1 实物暂缓，未进行真实硬件采集/烧录/实板验证，测试数据均为模拟设备/测试夹具（明确标记）。
 
-## 1. 当前阶段测试结果总览
+## 0. 界面自适应与文案精简当前结果（2026-12-29）
+
+| 测试集 | 结果 | 证据 |
+|---|---|---|
+| 桌面端 release 重建（`desktop/PlantCare.pro`，版本 `0.5.0`） | 强制全量重建（`-B`）退出码 0；**0 error / 0 warning**；`PlantCare.exe` 815,616 bytes | `ui-scale-test-artifacts/release-build-app*.log` |
+| 模拟设备 / 外部测试发布器 / 四个测试程序重建 | 强制全量重建全部退出码 0；**0 error / 0 warning** | `ui-scale-test-artifacts/release-build-*.log` |
+| 桌面端自动化测试（`app_tests`，14 功能槽 + 生命周期，含 `uiScaleAdjustsLayoutMetrics`） | **16 passed, 0 failed, 0 skipped**（8116 ms） | `ui-scale-test-artifacts/app-tests.txt` |
+| 数据库测试（`db_tests`） | **15 passed, 0 failed, 0 skipped**（224 ms） | `ui-scale-test-artifacts/db-tests.txt` |
+| 灌溉/自动策略/缺水告警测试（`irrigation_tests`） | **20 passed, 0 failed, 0 skipped**（8189 ms） | `ui-scale-test-artifacts/irrigation-tests.txt` |
+| MQTT 单元测试（无 Broker） | **86 passed, 0 failed, 1 skipped**（3 ms） | `ui-scale-test-artifacts/mqtt-unit-tests-no-broker.txt` |
+| MQTT 单元测试（临时 Broker 18884） | **87 passed, 0 failed, 0 skipped**（372 ms） | `ui-scale-test-artifacts/mqtt-unit-tests-with-broker.txt`、`broker-unit-tests.log` |
+| 真实进程集成（最大化 + `--ui-scale 1.25`，临时 Broker 18885 + 临时 SQLite） | **TOTAL=86 PASS=86 FAIL=0** | `ui-scale-test-artifacts/integration-summary.txt`、`integration-console.txt` |
+| 真实进程截图 | `ui-scale-mainwindow.png`（167,872 bytes）；`sqlite-irrigation-manual.png`（235,925）；`sqlite-irrigation-stop.png`（238,014）；`sqlite-irrigation-auto.png`（245,960）；`sqlite-irrigation-restart.png`（206,903）；均为 2880×1480 物理像素（最大化、1.25 缩放） | `ui-scale-test-artifacts/*.png` |
+
+### 0.1 验收点
+
+| # | 要求 | 结果 | 关键证据 |
+|---|---|---|---|
+| 1 | 高 DPI 自适应 + 统一缩放（方案 A） | PASS | `main.cpp` 在 `QApplication` 前设置 `AA_EnableHighDpiScaling`、`AA_UseHighDpiPixmaps`、`PassThrough`；`ui/uiscale.*`；`uiScaleAdjustsLayoutMetrics` 断言 1.25 下 QSS 13px→16px、侧栏 250 px、顶栏 80 px、导航最小高 53 px；非法系数被拒绝；`cleanup()` 恢复 1.0 |
+| 2 | 未指定 `--window-size` 时默认最大化，`--ui-scale` 可调（默认 1.25） | PASS | `main.cpp` `showMaximized()` / `--ui-scale 0.75..2.5`；真实进程集成截图均为最大化 2880×1480（逻辑约 1440×740）且界面无截断；显式 `--window-size` 保持普通显示 |
+| 3 | 清理无意义文字，保留页面/侧栏副标题 | PASS | 删除顶栏重复 `PlantCare`、侧栏底部三行、首页系统概况横幅、智能灌溉黄色提示条、自动策略长配置说明、环境趋势长说明、设备页说明段、阈值/植物弹窗说明；`uiScaleAdjustsLayoutMetrics` 与 `mainWindowNavigation` 断言 `topBrand`/`brandFooter`/`homeOverviewLabel` 不存在、`brandTitle`/`pageSubtitle` 保留；截图目视检查通过 |
+| 4 | 放大后整体整洁、关键列不截断 | PASS | 表格改为 `Stretch` + 关键列 `ResizeToContents`；设备类型短标签；`ui-scale-mainwindow.png` 中设备表、近期告警表时间/设备/内容完整显示；灌溉页截图正常 |
+| 5 | 原有功能、schema v3 告警持久化与灌溉闭环无回归 | PASS | `app_tests` 16 passed、`db_tests` 15 passed、`irrigation_tests` 20 passed、MQTT 单元 86/87 passed、集成 86 项 PASS=86 FAIL=0；历史证据目录未覆盖 |
+| 6 | 测试隔离与清理 | PASS | 全部临时数据库/临时 Broker；本轮临时容器 `plantcare-uiscale-unit-mosquitto-test`、`plantcare-uiscale-mosquitto-test` 已移除；未触碰 1883/其他项目容器；未修改正式用户数据库（既存手工数据保持） |
+
+### 0.2 已知限制
+
+- 未在多种 Windows 系统缩放（100%/125%/150%/200%）下逐一人工切换验证；本机为高 DPI 环境，已实测最大化 + `--ui-scale 1.25` 并提供 `--ui-scale` 调整入口。
+- 页面高度不足时仍依赖原垂直滚动区；P5 实物接入暂缓；P7/P8/P9 尚未开始。
+
+以下为 P6（2026-12-28）测试结果历史留档，证据目录 `docs/experiments/alert-test-artifacts/` 未被本轮覆盖。
+
+## 1. P6 阶段测试结果总览（历史留档，2026-12-28）
 
 | 测试集 | 结果 | 证据 |
 |---|---|---|
